@@ -15,6 +15,13 @@ import dealershipJson from '../assets/backgrounds/neon-dealership.json';
 import highriseJson from '../assets/backgrounds/neon-highrise-1.json';
 import enturHighriseJson from '../assets/backgrounds/neon-highrise-2.json';
 import bekkHighriseJson from '../assets/backgrounds/neon-highrise-3.json';
+import barcodeJson from '../assets/backgrounds/barcode-skyline.json';
+import plazaJson from '../assets/backgrounds/plaza-skyline.json';
+import townhallJson from '../assets/backgrounds/radhuset-skyline.json';
+import postgiroJson from '../assets/backgrounds/postgiro-skyline.json';
+import fillerSkyline1Json from '../assets/backgrounds/filler-skyline-1.json';
+import fillerSkyline2Json from '../assets/backgrounds/filler-skyline-2.json';
+import fillerSkyline3Json from '../assets/backgrounds/filler-skyline-3.json';
 import { NINJAS, THUGS, type NinjaKind, type ThugKind } from './ninjas';
 import { PASSENGERS, type PassengerKind } from './passengers';
 
@@ -26,7 +33,7 @@ export const STATION_ASSETS = stationAssetsJson;
 export type StationAssetKind = keyof typeof STATION_ASSETS;
 export const isStationAsset = (kind: EnemyKind): kind is StationAssetKind => Object.hasOwn(STATION_ASSETS, kind);
 export const isWallPoster = (kind: EnemyKind): boolean => isStationAsset(kind) && STATION_ASSETS[kind].wall;
-export const itemLayer = (kind: EnemyKind): number => isWallPoster(kind) ? -2 : isTree(kind) ? -1 : isHighrise(kind) ? -0.75 : isDealership(kind) ? -0.5 : kind === 'tram' ? 1 : isStationAsset(kind) || isNeonCar(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' ? 0 : 2;
+export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' ? 1 : isStationAsset(kind) || isNeonCar(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' ? 0 : 2;
 export const BROKEN_BOARD = boardJson;
 export const BLOB_HOP = sheetJson.blob_hop;
 export const GHOST = ghostJson;
@@ -57,11 +64,23 @@ export const isDealership = (kind: EnemyKind): kind is 'neon_dealership' => kind
 export const HIGHRISES = { neon_highrise_1: highriseJson, neon_highrise_2: enturHighriseJson, neon_highrise_3: bekkHighriseJson };
 export type HighriseKind = keyof typeof HIGHRISES;
 export const isHighrise = (kind: EnemyKind): kind is HighriseKind => Object.hasOwn(HIGHRISES, kind);
-export const isBackgroundBuilding = (kind: EnemyKind): kind is 'neon_dealership' | HighriseKind => isDealership(kind) || isHighrise(kind);
+export const BARCODE = barcodeJson;
+export const SKYLINES = { barcode_skyline: barcodeJson, plaza_skyline: plazaJson, townhall_skyline: townhallJson, postgiro_skyline: postgiroJson };
+export type SkylineKind = keyof typeof SKYLINES;
+export const isSkyline = (kind: EnemyKind): kind is SkylineKind => Object.hasOwn(SKYLINES, kind);
+export const FILLER_SKYLINES = {
+  filler_skyline_1: fillerSkyline1Json,
+  filler_skyline_2: fillerSkyline2Json,
+  filler_skyline_3: fillerSkyline3Json,
+};
+export type FillerSkylineKind = keyof typeof FILLER_SKYLINES;
+export const isFillerSkyline = (kind: EnemyKind): kind is FillerSkylineKind => Object.hasOwn(FILLER_SKYLINES, kind);
+export const isBackgroundBuilding = (kind: EnemyKind): kind is 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind =>
+  isDealership(kind) || isHighrise(kind) || isSkyline(kind) || isFillerSkyline(kind);
 
 export type EnemyKind =
   | 'suitcase' | 'snow' | 'pigeon' | 'ticket' | 'blob' | 'blob_hop' | 'board_broken' | 'ninja' | 'drone' | 'gull' | 'ghost'
-  | 'tram' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind;
+  | 'tram' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
 
 /** One row of the enemy sprite sheet (assets/sprites/enemies.png, 32 × 32 bottom-centred cells). */
 export interface SheetRow {
@@ -75,7 +94,7 @@ export interface SheetRow {
   dy?: number;
 }
 /** Enemies and pickups use this sheet; trams and props have separate artwork. */
-export type SheetKind = Exclude<EnemyKind, GhostKind | 'tram' | 'board_broken' | PowerupKind | PropKind | LampKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind>;
+export type SheetKind = Exclude<EnemyKind, GhostKind | 'tram' | 'board_broken' | PowerupKind | PropKind | LampKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
 export const SHEET: Record<SheetKind, SheetRow> = sheetJson;
 export const SHEET_CELL = 32;
 
@@ -154,6 +173,8 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   // every prop, lamp and tree in its JSON becomes solid scenery (new art needs no code change)
   ...scenery(PROPS), ...scenery(LAMPS), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS),
   ...scenery({ neon_dealership: DEALERSHIP }), ...scenery(HIGHRISES),
+  ...scenery(SKYLINES),
+  ...scenery(FILLER_SKYLINES),
   ...Object.fromEntries((Object.keys(POWERUPS) as PowerupKind[]).map(kind =>
     [kind, { w: POWERUPS[kind].w, h: POWERUPS[kind].h, y: 30, hp: 0, own: 0, pickup: true }])) as Record<PowerupKind, EnemyType>,
 };

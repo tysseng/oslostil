@@ -1,0 +1,77 @@
+{
+  "neon-lamp-post": {
+    "dimensions": [
+      28,
+      64
+    ],
+    "anchor": "bottom-centred",
+    "glow_padding": 16,
+    "base": [
+      14,
+      63
+    ],
+    "frames": 1,
+    "fps": 1
+  },
+  "neon-bench": {
+    "dimensions": [
+      52,
+      18
+    ],
+    "anchor": "bottom-centred",
+    "glow_padding": 16,
+    "base": [
+      26,
+      17
+    ],
+    "frames": 1,
+    "fps": 1
+  },
+  "neon-tram-shelter": {
+    "dimensions": [
+      112,
+      68
+    ],
+    "anchor": "bottom-centred",
+    "glow_padding": 16,
+    "base": [
+      56,
+      67
+    ],
+    "frames": 1,
+    "fps": 1,
+    "sign_glow": {
+      "file": "neon-tram-shelter-sign-light.png",
+      "padding": 16,
+      "layer": "foreground: draw after the entire shelter sprite"
+    }
+  },
+  "neon-bollards": {
+    "dimensions": [
+      36,
+      20
+    ],
+    "anchor": "bottom-centred",
+    "glow_padding": 16,
+    "base": [
+      18,
+      19
+    ],
+    "frames": 1,
+    "fps": 1
+  },
+  "neon-trashcan": {
+    "dimensions": [
+      18,
+      20
+    ],
+    "anchor": "bottom-centred",
+    "glow_padding": 16,
+    "base": [
+      9,
+      19
+    ],
+    "frames": 1,
+    "fps": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "file": "plaza-skyline.png",
+  "w": 11,
+  "h": 100,
+  "windows": {
+    "file": "plaza-skyline-windows.png",
+    "light": {
+      "file": "plaza-skyline-windows-light.png",
+      "padding": 16,
+      "layer": "over silhouette, beneath sharp windows"
+    }
+  },
+  "source": "assets/landmarks/hires/plaza.svg",
+  "px_per_m": 0.8547
+}

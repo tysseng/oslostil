@@ -1,9 +1,9 @@
 // Game rules: spawning, physics, combat, scoring and keyboard controls.
 import { AudioEngine } from './audio';
 import { BAR, BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
-import { BLOB_POP, DEALERSHIP, LAMPS, POWERUPS, PROPS, isBackgroundBuilding, isDealership, isGhost, isLamp, isNeonCar, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
+import { BLOB_POP, LAMPS, POWERUPS, PROPS, isBackgroundBuilding, isGhost, isLamp, isNeonCar, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
-import { boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyX, hopPose, spawnTime, type Enemy, type GameState } from './state';
+import { boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, hopPose, spawnTime, type Enemy, type GameState } from './state';
 import { isFighter, isNinjaKind, ninjaJump } from './ninjas';
 import { isPassenger } from './passengers';
 import { RAINBOW_BOOST_LABEL_DURATION, machinePosition, ribbonContact, seekRainbow, updateRainbow } from './rainbow';
@@ -293,13 +293,13 @@ export class Game {
     if (s.down > 0 || p.ride || p.vy < 0) return;
     let highest = Infinity;
     for (const e of s.enemies) {
-      if (e.dead || (e.y < 0) !== belowSurface(s) || (!isProp(e.type) && !isLamp(e.type) && !isDealership(e.type) && e.type !== 'board_broken')) continue;
-      const height = e.type === 'board_broken' ? boardTop(e, t) : isLamp(e.type) ? LAMPS[e.type].top : isDealership(e.type) ? DEALERSHIP.top : PROPS[e.type].top;
+      if (e.dead || (e.y < 0) !== belowSurface(s) || (!isProp(e.type) && !isLamp(e.type) && e.type !== 'board_broken')) continue;
+      const height = e.type === 'board_broken' ? boardTop(e, t) : isLamp(e.type) ? LAMPS[e.type].top : PROPS[e.type].top;
       if (!height) continue; // lantern strings, neon signs: nothing to stand on
       const top = GROUND - e.y - height, x = enemyX(e, t);
       const previousTop = e.type === 'board_broken' ? GROUND - e.y - boardTop(e, prevT) : top;
       const riding = e === previousRide && Math.abs(prevY - previousTop) < 0.5;
-      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : isDealership(e.type) ? DEALERSHIP.top_span : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
+      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
       if (p.x + 4 <= x + left || p.x - 4 >= x + right
         || (!riding && (prevY > previousTop + 0.5 || p.y < top)) || top >= highest) continue;
       highest = top; p.propRide = e;
@@ -513,7 +513,7 @@ export class Game {
           e.dropIn = 0.45 + Math.random() * 0.55;
         }
       }
-      if (x < (e.type === 'tram' ? -TRAM_LEN - 20 : -120)) { e.dead = true; e.gone = true; continue; }
+      if (x < enemyExitX(e)) { e.dead = true; e.gone = true; continue; }
       if ((e.y < 0) !== belowSurface(s)) continue;
       if (e.type === 'vintage_scale' && s.down <= 0 && !routeControlsPlayer(s) && p.vy > 0) {
         const top = ey - 6;
@@ -601,7 +601,7 @@ export class Game {
       s.valkyrien.roofRide = false;
       s.fx = p.x - 22; s.mx = p.x - 46; s.friend.yHist = [p.y];
     }
-    s.enemies = s.enemies.filter((e) => !e.gone && !(e.dead && enemyX(e, t) < (e.type === 'tram' ? -TRAM_LEN - 20 : -120)));
+    s.enemies = s.enemies.filter((e) => !e.gone && !(e.dead && enemyX(e, t) < enemyExitX(e)));
     if (p.ride?.dead) p.ride = undefined;
 
     // boss

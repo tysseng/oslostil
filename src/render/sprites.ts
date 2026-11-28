@@ -1,8 +1,10 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isDealership, isHighrise, isGhost, isNeonCar, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TRAM_PPM, type SheetKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TRAM_PPM, type SheetKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
+import { drawSkyline } from './barcode';
+import { drawFillerSkyline } from './filler-skyline';
 import { boardFrame, enemyHeight, enemyX, hopPose, type BlobPop, type Enemy, type RainbowState } from '../state';
 import { ribbonLength, ribbonPoints } from '../rainbow';
 import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn } from '../ninjas';
@@ -301,10 +303,18 @@ export function drawBlobPop(pop: BlobPop): void {
   ctx.drawImage(ENEMIES, frame * C, BLOB_POP.row * C, C, C, Math.round(pop.x - C / 2), Math.round(pop.y) - C, C, C);
 }
 
-export function drawEnemy(e: Enemy, x: number, t: number): void {
+export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; y: number }): void {
   const y = GROUND - enemyHeight(e, t);
   if (isDealership(e.type)) {
     drawDealership(x, y);
+    return;
+  }
+  if (isSkyline(e.type)) {
+    drawSkyline(e.type, x, y, player);
+    return;
+  }
+  if (isFillerSkyline(e.type)) {
+    drawFillerSkyline(e.type, x, y);
     return;
   }
   if (isHighrise(e.type)) {

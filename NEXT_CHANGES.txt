@@ -1,15 +1,25 @@
-- Logo
-- Something valuable that is only in Valkyrien.
+Background skyline and city silhouette for Oslo
+Near-ground buildings to complement the HQ-buildings
+Foreground elements that match better. Lamp posts with neon lights, benches, trashcans, etc.
+
+
+
 
 
 New assets:
-Station sign in the modern subway style, with "Majorstuen" text.
-Some special asset for Valkyrien, maybe an old fashioned ticket stall.
+- Lamp posts with neon lights
+- Modern benches with no backrest
+-  Glass tram shelter with pink roof trim, cyan glass edges and a lit route panel (foreground)
+- Bollards with pink lights around the top.
+- A hip neon café the size of the kiosk. It should sell strawberry matcha,
+ that must be reflected on a neon sign in the window
+- A champagneria popup store.
+- Floating sauna
 
-Neon Oslo:
-- Low building with Short shift logo and a fancy car in neon
-- Taller buildings with Bekk, Entur and KnowIT, in neon versions
-    - Set in the close background, city silhouette further back
+- Some special asset for Valkyrien, maybe an old fashioned ticket stall.
+- Valkyrien staircase
+- Something valuable that is only in Valkyrien.
+- Reduced size short shift to put in the background
 
 Kollektiv-kaos:
 - Remove slanted trams

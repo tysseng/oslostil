@@ -1,0 +1,9 @@
+{
+  "file": "filler-skyline-1.png",
+  "w": 170,
+  "h": 40,
+  "windows": null,
+  "parallax": 0.1,
+  "layer": "behind landmark skylines",
+  "source": "tools/landmarks/filler_pixel.py (generated, generic buildings, silhouette only)"
+}

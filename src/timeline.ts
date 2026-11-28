@@ -95,6 +95,16 @@ export const RAINBOW_T1 = barT(34);
 export const NINJA_T = lineT(54);
 /** «skjermen skifter farge» – the screen colour change (1:42, set by ear) */
 export const COLOR_T = 102.0;
+/** Exact scene transitions, unlike the music jump points with lead-in offsets. */
+export const LEVEL_JUMPS: [string, number][] = [
+  ['Sandvika', 0],
+  ['Glitch', barT(SECTIONS.find(s => s.scene === 'glitch')!.a)],
+  ['Neon Oslo', barT(SECTIONS.find(s => s.scene === 'neon')!.a)],
+  ['British Oslo', barT(SECTIONS.find(s => s.scene === 'map')!.a)],
+  ['Tokyoslo', COLOR_T],
+  ['Kollektivkaos', barT(SECTIONS.find(s => s.scene === 'chaos')!.a)],
+  ['Boss', barT(SECTIONS.find(s => s.scene === 'boss')!.a)],
+];
 export const isNinja = (t: number): boolean => t >= NINJA_T;
 
 export interface LyricLine {

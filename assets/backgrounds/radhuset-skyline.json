@@ -1,0 +1,15 @@
+{
+  "file": "radhuset-skyline.png",
+  "w": 92,
+  "h": 70,
+  "windows": {
+    "file": "radhuset-skyline-windows.png",
+    "light": {
+      "file": "radhuset-skyline-windows-light.png",
+      "padding": 16,
+      "layer": "over silhouette, beneath sharp windows"
+    }
+  },
+  "source": "assets/landmarks/hires/radhuset.svg",
+  "px_per_m": 0.9589
+}

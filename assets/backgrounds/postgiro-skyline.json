@@ -1,0 +1,34 @@
+{
+  "file": "postgiro-skyline.png",
+  "w": 55,
+  "h": 104,
+  "windows": {
+    "file": "postgiro-skyline-windows.png",
+    "light": {
+      "file": "postgiro-skyline-windows-light.png",
+      "padding": 16,
+      "layer": "over silhouette, beneath sharp windows"
+    }
+  },
+  "source": "assets/landmarks/hires/postgiro.svg",
+  "px_per_m": 0.8108,
+  "eyes": {
+    "pupil": {
+      "file": "postgiro-skyline-pupil.png",
+      "w": 4,
+      "h": 4
+    },
+    "centres": [
+      [
+        35.0,
+        6.0
+      ],
+      [
+        48.0,
+        6.0
+      ]
+    ],
+    "travel": 2,
+    "layer": "over the sharp windows; one pupil per eye, drawn with its centre at eye centre + offset (offset length <= travel, pointing at the player)"
+  }
+}

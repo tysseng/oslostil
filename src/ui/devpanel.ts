@@ -1,7 +1,7 @@
 // Development-only seek slider, jump buttons and time marks.
 import { BAR, BEAT, PH, WIN_AT } from '../config';
 import type { Game } from '../game';
-import { JUMPS } from '../timeline';
+import { JUMPS, LEVEL_JUMPS } from '../timeline';
 import './devpanel.css';
 
 export const fmtTime = (t: number): string => {
@@ -29,6 +29,7 @@ export class DevPanel {
         <input type="range" min="0" max="${(WIN_AT - 0.5).toFixed(1)}" step="0.05" value="0" aria-label="Song position">
         <span class="time">0:00.00 · bar 1.1</span></div>
       <div class="row jumps"></div>
+      <div class="row level-jumps" role="group" aria-label="Level transitions"><span class="tag">LEVELS</span></div>
       <div class="row"><span>1 = devpanel · 2 = marker tid · 3 / 4 = synk - / +50 ms · 5 = ren pause</span><span class="marks"></span></div>`;
     after.after(this.el);
     this.slider = this.el.querySelector('input')!;
@@ -38,12 +39,14 @@ export class DevPanel {
     this.slider.addEventListener('input', () => { this.dragging = true; this.showTime(+this.slider.value); });
     const seek = (t: number) => game.mode === 'editor' ? game.edit(t) : game.seek(t);
     this.slider.addEventListener('change', () => { this.dragging = false; seek(+this.slider.value); refocus(); });
-    const jumps = this.el.querySelector('.jumps')!;
-    for (const [name, t] of JUMPS) {
-      const b = document.createElement('button');
-      b.textContent = name;
-      b.addEventListener('click', () => { seek(t); refocus(); });
-      jumps.append(b);
+    for (const [selector, points] of [['.jumps', JUMPS], ['.level-jumps', LEVEL_JUMPS]] as const) {
+      const jumps = this.el.querySelector(selector)!;
+      for (const [name, t] of points) {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.addEventListener('click', () => { seek(t); refocus(); });
+        jumps.append(b);
+      }
     }
     game.onMark = (t) => {
       if (!this.enabled) return;

@@ -1,12 +1,12 @@
 // Composes a full frame: game view + HUD, title screen, win screen.
 import { BAR, BEAT, FINAL_HIT, FONT, GROUND, H, PH, PLAYER_MAX_HP, W, barAt, barT } from '../config';
 import type { Game } from '../game';
-import { compareItems, enemyX } from '../state';
-import { isBackgroundBuilding, isDealership, isTree, isWallPoster, itemLayer } from '../schedule';
+import { compareItems, enemyHeight, enemyX } from '../state';
+import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isTree, isWallPoster, itemLayer } from '../schedule';
 import { drawDealershipBeams } from './neon-dealership';
 import { BANNERS, BANNER_TIME, COLOR_T, NINJA_T, SECTIONS, VICTORIA_WAKE_T, WAKE_HOPS, WAKE_RISE, beatPhase, BOSS_AT, bossVisible, bossX, isNinja, lyricAt, sectionAt } from '../timeline';
 import { R, ctx, flash, loadImage, ready, resetTransform, text } from './draw';
-import { SKY, drawScene, sky } from './scenes';
+import { SKY, drawScene, neonBackgroundsVisible, sky } from './scenes';
 import { drawBlobPop, drawBoss, drawCelebrating, drawEnemy, drawEnemySprite, drawGirl, drawLampLights, drawMachine, drawRainbowMachine, type Mood } from './sprites';
 import titleLogoUrl from '../../assets/ui/title-logo-pixel.png';
 import titleLogoLightUrl from '../../assets/ui/title-logo-pixel-light.png';
@@ -24,8 +24,13 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   else if (s.boardShake > 0) resetTransform(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
   ctx.translate(0, -s.valkyrien.camera);
   const items = s.enemies.slice().sort(compareItems);
+  const showNeonBackgrounds = neonBackgroundsVisible(sec.scene, t);
   drawScene(sec.scene, t, s.bgx, beatFlash, s.taggerStoppedAt, () => {
-    for (const e of items) if (!e.dead && (isTree(e.type) || isBackgroundBuilding(e.type))) drawEnemy(e, enemyX(e, t), t);
+    for (const e of items) if (!e.dead && !isSkyline(e.type) && !isFillerSkyline(e.type) && (isTree(e.type) || (showNeonBackgrounds && isBackgroundBuilding(e.type)))) drawEnemy(e, enemyX(e, t), t);
+  }, () => {
+    for (const e of items) if (showNeonBackgrounds && !e.dead && isSkyline(e.type)) drawEnemy(e, enemyX(e, t), t, s.p);
+  }, () => {
+    for (const e of items) if (showNeonBackgrounds && !e.dead && isFillerSkyline(e.type)) drawEnemy(e, enemyX(e, t), t);
   });
   drawValkyrien(t, 0, W, () => {
     for (const e of items) if (!e.dead && isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t);
@@ -131,13 +136,13 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
     ctx.restore();
   }
   for (const q of s.parts) R(q.x, q.y, 2, 2, q.c);
-  for (const e of items) if (!e.dead && isDealership(e.type)) drawDealershipBeams(enemyX(e, t), GROUND - e.y);
+  for (const e of items) if (showNeonBackgrounds && !e.dead && isDealership(e.type)) drawDealershipBeams(enemyX(e, t), GROUND - enemyHeight(e, t));
   drawLampLights(s.enemies, t);
   for (const q of s.pops) text(q.txt, q.x, q.y, q.c, 6, 'center');
   drawValkyrienBalustrade(t);
   if (s.valkyrien.ascendingAt !== undefined) drawValkyrienHouse(t, 0, W, true);
   drawValkyrienDarkness(t, () => {
-    for (const e of s.enemies) if (!e.dead && !isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t);
+    for (const e of s.enemies) if (!e.dead && !isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t, s.p);
     for (const q of s.knocked) {
       ctx.save();
       if (q.squash !== undefined) {

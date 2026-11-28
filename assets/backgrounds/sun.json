@@ -1,0 +1,25 @@
+{
+  "file": "sun.png",
+  "w": 70,
+  "h": 70,
+  "light": {
+    "file": "sun-light.png",
+    "padding": 16,
+    "layer": "behind the sun"
+  },
+  "centre": [
+    160,
+    62
+  ],
+  "boss": {
+    "file": "sun-boss.png",
+    "light": {
+      "file": "sun-boss-light.png",
+      "padding": 16,
+      "layer": "behind the sun"
+    }
+  },
+  "stripes": "5",
+  "glow": "smooth",
+  "source": "tools/landmarks/sun_pixel.py"
+}

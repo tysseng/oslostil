@@ -1,75 +1,85 @@
 #!/usr/bin/env python3
-"""Generate the approved Neon Oslo dealership and comparison previews."""
+"""Generate production dealership assets and an x4 comparison contact sheet."""
 
 import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
-from neon_cars_preview import CYAN, PINK, PINK_DARK, PINK_MID, GLOW_PAD, glow_layer
+from neon_cars_preview import (
+    BLACK,
+    CYAN,
+    PINK,
+    PINK_DARK,
+    PINK_MID,
+    GLOW_PAD,
+    glow_layer,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPRITES = ROOT / "assets" / "sprites"
-OUT = ROOT / "previews" / "neon-dealership"
 ASSETS = ROOT / "assets" / "backgrounds"
-W, H = 198, 61
-BLACK = (5, 3, 10, 255)
+OUT = ROOT / "previews" / "neon-dealership-small"
+REFERENCES = ROOT / "tools" / "sprites" / "references"
+
+W, BODY_H = 132, 33
+H = BODY_H + 12
+TOP = 12
+FRAME = (13, 7, 20, 255)
 GLASS = (8, 5, 16, 255)
 GLASS_LINE = (17, 12, 27, 255)
 CYAN_MID = (22, 126, 145, 255)
 CYAN_DARK = (11, 59, 76, 255)
-FRAME = (13, 7, 20, 255)
-SIGN_FONT = {
-    "S": ("011", "100", "100", "010", "001", "001", "110"),
-    "H": ("101", "101", "101", "111", "101", "101", "101"),
-    "O": ("010", "101", "101", "101", "101", "101", "010"),
-    "R": ("110", "101", "101", "110", "101", "101", "101"),
-    "T": ("111", "010", "010", "010", "010", "010", "010"),
-    "F": ("111", "100", "100", "110", "100", "100", "100"),
-    "/": ("001", "001", "001", "010", "100", "100", "100"),
-}
+SIGN_LEFT = 44
 
 
-def car(window, name, x, bottom, flip=False):
-    sprite = Image.open(SPRITES / f"neon-{name}.png").convert("RGBA")
-    light = Image.open(SPRITES / f"neon-{name}-light.png").convert("RGBA")
-    if flip:
-        sprite = ImageOps.mirror(sprite)
+def scaled_car(kind, width=52):
+    """Antialias the approved car artwork and its separate glow to showroom size."""
+    stem = ROOT / "assets" / "sprites" / f"neon-{kind}"
+    car = Image.open(stem.with_suffix(".png")).convert("RGBA")
+    light = Image.open(stem.parent / f"{stem.name}-light.png").convert("RGBA")
+    if kind == "countach":
+        car = ImageOps.mirror(car)
         light = ImageOps.mirror(light)
-    y = bottom - sprite.height
-    window.alpha_composite(light, (x - GLOW_PAD, y - GLOW_PAD))
-    window.alpha_composite(sprite, (x, y))
+    ratio = width / car.width
+    size = (width, round(car.height * ratio))
+    car = car.resize(size, Image.Resampling.LANCZOS)
+    light = light.resize(
+        (round(light.width * ratio), round(light.height * ratio)),
+        Image.Resampling.LANCZOS,
+    )
+    light.putalpha(light.getchannel("A").point(lambda alpha: round(alpha * 0.35)))
+    return car, light
 
 
-def info_screen(image, x, floor, side=False, lift=0):
+def add_car(interior, car, light, x, bottom):
+    y = bottom - car.height + 1
+    padding_x = (light.width - car.width) // 2
+    padding_y = (light.height - car.height) // 2
+    interior.alpha_composite(light, (x - padding_x, y - padding_y))
+    interior.alpha_composite(car, (x, y))
+
+
+def source_screen(x, floor, side_view, lift=0):
+    """Render one approved full-size screen with its original cyan halo."""
+    image = Image.new("RGBA", (198, 62))
     screen_floor = floor - lift
-    if side:
-        # Clip the cyan glow to the right-hand side of the slanted screen.
+    if side_view:
         glow = Image.new("RGBA", image.size)
         mask = Image.new("L", image.size)
         ImageDraw.Draw(mask).line((x - 3, floor - 18, x + 2, floor - 8), fill=255, width=2)
         mask = mask.filter(ImageFilter.GaussianBlur(3))
         mask = mask.point(lambda alpha: min(255, round(alpha * 4)))
-        m = mask.load()
+        pixels = mask.load()
         for y in range(image.height):
             edge = x - 3 + (y - (floor - 18)) / 2
             for px in range(max(0, min(image.width, int(edge) + 1))):
-                m[px, y] = 0
+                pixels[px, y] = 0
         glow.paste(CYAN[:3] + (0,), (0, 0, image.width, image.height))
         glow.putalpha(mask)
         image.alpha_composite(glow)
-    else:
-        glow = Image.new("RGBA", image.size, CYAN[:3] + (0,))
-        mask = Image.new("L", image.size)
-        ImageDraw.Draw(mask).rectangle((x - 2, screen_floor - 15, x + 2, screen_floor - 9), fill=210)
-        mask = mask.filter(ImageFilter.GaussianBlur(3))
-        mask = mask.point(lambda alpha: min(255, round(alpha * 4)))
-        glow.putalpha(mask)
-        image.alpha_composite(glow)
 
-    d = ImageDraw.Draw(image)
-    if side:
+        d = ImageDraw.Draw(image)
         d.line((x - 1, floor - 14, x - 1, floor - 1), fill=CYAN)
         d.line((x, floor - 12, x, floor - 1), fill=CYAN_DARK)
         d.line((x - 3, floor - 1, x + 1, floor - 1), fill=CYAN_MID)
@@ -85,176 +95,211 @@ def info_screen(image, x, floor, side=False, lift=0):
                     round(a * fraction + b * (1 - fraction)) for a, b in zip(CYAN, CYAN_DARK)
                 ))
     else:
+        glow = Image.new("RGBA", image.size, CYAN[:3] + (0,))
+        mask = Image.new("L", image.size)
+        ImageDraw.Draw(mask).rectangle(
+            (x - 2, screen_floor - 15, x + 2, screen_floor - 9), fill=210
+        )
+        mask = mask.filter(ImageFilter.GaussianBlur(3))
+        mask = mask.point(lambda alpha: min(255, round(alpha * 4)))
+        glow.putalpha(mask)
+        image.alpha_composite(glow)
+
+        d = ImageDraw.Draw(image)
         d.line((x, screen_floor - 6, x, floor - 1), fill=CYAN_MID)
         d.line((x - 2, floor - 1, x + 2, floor - 1), fill=CYAN_DARK)
-        d.rounded_rectangle((x - 3, screen_floor - 17, x + 3, screen_floor - 7), radius=1, fill=BLACK, outline=CYAN)
+        d.rounded_rectangle(
+            (x - 3, screen_floor - 17, x + 3, screen_floor - 7),
+            radius=1,
+            fill=BLACK,
+            outline=CYAN,
+        )
         d.rectangle((x - 2, screen_floor - 15, x + 2, screen_floor - 9), fill=(12, 38, 49, 255))
         d.line((x - 1, screen_floor - 14, x + 1, screen_floor - 14), fill=CYAN)
         d.line((x - 1, screen_floor - 12, x + 1, screen_floor - 12), fill=CYAN_MID)
         d.point((x, screen_floor - 10), fill=CYAN)
+    return image
 
 
-def spotlight(image, x):
-    glow = Image.new("RGBA", image.size, CYAN[:3] + (0,))
-    mask = Image.new("L", image.size)
-    m = ImageDraw.Draw(mask)
-    m.polygon([(x - 1, 16), (x + 1, 16), (x + 12, H - 4), (x - 12, H - 4)], fill=55)
-    m.line((x, 16, x, H - 4), fill=90, width=2)
-    mask = mask.filter(ImageFilter.GaussianBlur(2))
-    ImageDraw.Draw(mask).rectangle((0, 0, image.width - 1, 15), fill=0)
-    ImageDraw.Draw(mask).rectangle((0, H - 4, image.width - 1, H - 1), fill=0)
-    glow.putalpha(mask)
-    image.alpha_composite(glow)
+def add_scaled_screen(image, source_x, source_floor, target_x, target_floor, side_view, lift=0):
+    screen = source_screen(source_x, source_floor, side_view, lift)
+    source_box = (source_x - 8, source_floor - 23, source_x + 9, source_floor + 4)
+    screen = screen.crop(source_box)
+    scale = 2 / 3
+    screen = screen.resize(
+        (round(screen.width * scale), round(screen.height * scale)),
+        Image.Resampling.LANCZOS,
+    )
+    x = round(target_x - (source_x - source_box[0]) * scale)
+    y = round(target_floor - (source_floor - source_box[1]) * scale)
+    image.alpha_composite(screen, (x, y))
 
 
-def make_dealership():
+def make_dealership(original):
     building = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(building)
-    d.rectangle((4, 12, W - 5, H - 1), fill=BLACK)
-    d.rectangle((8, 17, W - 9, H - 5), fill=GLASS)
 
-    # Subtle reflections leave the cars clearly visible behind the glass.
-    for x in (15, 108):
-        d.line((x, 20, x + 7, 20), fill=GLASS_LINE)
-        d.line((x, 21, x + 3, 21), fill=GLASS_LINE)
+    d.rectangle((2, TOP, W - 3, H - 1), fill=BLACK)
+    d.rectangle((7, 16, W - 8, 39), fill=GLASS)
+    for x in (14, 73):
+        d.line((x, 19, x + 5, 19), fill=GLASS_LINE)
+        d.line((x, 20, x + 2, 20), fill=GLASS_LINE)
 
-    # The left-hand display is exactly three pixels above the showroom floor.
-    stand = Image.new("RGBA", (W, H))
-    s = ImageDraw.Draw(stand)
-    s.rectangle((11, H - 7, 93, H - 5), fill=FRAME)
-    s.line((11, H - 7, 11, H - 5), fill=PINK_DARK)
-    s.line((93, H - 7, 93, H - 5), fill=CYAN)
-    s.line((11, H - 7, 93, H - 7), fill=PINK)
-    stand_glow = glow_layer(stand)
-    building.alpha_composite(stand_glow.crop((GLOW_PAD, GLOW_PAD, W + GLOW_PAD, H + GLOW_PAD)))
-    building.alpha_composite(stand_glow.crop((GLOW_PAD, GLOW_PAD, W + GLOW_PAD, H + GLOW_PAD)))
+    stand = Image.new("RGBA", building.size)
+    sd = ImageDraw.Draw(stand)
+    sd.rectangle((8, 38, 61, 39), fill=FRAME)
+    sd.line((8, 38, 61, 38), fill=PINK)
+    sd.line((8, 39, 8, 39), fill=PINK_DARK)
+    sd.line((61, 39, 61, 39), fill=CYAN)
+    building.alpha_composite(glow_layer(stand).crop((GLOW_PAD, GLOW_PAD, W + GLOW_PAD, H + GLOW_PAD)))
     building.alpha_composite(stand)
-    interior = Image.new("RGBA", (W, H))
-    car(interior, "countach", 12, H - 7, flip=True)
-    car(interior, "testarossa", 106, H - 4)
-    # Keep the showroom lighting inside the windows, not over the structure.
-    building.alpha_composite(interior.crop((8, 17, W - 8, H - 4)), (8, 17))
-    info_screen(building, 83, H - 7, side=True)
-    info_screen(building, 178, H - 4, lift=2)
 
-    frame = Image.new("RGBA", (W, H))
+    interior = Image.new("RGBA", building.size)
+    countach, countach_light = scaled_car("countach")
+    testarossa, testarossa_light = scaled_car("testarossa")
+    add_car(interior, countach, countach_light, 8, 38)
+    add_car(interior, testarossa, testarossa_light, 69, 40)
+    building.alpha_composite(interior.crop((7, 16, W - 7, 40)), (7, 16))
+    add_scaled_screen(building, 83, 55, 53, 38, side_view=True)
+    add_scaled_screen(building, 178, 58, 117, 40, side_view=False, lift=2)
+
+    frame = Image.new("RGBA", building.size)
     f = ImageDraw.Draw(frame)
-    f.rectangle((1, 12, W - 2, 16), fill=FRAME)
-    f.line((1, 12, W - 2, 12), fill=PINK)
-    f.line((1, 13, 1, 15), fill=PINK_MID)
-    f.line((W - 2, 13, W - 2, 15), fill=PINK_MID)
-    f.line((2, 16, W - 3, 16), fill=CYAN_MID)
-    label = "SHORTSH/FT"
-    start = (W - (len(label) * 4 - 1)) // 2
-    sign_left, sign_right = start - 2, start + len(label) * 4
-    f.line((sign_left + 4, 11, sign_left + 4, 12), fill=PINK_MID)
-    f.line((sign_right - 4, 11, sign_right - 4, 12), fill=PINK_MID)
-    for x in range(10, W - 10, 14):
-        f.line((x, 14, x + 3, 14), fill=PINK)
+    f.rectangle((1, TOP, W - 2, 15), fill=FRAME)
+    f.line((1, TOP, W - 2, TOP), fill=PINK)
+    f.line((1, 13, 1, 14), fill=PINK_MID)
+    f.line((W - 2, 13, W - 2, 14), fill=PINK_MID)
+    f.line((2, 15, W - 3, 15), fill=CYAN_MID)
+    for x in range(8, W - 8, 10):
+        f.line((x, 14, x + 2, 14), fill=PINK)
 
-    columns = ((4, 8), (W // 2 - 2, W // 2 + 2), (W - 9, W - 5))
+    columns = ((3, 6), (64, 67), (W - 7, W - 4))
     for x0, x1 in columns:
-        f.rectangle((x0, 17, x1, H - 5), fill=BLACK)
-        f.line((x0, 17, x0, H - 5), fill=PINK_MID)
-        f.line((x1, 17, x1, H - 5), fill=CYAN_MID)
+        f.rectangle((x0, 16, x1, 39), fill=BLACK)
+        f.line((x0, 16, x0, 39), fill=PINK_MID)
+        f.line((x1, 16, x1, 39), fill=CYAN_MID)
 
-    f.rectangle((4, H - 4, W - 5, H - 1), fill=FRAME)
-    f.line((5, H - 4, W - 6, H - 4), fill=CYAN_MID)
-    f.line((5, H - 1, W - 6, H - 1), fill=CYAN)
-    f.point((4, H - 2), fill=CYAN_MID)
-    f.point((W - 5, H - 2), fill=CYAN_MID)
+    f.rectangle((3, 41, W - 4, H - 1), fill=FRAME)
+    f.line((4, 41, W - 5, 41), fill=CYAN_MID)
+    f.line((4, H - 1, W - 5, H - 1), fill=CYAN)
+    f.point((3, 43), fill=CYAN_MID)
+    f.point((W - 4, 43), fill=CYAN_MID)
 
-    expanded_building = Image.new("RGBA", (W, H + 1))
-    expanded_building.alpha_composite(building, (0, 1))
-    building = expanded_building
-    expanded_frame = Image.new("RGBA", (W, H + 1))
-    expanded_frame.alpha_composite(frame, (0, 1))
-    frame = expanded_frame
+    # Keep the approved sign artwork pixel-identical; only its position changes.
+    sign = original.crop((77, 0, 120, 11))
+    building.alpha_composite(sign, (SIGN_LEFT, 0))
     f = ImageDraw.Draw(frame)
-    f.rectangle((sign_left, 0, sign_right, 10), fill=BLACK, outline=PINK)
-    for i, char in enumerate(label):
-        for y, row in enumerate(SIGN_FONT[char]):
-            for x, pixel in enumerate(row):
-                if pixel == "1":
-                    f.point((start + i * 4 + x, 2 + y), fill=CYAN if char == "/" else PINK)
-
+    f.line((SIGN_LEFT + 4, 11, SIGN_LEFT + 4, 12), fill=PINK_MID)
+    f.line((SIGN_LEFT + 39, 11, SIGN_LEFT + 39, 12), fill=PINK_MID)
     building.alpha_composite(frame)
-    glow_sources = frame.copy()
-    g = ImageDraw.Draw(glow_sources)
+
+    for x in (31, 100):
+        d = ImageDraw.Draw(building)
+        d.rounded_rectangle((x - 3, 14, x + 3, 17), radius=1, fill=PINK_DARK, outline=PINK)
+        d.line((x - 1, 17, x + 1, 17), fill=CYAN)
+
+    glow_sources = Image.new("RGBA", building.size)
+    gs = ImageDraw.Draw(glow_sources)
+    gs.line((1, TOP, W - 2, TOP), fill=PINK)
+    gs.line((2, 15, W - 3, 15), fill=CYAN_MID)
     for x0, x1 in columns:
-        g.line((x0, 18, x0, H - 4), fill=PINK)
-        g.line((x1, 18, x1, H - 4), fill=CYAN)
+        gs.line((x0, 16, x0, 39), fill=PINK)
+        gs.line((x1, 16, x1, 39), fill=CYAN_MID)
+    gs.line((4, 41, W - 5, 41), fill=CYAN_MID)
+    gs.line((4, H - 1, W - 5, H - 1), fill=CYAN)
+    glow_sources.alpha_composite(sign, (SIGN_LEFT, 0))
+    gs.line((SIGN_LEFT + 4, 11, SIGN_LEFT + 4, 12), fill=PINK_MID)
+    gs.line((SIGN_LEFT + 39, 11, SIGN_LEFT + 39, 12), fill=PINK_MID)
+    for x in (31, 100):
+        gs.line((x - 3, 14, x + 3, 14), fill=PINK)
+        gs.point((x, 17), fill=CYAN)
+    # Generate the same 16 px padded exterior-glow contract as the approved art.
     light = glow_layer(glow_sources)
-    inner_glow = light.crop((GLOW_PAD, GLOW_PAD, W + GLOW_PAD, H + 1 + GLOW_PAD))
-    inner_mask = Image.new("L", (W, H + 1))
-    mask_draw = ImageDraw.Draw(inner_mask)
-    mask_draw.rectangle((1, 13, W - 2, 17), fill=255)
-    mask_draw.rectangle((sign_left, 0, sign_right, 12), fill=255)
-    mask_draw.rectangle((4, 18, W - 5, H - 4), fill=255)
-    inner_glow.putalpha(Image.composite(inner_glow.getchannel("A"), Image.new("L", (W, H + 1)), inner_mask))
-    building.alpha_composite(inner_glow)
-    highlights = frame.copy()
-    highlights.putdata([
-        pixel if pixel in (PINK, PINK_MID, PINK_DARK, CYAN, CYAN_MID, CYAN_DARK)
-        else (0, 0, 0, 0)
-        for pixel in frame.getdata()
-    ])
-    building.alpha_composite(highlights)
-    d = ImageDraw.Draw(building)
-    for x in (47, 150):
-        d.rounded_rectangle((x - 3, 14, x + 3, 18), radius=1, fill=PINK_DARK, outline=PINK)
-        d.line((x - 1, 18, x + 1, 18), fill=CYAN)
-    beams = Image.new("RGBA", (W, H))
-    for x in (47, 150):
-        spotlight(beams, x)
-    expanded_beams = Image.new("RGBA", (W, H + 1))
-    expanded_beams.alpha_composite(beams, (0, 1))
-    beams = expanded_beams
+
+    beams = Image.new("RGBA", building.size)
+    for x in (31, 100):
+        mask = Image.new("L", beams.size)
+        ImageDraw.Draw(mask).polygon(
+            [(x - 1, 17), (x + 1, 17), (x + 9, 40), (x - 9, 40)],
+            fill=55,
+        )
+        ImageDraw.Draw(mask).line((x, 17, x, 40), fill=90, width=2)
+        mask = mask.filter(ImageFilter.GaussianBlur(2))
+        ImageDraw.Draw(mask).rectangle((0, 0, W - 1, 16), fill=0)
+        ImageDraw.Draw(mask).rectangle((0, 40, W - 1, H - 1), fill=0)
+        layer = Image.new("RGBA", beams.size, CYAN[:3] + (0,))
+        layer.putalpha(mask)
+        beams.alpha_composite(layer)
     return building, light, beams
 
 
-def preview(building, light, beams, show_player=False):
-    scene = Image.new("RGBA", (238, 168), (25, 13, 37, 255))
-    ground = 76
-    scene.alpha_composite(light, (19 - GLOW_PAD, ground - building.height - GLOW_PAD))
-    scene.alpha_composite(building, (19, ground - building.height))
-    victoria = Image.open(SPRITES / "victoria.png").convert("RGBA").crop((0, 0, 24, 32))
-    if show_player:
-        scene.alpha_composite(victoria, (19 + 47 - 12, ground - 32))
-    scene.alpha_composite(beams, (19, ground - building.height))
-    d = ImageDraw.Draw(scene)
-    d.line((5, ground, 232, ground), fill=(90, 60, 109, 255))
+def make_contact_sheet(building, light, beams, original, original_light, original_beams):
+    victoria = Image.open(ROOT / "assets" / "sprites" / "victoria.png").convert("RGBA").crop((0, 0, 24, 32))
+    panel_w, margin, gap = 256, 8, 8
+    sheet = Image.new("RGBA", (margin * 2 + panel_w * 2 + gap, 198), (24, 13, 35, 255))
+    headings = ("ORIGINAL — 198 x 62", "2/3 BODY + AA CARS/SCREENS — 132 x 45")
+    for i, (sprite, glow, beam, title) in enumerate((
+        (original, original_light, original_beams, headings[0]),
+        (building, light, beams, headings[1]),
+    )):
+        x0 = margin + i * (panel_w + gap)
+        d = ImageDraw.Draw(sheet)
+        d.rectangle((x0, 22, x0 + panel_w - 1, 100), fill=(239, 232, 241, 255))
+        d.rectangle((x0, 108, x0 + panel_w - 1, 185), fill=(24, 13, 35, 255))
+        d.text((x0 + 5, 8), title, fill=(255, 255, 255, 255))
+        asset_x = x0 + 8
+        top_ground = 94
+        sheet.alpha_composite(sprite, (asset_x, top_ground - sprite.height))
+        sheet.alpha_composite(victoria, (asset_x + sprite.width + 8, top_ground - victoria.height))
 
-    props = Image.open(SPRITES / "props.png").convert("RGBA")
-    kiosk = props.crop((0, 3 * 64, 112, 4 * 64))
-    scene.alpha_composite(kiosk, (5, 96))
-    scene.alpha_composite(victoria, (119, 128))
-    d.line((5, 160, 232, 160), fill=(90, 60, 109, 255))
-    return scene.convert("RGB").resize((scene.width * 4, scene.height * 4), Image.Resampling.NEAREST)
+        dark_ground = 179
+        dark_top = dark_ground - sprite.height
+        sheet.alpha_composite(glow, (asset_x - GLOW_PAD, dark_top - GLOW_PAD))
+        sheet.alpha_composite(sprite, (asset_x, dark_top))
+        player_x = asset_x + (47 if i == 0 else 31) - 12
+        sheet.alpha_composite(victoria, (player_x, dark_ground - victoria.height))
+        sheet.alpha_composite(beam, (asset_x, dark_top))
+
+    d = ImageDraw.Draw(sheet)
+    d.text((8, 188), "LIGHT BACKGROUND  |  Victoria frame: 24 x 32", fill=(240, 228, 245, 255))
+    d.text((280, 188), "DARK + GLOW + BEAM  |  x4 nearest-neighbour", fill=(240, 228, 245, 255))
+    return sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    ASSETS.mkdir(parents=True, exist_ok=True)
-    building, light, beams = make_dealership()
+    original_path = REFERENCES / "neon-dealership-original.png"
+    original_light_path = REFERENCES / "neon-dealership-original-light.png"
+    original_beams_path = REFERENCES / "neon-dealership-original-beams.png"
+    original = Image.open(original_path).convert("RGBA")
+    if original.size != (198, 62):
+        raise ValueError(f"Original dealership reference must be 198x62, got {original.size}")
+    original_light = Image.open(original_light_path).convert("RGBA")
+    original_beams = Image.open(original_beams_path).convert("RGBA")
+    original.save(OUT / "original-dealership.png")
+    original_light.save(OUT / "original-dealership-light.png")
+    original_beams.save(OUT / "original-dealership-beams.png")
+    building, light, beams = make_dealership(original)
     building.save(OUT / "dealership.png")
     light.save(OUT / "dealership-light.png")
     beams.save(OUT / "dealership-beams.png")
-    building.save(ASSETS / "neon-dealership.png")
-    light.save(ASSETS / "neon-dealership-light.png")
-    beams.save(ASSETS / "neon-dealership-beams.png")
     metadata = {
         "file": "neon-dealership.png",
         "w": W,
-        "h": H + 1,
-        "top": H - 12,
-        "top_span": [3 - W // 2, W - 3 - W // 2],
+        "h": H,
         "light": {"file": "neon-dealership-light.png", "padding": GLOW_PAD},
         "beams": {"file": "neon-dealership-beams.png", "offset": [0, 0]},
     }
+    (OUT / "dealership.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    building.save(ASSETS / "neon-dealership.png")
+    light.save(ASSETS / "neon-dealership-light.png")
+    beams.save(ASSETS / "neon-dealership-beams.png")
     (ASSETS / "neon-dealership.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    preview(building, light, beams).save(OUT / "dealership-scale-4x.png")
-    preview(building, light, beams, show_player=True).save(OUT / "dealership-beam-player-4x.png")
+    make_contact_sheet(
+        building, light, beams, original, original_light, original_beams
+    ).save(OUT / "comparison-4x.png")
+    print(f"Production dealership: {building.width}x{building.height}; sign remains 43x11.")
+    print(f"Contact sheet: {OUT / 'comparison-4x.png'}")
 
 
 if __name__ == "__main__":

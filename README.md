@@ -93,6 +93,8 @@ Consecutive airborne stomps multiply the stomp award by ×1, ×2, ×3, and so on
 
 Click **Level editor** on the title screen to edit the bundled layout. Scrub **Song position** to reach any part of the level; the scene stays frozen while editing.
 
+The timeline's **LEVELS** row and the editor's **Levels** buttons jump to exact scene transitions (Sandvika, Glitch, Neon Oslo, British Oslo, Tokyoslo, Kollektivkaos and Boss). The original music jump buttons keep their lead-in timings.
+
 - Drag an existing item to move it, or right-click it to delete it.
 - Select a sprite in the visual palette, then click empty space to place copies. The selected tool stays active; **Move** or **Esc** stops placing. Existing items remain draggable with any tool selected.
 - The **Vehicles** palette includes the neon Countach and Testarossa as harmless, non-standable scenery, with their glow rendered behind them.

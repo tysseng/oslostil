@@ -592,8 +592,24 @@
     "arr": 61.02160655737705
   },
   {
+    "type": "filler_skyline_1",
+    "arr": 63.95603278688525
+  },
+  {
     "type": "thug",
     "arr": 64.95603278688525
+  },
+  {
+    "type": "filler_skyline_2",
+    "arr": 79.95603278688525
+  },
+  {
+    "type": "filler_skyline_3",
+    "arr": 95.95603278688525
+  },
+  {
+    "type": "filler_skyline_1",
+    "arr": 111.95603278688525
   },
   {
     "type": "gull",

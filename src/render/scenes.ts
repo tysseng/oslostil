@@ -1,5 +1,5 @@
 // Scrolling backgrounds, one per part of the story.
-import { GROUND, H, W, barT, rng } from '../config';
+import { BACKGROUND_BUILDING_LIFT, GROUND, H, W, barT, rng } from '../config';
 import { COLOR_T, MACHINES_T, SECTIONS, sectionAt, STATION_VX, VICTORIA_WAKE_T, machineCenter, platformMachines, subwayNose, subwayTaggerX, TAGGER_RUN, TAGGER_SPRAY, type SceneName } from '../timeline';
 import trainGreenUrl from '../../assets/vehicles/hires/local-train-green.png';
 import trainTomatoUrl from '../../assets/vehicles/hires/local-train-tomato-soup.png';
@@ -15,6 +15,11 @@ import burningTramUrl from '../../assets/vehicles/hires/tram-burning.png';
 import burningTram from '../../assets/vehicles/hires/tram-burning.json';
 import fireUrl from '../../assets/sprites/fire.png';
 import fireMeta from '../../assets/sprites/fire.json';
+import sunUrl from '../../assets/backgrounds/sun.png';
+import sunLightUrl from '../../assets/backgrounds/sun-light.png';
+import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
+import sunBossLightUrl from '../../assets/backgrounds/sun-boss-light.png';
+import sunMeta from '../../assets/backgrounds/sun.json';
 import { HIRES_PPM, R, ctx, drawVehicle, horizontalBounds, loadImage, meta, ready, text } from './draw';
 import { drawEnemy, drawPlatformMachine } from './sprites';
 import { createEnemy } from '../state';
@@ -26,6 +31,8 @@ export const SKY: Record<SceneName, [string, string]> = {
 const GROUND_COLOR: Record<SceneName, string> = {
   station: '#2b2f45', glitch: '#2b1f45', neon: '#160022', boss: '#160012', map: '#0a2e33', map2: '#330a14', chaos: '#2a1206',
 };
+// Temporarily hidden while composing the placeable Barcode silhouette.
+const SHOW_GENERATED_NEON_SKYLINE = false;
 // Trains passing through Sandvika stasjon: the hi-res masters (100 px per metre), trimmed and drawn smoothly at
 // TRAIN_PPM. Pixel-art versions (pixel_trains.py) are parked until new sprites are made.
 const TRAIN_GREEN = loadImage(trainGreenUrl);
@@ -44,7 +51,7 @@ interface TrainRun { img: HTMLImageElement; path: TrainPath }
 const passing = (t0: number, x0: number, vx: number): TrainPath => (t) => (t < t0 ? null : x0 + vx * (t - t0));
 
 /**
- * Verse 1: the green train overtakes the girls, brakes, stops with its nose by the three machines,
+ * Verse 1: the tomato soup train overtakes the girls, brakes, stops with its nose by the three machines,
  * then stands still at the platform – so it drifts off to the left with the station.
  * Worked out in the station's frame (where the machines are fixed), then converted to screen x.
  */
@@ -63,9 +70,9 @@ const stoppingTrain: TrainPath = (t, width) => {
 };
 
 const TRAIN_RUNS: TrainRun[] = [
-  { img: TRAIN_GREEN, path: stoppingTrain },                         // verse 1: overtakes, brakes, stops by the machines
+  { img: TRAIN_TOMATO, path: stoppingTrain },                        // verse 1: arrives from the left, brakes, stops by the machines
   { img: AIRPORT_EXPRESS, path: passing(41.0, W + 10, -620) },       // after the machines: whisks past right to left
-  { img: TRAIN_TOMATO, path: passing(barT(26) + 0.5, W + 10, -210) }, // pre-chorus 1: another one the other way
+  { img: TRAIN_GREEN, path: passing(barT(26) + 0.5, W + 10, -210) }, // pre-chorus 1: arrives from the right
 ];
 
 /**
@@ -140,7 +147,7 @@ function drawBuses(t: number, bx: number): void {
  * or in front of it. During the intro it is the lower roof of the bus terminal (no signs; its last section is as
  * high as the station's, to make room for the arriving train). Sandvika stasjon's
  * higher platform canopy starts right after it: its first section scrolls in from the right as verse 1 begins
- * and the green train arrives, and it has «OSLO S» departure boards hanging under every section.
+ * and the tomato soup train arrives, and it has «OSLO S» departure boards hanging under every section.
  */
 interface RoofKind { y: number; section: number; gap: number; boards: boolean }
 const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, boards: false }; // clears the buses (top ≈ 48 px up)
@@ -241,6 +248,24 @@ function drawTokyoslo(bx: number): void {
   else tileLayer(TOKYO_STREET_V1, 30 - (bx - bxAt(COLOR_T)) * 0.45);
 }
 
+/** The pixel synthwave sun (tools/landmarks/sun_pixel.py): pink for Neon Oslo, red for the boss fight. Fixed on screen
+ * (no parallax), behind every skyline. The padded glow is drawn first, behind the disc. */
+export const SUN_IMAGES = {
+  neon: { disc: loadImage(sunUrl), light: loadImage(sunLightUrl) },
+  boss: { disc: loadImage(sunBossUrl), light: loadImage(sunBossLightUrl) },
+};
+
+function drawSun(name: 'neon' | 'boss'): void {
+  const { disc, light } = SUN_IMAGES[name];
+  const x = Math.round(W / 2 - sunMeta.w / 2), y = Math.round(sunMeta.centre[1] - sunMeta.h / 2);
+  const pad = sunMeta.light.padding;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (ready(light)) ctx.drawImage(light, x - pad, y - pad);
+  if (ready(disc)) ctx.drawImage(disc, x, y);
+  ctx.restore();
+}
+
 export function sky(c: [string, string]): void {
   const { left, right } = horizontalBounds();
   const g = ctx.createLinearGradient(0, 0, 0, GROUND);
@@ -302,10 +327,26 @@ function drawBurningTrams(t: number, bx: number): void {
   }
 }
 
-export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void): void {
+export const neonBackgroundsVisible = (scene: SceneName, t: number): boolean =>
+  scene !== 'glitch' && !(scene === 'map' && t < COLOR_T);
+
+function drawNeonBackgroundShade(left: number, right: number, top: number, bottom: number, opacity: number): void {
+  const gradient = ctx.createLinearGradient(0, top, 0, bottom);
+  gradient.addColorStop(0, 'rgba(80, 80, 80, 0)');
+  gradient.addColorStop(1, `rgba(80, 80, 80, ${opacity})`);
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = gradient;
+  ctx.fillRect(left, top, right - left, bottom - top);
+  ctx.restore();
+}
+
+export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void): void {
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
   sky(SKY[name]);
+  if (name !== 'neon' && name !== 'boss') drawFarBackgroundItems?.();
+  if (name === 'neon') drawFillerBackgroundItems?.();
   const r = rng(7);
   if (name === 'station' || name === 'glitch') {
     for (let i = 0; i < 40; i++) { // snow
@@ -333,31 +374,17 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
       }
     }
   } else if (name === 'neon' || name === 'boss') {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(W / 2, 55, 30, 0, Math.PI * 2);
-    ctx.clip();
-    const background = ctx.createLinearGradient(0, 0, 0, GROUND);
-    background.addColorStop(0, SKY[name][0]);
-    background.addColorStop(1, SKY[name][1]);
-    ctx.fillStyle = background;
-    ctx.fillRect(W / 2 - 31, 24, 62, 62);
-    ctx.fillStyle = name === 'boss' ? '#ff3366' : '#ff7ad9';
-    // Draw only the solid bands so clipped edge pixels cannot leave a pink rim in the gaps.
-    for (const [y, height] of [[25, 27], [53, 4], [59, 4], [66, 4], [74, 4]]) {
-      ctx.fillRect(W / 2 - 30, y, 60, height);
-    }
-    ctx.restore();
+    drawSun(name);
+    drawFarBackgroundItems?.();
     if (name === 'boss') drawTokyoslo(bx); // the boss fight is in Tokyoslo
     else {
-      for (let i = 0; i < 12; i++) { // barcode skyline
-        const hh = 30 + ((i * 17) % 50);
-        for (const hx of repeatedX(i * 40 - bx * 0.3 - 40, 480, 26)) {
-          R(hx, GROUND - hh, 26, hh, '#1a0533'); R(hx, GROUND - hh, 26, 1, '#ff4fd8');
+      if (SHOW_GENERATED_NEON_SKYLINE) {
+        for (let i = 0; i < 12; i++) {
+          const hh = 30 + ((i * 17) % 50);
+          for (const hx of repeatedX(i * 40 - bx * 0.3 - 40, 480, 26)) {
+            R(hx, GROUND - hh, 26, hh, '#1a0533'); R(hx, GROUND - hh, 26, 1, '#ff4fd8');
+          }
         }
-      }
-      for (const jx of repeatedX(200 - bx * 0.15, 700, 60)) { // Holmenkollen jump
-        ctx.strokeStyle = '#4ff3ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(jx, GROUND - 90); ctx.lineTo(jx + 60, GROUND - 10); ctx.stroke();
       }
     }
     for (let i = 0; i < 12; i++) for (const x of repeatedX(i * 32 - bx - 32, 384, 1)) R(x, GROUND, 1, H - GROUND, '#ff4fd8'); // neon grid floor
@@ -379,10 +406,13 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
       for (const copy of repeatedX(x, W, 1)) R(copy, y, 1, 1, '#ffb347'); // embers
     }
   }
+  if (name === 'neon') R(left, GROUND - BACKGROUND_BUILDING_LIFT, right - left, BACKGROUND_BUILDING_LIFT, '#000');
   R(left, GROUND, right - left, H - GROUND, GROUND_COLOR[name]);
   R(left, GROUND, right - left, 2, beatFlash > 0.5 ? '#ffffff' : '#ffcc33');
   for (let i = 0; i < 11; i++) for (const x of repeatedX(i * 32 - bx - 32, 352, 16)) R(x, GROUND + 6, 16, 2, '#00000055');
+  if (name === 'neon') drawNeonBackgroundShade(left, right, GROUND - 52, GROUND - BACKGROUND_BUILDING_LIFT, 0.95);
   drawBackgroundItems?.();
+  if (name === 'neon') drawNeonBackgroundShade(left, right, GROUND - 52, GROUND - 5, 0.95);
   if (name === 'map') {
     ctx.save();
     ctx.beginPath();

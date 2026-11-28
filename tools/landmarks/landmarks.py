@@ -38,6 +38,7 @@ class B:
         self.n = 0
         self.xs, self.ys = [], [0.0]
         self.k = 1.0          # uniform scale applied at output (e.g. 1.5 for an enlarged landmark)
+        self.lit = []         # window map: [(tag, [(x, y), ...])] in metres, front facades only (for lit windows)
 
     def _pts(self, pts):
         for x, y in pts:
@@ -102,11 +103,30 @@ class B:
             self.line(x + w / 2, y, x + w / 2, y + h, mull, 0.12)
             self.line(x, y + h * .62, x + w, y + h * .62, mull, 0.12)
 
-    def svg(self, pad=2.0):
+    def light(self, pts, tag):
+        """Record one window (polygon in metres) in the window map; drawing it is still up to the caller."""
+        self.lit.append((tag, list(pts)))
+
+    def frame(self, pad=2.0):
         k = self.k
         x0, x1 = min(self.xs) * k - pad, max(self.xs) * k + pad
         top = max(self.ys) * k + pad
-        w, h = x1 - x0, top + pad * .5
+        return x0, x1, top, x1 - x0, top + pad * .5
+
+    def windows(self):
+        """Window map as JSON-able dict: polygons in metres (y up) and in master-PNG pixels (20 px/m)."""
+        x0, _, top, w, h = self.frame()
+        k, pp = self.k, S * 2
+        out = []
+        for i, (tag, pts) in enumerate(self.lit):
+            out.append({'id': i, 'building': tag, 'm': [[round(x * k, 3), round(y * k, 3)] for x, y in pts],
+                        'px': [[round((x * k - x0) * pp, 1), round((top - y * k) * pp, 1)] for x, y in pts]})
+        return {'name': self.name, 'px_per_m': pp, 'png_size': [math.ceil(w * S) * 2, math.ceil(h * S) * 2],
+                'origin_m': [round(x0, 3), round(top, 3)], 'count': len(out), 'windows': out}
+
+    def svg(self, pad=2.0):
+        k = self.k
+        x0, x1, top, w, h = self.frame(pad)
         tr = f' transform="scale({f(k)})"' if k != 1 else ''
         body = ''.join(f'<g id="{n}"{tr}>{"".join(v)}</g>' for n, v in self.g.items())
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f(x0)} {f(-top)} {f(w)} {f(h)}" '
@@ -1196,8 +1216,418 @@ def postgiro():
     return b
 
 
+def barcode():
+    """Barcode skyline (Bjørvika), traced from «barcode/barcode3.JPG» (straight-on from the fjord), left to right:
+    1 glass office (tilted roof edge as seen), 2 white block + white cantilevered box on a dark core,
+    3 dark glass residential tower with balconies, 4 Deloitte (white facade with blue triangle windows,
+    folded white side volume with a slanted roof), 5 dark tower with random blue glass strips, 6 slim grey tower
+    with offset framed windows, 7 blue glass tower with a dark slanted slab, 8 beige tower stepping down to the
+    right with white bar bands and a stepped ledge, 9 terraced tower on a white «pixel window» block.
+    Gaps between 4|5, 5|6, 6|7 and 7|8 as in reality; the low background buildings are left out.
+    Scale: 0.23 m per photo px (Deloitte ≈ 64 m, the dark tower ≈ 78 m)."""
+    b = B('barcode', 'Barcode')
+    K, GY, OX = 0.23, 358, 15
+    X = lambda x: (x - OX) * K
+    Y = lambda y: (GY - y) * K
+    P = lambda pts: [(X(x), Y(y)) for x, y in pts]
+
+    def R(x0, y0, x1, y1, fill, layer='base', extra=''):          # rect in photo px (y0 = top)
+        b.rect(X(x0), Y(y1), (x1 - x0) * K, (y1 - y0) * K, fill, layer, extra)
+
+    rnd = random.Random(7)
+
+    def L(x0, y0, x1, y1, tag, cuts=()):                            # window map: rect in photo px, split at mullions
+        xs = [x0] + [c for c in cuts if x0 < c < x1] + [x1]
+        for a, c in zip(xs, xs[1:]):
+            a2, c2 = (a + .3 if a != x0 else a), (c - .3 if c != x1 else c)
+            if c2 - a2 > .5:
+                b.light(P([(a2, y1), (c2, y1), (c2, y0), (a2, y0)]), tag)
+
+    O = 0.3 / K                                                     # 0.3 m overlap in photo px
+
+    def mark():
+        return {k: len(v) for k, v in b.g.items() if k != 'base'}
+
+    def clip_since(start, pts):                                     # clip everything drawn since mark()
+        cl = b.clip(P(pts))
+        for layer, n0 in start.items():
+            if len(b.g[layer]) > n0:
+                b.group(layer, len(b.g[layer]) - n0, cl)
+
+    # ---- 1: glass office -------------------------------------------------------------------------
+    C = dict(fr='#7f9ca9', gl='#7aa0b0', gl_lo='#557b8c', gl_hi='#a8c7d3', band='#e4e9eb', band_lo='#bcc7ce', mul='#4a6a80')
+    m1 = mark()
+    sl = lambda y: 11 * (GY - y) / (GY - 117)                       # perspective drop of the side face
+    b.rect(X(15), 0, (80 - 15) * K + .3, Y(117), C['fr'])
+    b.poly(P([(80 - O, GY), (80 - O, 117), (186, 128), (186 + O, 128), (186 + O, GY)]), C['gl_lo'])
+    b.rect(X(15), Y(124), (80 - 15) * K, (124 - 117) * K, C['gl_lo'], 'win')
+    ys = [124 + i * 19.2 for i in range(13)]
+    for y0, y1 in zip(ys, ys[1:]):
+        b.rect(X(15), Y(y1), (80 - 15) * K, (y1 - y0 - 3) * K, C['gl'], 'win')
+        L(15, y0, 80, y1 - 3, 'b1', [15 + 6.5 * i for i in range(1, 10)])
+        b.poly(P([(80, y0), (186, y0 + sl(y0)), (186, y1 - 3 + sl(y1)), (80, y1 - 3)]), C['gl_lo'], 'win')
+        b.rect(X(15), Y(y1), (80 - 15) * K, 3 * K, C['band'], 'trim')
+        b.poly(P([(80, y1 - 3), (186, y1 - 3 + sl(y1)), (186, y1 + sl(y1)), (80, y1)]), C['band_lo'], 'trim')
+    for i in range(8):                                              # reflective panels on the side
+        x = 92 + i * 12
+        b.poly(P([(x, 140 + sl(140) * (x - 80) / 106), (x + 6, 140 + sl(140) * (x - 74) / 106),
+                  (x + 6, 330), (x, 330)]), C['gl_hi'], 'win', ' opacity=".25"')
+    x = 15 + 6.5
+    while x < 80:
+        b.line(X(x), 0, X(x), Y(124), C['mul'], 0.12)
+        x += 6.5
+    clip_since(m1, [(10, 110), (190, 110), (190, 193), (131, 193), (131, GY + 5), (10, GY + 5)])     # behind the white block
+
+    # ---- 2: white block + cantilevered white box on a dark core ------------------------------------
+    C = dict(wh='#eceeed', wh_lo='#d0d5d7', wh_dk='#b4bbbf', gl='#3c5a72', gl_hi='#6f8ea6', core='#55524f', core_lo='#3e4246')
+    R(207, 125, 258, GY, C['core'])
+    for y in (135, 152, 169, 186):
+        for x in (212, 222, 232, 242):
+            R(x, y, x + 5, y + 11, C['core_lo'], 'win')
+            L(x, y, x + 5, min(y + 11, 193), 'b2')                  # bottom row half hidden by the block
+    R(131, 193, 243, GY, C['wh'])
+    R(239, 193, 243, GY, C['wh_lo'], 'shade')
+    jit = [0, 1, -1, 0, 1, 0, -1, 1]
+    for r, y in enumerate((199, 218, 237, 257, 276, 295)):
+        for c, x in enumerate((141, 152, 163, 174, 185, 196, 207, 219)):
+            xx = x + jit[(r + c) % 8] * .6
+            R(xx, y, xx + 4.5, y + 10, C['gl'], 'win')
+            L(xx, y, xx + 4.5, y + 10, 'b2')
+            R(xx - .4, y + 10, xx + 4.9, y + 11, C['wh_dk'], 'shade')     # sill shadow
+    for x in (141, 152):
+        R(x, 320, x + 4.5, 355, C['gl'], 'win')
+        L(x, 320, x + 4.5, 355, 'b2')
+    R(176, 322, 226, 356, C['gl'], 'win')
+    L(176, 322, 226, 356, 'b2', (188.4, 201.4, 214.4))
+    for x in (188, 201, 214):
+        R(x, 322, x + .8, 356, C['wh_lo'], 'trim')
+
+    # ---- 3: dark glass tower with balconies ----------------------------------------------------------
+    C = dict(fr='#28323e', fr_lo='#1f2832', gl='#3f6b96', gl_lo='#31567a', gl_hi='#5f8fba', bal='#d3d8dc', bal_gl='#8fb0c4')
+    R(370, 168, 402, GY, C['fr_lo'])                                # low annex between 3 and 4
+    for y in range(176, 350, 14):
+        R(372, y, 398, y + 8, '#34485c', 'win')
+        L(374, y, 396.5, y + 8, 'b3', (385.5,))                     # stops at Deloitte's front block
+    R(255, 30, 346 + O, GY, C['fr'])
+    b.poly(P([(346, 30), (373, 45), (373, GY), (346, GY)]), C['fr_lo'])
+    for i in range(20):
+        y = 33 + i * 16.4
+        if y > 330:
+            break
+        for x0, x1, gl in ((258, 344, C['gl']), (348, 371, C['gl_lo'])):
+            x = x0
+            while x + 7 <= x1:
+                yy = y + (x - 346) * 15 / 27 * (GY - y) / (GY - 30) if x0 == 348 else y
+                R(x, yy, x + 7.5, yy + 13, gl, 'win')
+                if x0 == 258:                                       # front only; not behind building 2's box
+                    xa = max(x, 263.5) if yy < 128.5 else x
+                    L(xa, yy, x + 7.5, min(yy + 13, 128.5) if yy < 128.5 and x < 263.5 else yy + 13, 'b3')
+                x += 9.6
+    for x in (262, 291, 320):                                       # reflections
+        b.poly(P([(x, 60), (x + 8, 60), (x + 4, 330), (x - 4, 330)]), C['gl_hi'], 'win', ' opacity=".18"')
+    for i in range(5):                                              # balconies: left edge, front column, side
+        y = 40 + i * 16.4
+        R(251, y + 8, 264, y + 9.6, C['bal'], 'trim')
+        R(252, y + 4, 263, y + 8, C['bal_gl'], 'trim', ' opacity=".7"')
+    for i in range(10):
+        y = 60 + i * 16.4
+        R(313, y + 8, 327, y + 9.6, C['bal'], 'trim')
+        R(314, y + 4.5, 326, y + 8, C['bal_gl'], 'trim', ' opacity=".6"')
+    for i in range(8):
+        y = 52 + i * 16.4
+        R(357, y + 8, 371, y + 9.6, C['bal'], 'trim')
+        R(358, y + 4.5, 370, y + 8, C['bal_gl'], 'trim', ' opacity=".6"')
+    R(255, 28.5, 346, 30.5, '#566270', 'trim')
+    C = dict(wh='#eceeed', wh_dk='#b4bbbf', gl='#3c5a72')            # building 2's cantilevered box, in front of 3
+    R(190, 65, 263, 128, C['wh'])
+    R(190, 125, 263, 128, C['wh_dk'], 'shade')
+    for y in (74, 92, 109):
+        for x in (199, 210, 221, 231, 241, 251):
+            R(x, y, x + 4, y + 10, C['gl'], 'win')
+            L(x, y, x + 4, y + 10, 'b2')
+            R(x, y, x + 4, y + 1, C['wh_dk'], 'shade')
+
+    # ---- 4: Deloitte ---------------------------------------------------------------------------------
+    C = dict(wh='#f2f4f5', wh_lo='#dbe1e5', wh_dk='#c3ccd3', tri='#2f6f9a', tri_hi='#5d95bd', tri_lo='#255a80',
+             lens='#b4c3cf', gl='#34495c', gl_hi='#5d7a92', slot='#1f2932', roof='#8a7c6b', top='#a5adb4', top_dk='#6d7882')
+    b.poly(P([(447, GY), (447, 95), (452, 80), (536, 84), (543, 90), (543, GY)]), C['gl'])
+    b.poly(P([(452, 80), (536, 84), (543, 90), (452, 86)]), C['roof'], 'trim')
+    R(449, 88, 500, 123, C['top'], 'shade')                          # glazed top floors behind the front block
+    for y in (95, 104, 113):
+        R(449, y, 500, y + 1.2, C['top_dk'], 'detail')
+    for x in range(452, 500, 6):
+        R(x, 88, x + .5, 123, C['top_dk'], 'detail')
+    R(494, 118, 501, GY, C['slot'], 'shade')                        # dark slot between the two volumes
+    side = [(500, 125), (541, 90), (543, 90), (543, 232), (500, 242)]
+    b.poly(P(side), C['wh_lo'], 'shade')
+    cl = b.clip(P(side))
+    k = 0
+    for r in range(30):
+        for c in range(8):
+            x = 500 + c * 5.4 + (r % 2) * 2.7 + rnd.uniform(-.6, .6)
+            y = 92 + r * 5.0 + rnd.uniform(-.8, .8)
+            w, h = rnd.uniform(2.4, 3.6), rnd.uniform(1.4, 2.4)
+            b.poly(P([(x, y + h), (x + w * .5, y), (x + w, y + h * .6)]), C['lens'], 'win')
+            k += 1
+    b.group('win', k, cl)
+    b.poly(P([(500, 242), (543, 232), (543, 345), (500, 345)]), C['gl'], 'win')
+    b.poly(P([(512, 250), (520, 248), (514, 345), (506, 345)]), C['gl_hi'], 'win', ' opacity=".35"')
+    b.poly(P([(530, 240), (535, 239), (531, 345), (526, 345)]), C['gl_hi'], 'win', ' opacity=".25"')
+    # front block
+    R(397, 120, 478 + O, 322, C['wh'])
+    R(478, 120, 495, 322, C['wh_lo'])
+    cl = b.clip(P([(478, 120), (495, 120), (495, 322), (478, 322)]))
+    k = 0
+    for r in range(40):
+        for c in range(3):
+            x = 478 + c * 6 + (r % 2) * 3 + rnd.uniform(-.5, .5)
+            y = 122 + r * 5.0 + rnd.uniform(-.8, .8)
+            w, h = rnd.uniform(2.4, 3.6), rnd.uniform(1.4, 2.4)
+            b.poly(P([(x, y + h), (x + w * .5, y), (x + w, y + h * .6)]), C['lens'], 'win')
+            k += 1
+    b.group('win', k, cl)
+    R(397, 322, 499, GY, C['gl'])
+    for x in (402, 420, 437, 455, 472, 490):
+        R(x, 322, x + 1.6, GY, C['wh_dk'], 'trim')
+    L(397, 323, 499, GY, 'b4', (401.7, 403.9, 419.7, 421.9, 436.7, 438.9, 454.7, 456.9, 471.7, 473.9, 489.7, 491.9))
+    for y0, y1 in ((88, 95), (96.2, 104), (105.2, 113), (114.2, 120)):  # glazed top floors above the front block
+        L(449, y0, 500, y1, 'b4', [x + .25 for x in range(452, 500, 6)])
+    R(397, 320, 499, 323, C['wh_dk'], 'trim')
+    # the triangle windows: a jittered grid, each cell split along a random diagonal, most halves glazed
+    cols, rows = 5, 11
+    fx0, fx1, fy0, fy1 = 399, 477, 123, 318
+    gx = [fx0 + (fx1 - fx0) * i / cols for i in range(cols + 1)]
+    gy = [fy0 + (fy1 - fy0) * j / rows for j in range(rows + 1)]
+    pt = {}
+    for i in range(cols + 1):
+        for j in range(rows + 1):
+            jx = 0 if i in (0, cols) else rnd.uniform(-4, 4)
+            jy = 0 if j in (0, rows) else rnd.uniform(-4, 4)
+            pt[i, j] = (gx[i] + jx, gy[j] + jy)
+    k = 0
+    bars = []
+    for i in range(cols):
+        for j in range(rows):
+            a, c, d_, e = pt[i, j], pt[i + 1, j], pt[i + 1, j + 1], pt[i, j + 1]
+            tris = [(a, c, d_), (a, d_, e)] if rnd.random() < .5 else [(a, c, e), (c, d_, e)]
+            for t in tris:
+                if rnd.random() > .6:
+                    continue
+                cx = sum(p[0] for p in t) / 3
+                cy = sum(p[1] for p in t) / 3
+                s = rnd.uniform(.78, .88)                          # inset leaves the white frame
+                tt = [(cx + (p[0] - cx) * s, cy + (p[1] - cy) * s) for p in t]
+                b.poly(P(tt), rnd.choice((C['tri'], C['tri'], C['tri'], C['tri_lo'])), 'win')
+                b.light(P(tt), 'b4')
+                k += 1
+                if rnd.random() < .3:                              # white glazing bar across the triangle
+                    p, q = tt[rnd.randrange(3)], tt[rnd.randrange(3)]
+                    m_ = ((tt[0][0] + tt[1][0] + tt[2][0] - p[0]) / 2, (tt[0][1] + tt[1][1] + tt[2][1] - p[1]) / 2)
+                    bars.append((p, ((m_[0] + q[0]) / 2, (m_[1] + q[1]) / 2)))
+    for p, q in bars:
+        b.line(X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), C['wh'], 0.18)
+
+    # ---- 5: dark tower with random blue strips -------------------------------------------------------
+    C = dict(fr='#1d2733', fr_lo='#16202a', s1='#3b78a8', s2='#5a96c2', s3='#2d5d86', lob='#34495a', post='#8d9aa6')
+    R(721, 128, 737, GY, '#26303b')
+    for x in (725, 729, 733):
+        R(x, 130, x + .6, GY, '#3f5466', 'detail')
+    R(606, 18, 711 + O, GY, C['fr'])
+    b.poly(P([(711, 18), (723, 40), (724, GY), (711, GY)]), C['fr_lo'])
+    y = 23
+    while y < 296:
+        for x0, x1, side_ in ((607, 710, False), (712, 722.5, True)):
+            x = x0 + rnd.uniform(0, 6)
+            while x < x1 - 2:
+                Ln = rnd.uniform(8, 32) if not side_ else rnd.uniform(2, 7)
+                Ln = min(Ln, x1 - x)
+                if rnd.random() < .7:
+                    yy = y + ((x - 711) * 22 / 12 * (GY - y) / (GY - 18) if side_ else 0)
+                    if not side_:
+                        L(x, yy, x + Ln, yy + 4.2, 'b5')
+                    R(x, yy, x + Ln, yy + 4.2, rnd.choice((C['s1'], C['s1'], C['s2'], C['s3'])) if not side_ else C['s3'], 'win')
+                x += Ln + rnd.uniform(2, 8)
+        y += 9.6
+    R(606, 298, 724, GY, C['lob'], 'win')
+    L(606, 299, 711, GY, 'b5', (611.7, 613.7, 629.7, 631.7, 651.7, 653.7, 675.7, 677.7, 699.7, 701.7))
+    for x in (612, 630, 652, 676, 700):
+        R(x, 298, x + 1.4, GY, C['post'], 'trim')
+    R(606, 296, 724, 299, '#2a3644', 'trim')
+
+    # ---- 6: slim grey tower with offset framed windows -----------------------------------------------
+    C = dict(wall='#cfd3d7', wall_lo='#a3abb2', wall_ln='#bcc2c7', fr='#5b6168', gl='#2f4c66', gl_hi='#5a7894')
+    R(762, 92, 805 + O, GY, C['wall'])
+    b.poly(P([(805, 92), (811, 96), (818, GY), (805, GY)]), C['wall_lo'])
+    R(768, 88, 779, 92.3, '#c6b48c', 'trim')
+    for y in range(100, 312, 16):
+        R(762, y, 805, y + .5, C['wall_ln'], 'detail')
+    rows6 = [(101, 763, 790), (117, 775, 790), (133, 763, 790), (150, 763, 790), (166, 763, 790), (182, 777, 805),
+             (199, 790, 805), (216, 763, 790), (232, 763, 782), (248, 777, 805), (264, 763, 790), (281, 763, 790),
+             (296, 780, 805)]
+    for y, x0, x1 in rows6:
+        R(x0, y, x1, y + 12, C['fr'], 'trim')
+        R(x0 + 1, y + 1, x1 - 1, y + 11, C['gl'], 'win')
+        L(x0 + 1, y + 1, x1 - 1, y + 11, 'b6', [x0 + 7 * i + .35 for i in range(1, 5)])
+        R(x0 + 1, y + 1, x1 - 1, y + 3, C['gl_hi'], 'win', ' opacity=".5"')
+        x = x0 + 7
+        while x < x1 - 2:
+            R(x, y + 1, x + .7, y + 11, C['fr'], 'detail')
+            x += 7
+    for i in range(14):
+        y = 104 + i * 16
+        if y < 305:
+            b.poly(P([(807, y), (810, y + .3), (810.6, y + 9), (807.3, y + 9)]), '#69727b', 'win')
+    b.poly(P([(762, 312), (816.6, 312), (818, GY), (762, GY)]), '#3a4a58', 'win')
+    L(763, 314, 804, GY, 'b6', (773, 783.5, 794))
+
+    # ---- 7: blue glass tower with a dark slanted slab ------------------------------------------------
+    C = dict(gl='#4f7fa8', gl_hi='#7fa9cc', band='#24384c', slab='#1d3a66', slab_hi='#2d5288', box='#d8b58e', box_lo='#bf9a72')
+    R(877, 99, 908, 112.5, C['box'])
+    R(904, 99, 908, 112.5, C['box_lo'], 'shade')
+    R(868, 112, 920, GY, C['band'])
+    b.poly(P([(918, 104), (941, 104), (951, GY), (918, GY)]), C['slab'])
+    b.poly(P([(936, 104), (941, 104), (951, GY), (946, GY)]), C['slab_hi'], 'shade')
+    y = 117
+    while y < 325:
+        R(869, y, 918, y + 16.5, C['gl'], 'win')
+        L(869, y, 918, y + 16.5, 'b7', [x + .25 for x in range(877, 918, 10)])
+        R(872, y + 2, 878, y + 16.5, C['gl_hi'], 'win', ' opacity=".45"')
+        R(895, y + 1, 899, y + 16.5, C['gl_hi'], 'win', ' opacity=".3"')
+        for x in range(877, 918, 10):
+            R(x, y, x + .5, y + 16.5, C['band'], 'detail')
+        y += 20.3
+    b.poly(P([(868, 330), (949.9, 330), (951, GY), (868, GY)]), '#22303c', 'win')
+
+    # ---- 8: beige tower stepping down to the right ---------------------------------------------------
+    C = dict(st='#cfc2b2', st_lo='#b5a796', st_hi='#ded4c7', ledge='#e9e0d3', gl='#3f6f93', gl_dk='#2b4f6c',
+             fr='#e9ecec', side='#2f3d4c', side_ln='#465a6e', bar='#eef1f2', rec='#24323f')
+    stairs = [(1142, 45)]
+    x, y = 1142, 45
+    for i in range(8):
+        y += 20.8
+        stairs += [(x, y)]
+        x += 7.25
+        stairs += [(x, y)]
+    sil8 = [(1010, GY), (1010, 60), (1015, 52), (1058, 52), (1058, 36), (1120, 36), (1123, 45)] + stairs + [(1200, GY)]
+    b.poly(P(sil8), C['st'])
+    b.poly(P([(1010, GY), (1010, 60), (1015, 52), (1032, 52), (1032, GY)]), C['side'], 'shade')
+    for yy in range(66, 350, 10):
+        R(1011, yy, 1031, yy + .6, C['side_ln'], 'detail')
+    R(1059, 30, 1097, 36.3, C['st_hi'], 'trim')
+    R(1030, 66, 1058, 98, C['rec'], 'win')
+    R(1032, 72, 1052, 92, C['gl_dk'], 'win')
+    L(1032, 72, 1052, 92, 'b8')
+    for x0, y0, x1, y1 in ((1015, 52, 1058, 66), (1028, 115, 1160, 152), (1123, 45, 1141, 115)):
+        R(x0, y0, x1, y1, C['bar'], 'trim')
+        x = x0 + 1.5
+        while x < x1 - 1.5:
+            R(x, y0 + 1.5, x + 2.6, y1 - 1.5, C['gl'], 'win')
+            L(x, y0 + 1.5, x + 2.6, y1 - 1.5, 'b8')
+            x += 4.4
+        R(x0, y1 - 1, x1, y1, C['st_lo'], 'shade')
+    for (x0, y0) in ((1068, 66), (1068, 86), (1100, 66), (1100, 86), (1048, 102), (1078, 102), (1110, 102),
+                     (1146, 72)):
+        R(x0, y0, x0 + 13, y0 + 11, C['fr'], 'trim')
+        R(x0 + 1, y0 + 1, x0 + 12, y0 + 10, C['gl'], 'win')
+        L(x0 + 1, y0 + 1, x0 + 12, y0 + 10, 'b8')
+    for y0 in range(158, 345, 20):
+        for x0 in (1047, 1078, 1110, 1142, 1173):
+            xr = x0 + 14
+            edge = max([sx for sx, sy in stairs if sy <= y0] or [1142])
+            if xr > edge - 2 or (x0 >= 1108 and y0 >= 298) or (x0 == 1173 and y0 >= 278):
+                continue
+            R(x0, y0, xr, y0 + 12, C['fr'], 'trim')
+            R(x0 + 1, y0 + 1, xr - 1, y0 + 11, C['gl'], 'win')
+            L(x0 + 1, y0 + 1, xr - 1, y0 + 11, 'b8', (x0 + 7.3,))
+            R(x0 + 7, y0 + 1, x0 + 7.6, y0 + 11, C['fr'], 'detail')
+    R(1108, 300, 1200, GY, C['gl'], 'win')
+    for y0, y1 in ((300, 318), (319, GY)):
+        L(1108, y0, 1200, y1, 'b8', [x + .35 for x in range(1112, 1200, 7)])
+    for x in range(1112, 1200, 7):
+        R(x, 300, x + .7, GY, C['gl_dk'], 'detail')
+    R(1108, 318, 1200, 319, C['gl_dk'], 'detail')
+    R(1173, 280, 1200, 300, C['rec'], 'win')
+    for pts in ([(1030, 156), (1100, 156), (1100, 172), (1133, 172), (1133, 215), (1197, 215)],
+                [(1060, 62), (1090, 62), (1090, 82), (1130, 82)]):
+        b.pline(P(pts), C['ledge'], 0.55, 'trim')
+    # shade on the risers of the steps
+    for i in range(1, len(stairs) - 1, 2):
+        (sx, sy0), (_, sy1) = stairs[i - 1], stairs[i]
+        R(sx - 1.6, sy0, sx, sy1, C['st_lo'], 'shade')
+
+    # ---- 9: terraced tower on a white «pixel» block -------------------------------------------------
+    W9 = 1392 - 1272                             # width of the white block: every terrace window row has this width
+    T9 = 126.5                                   # top: the three uppermost terrace storeys are left out (Joakim)
+    C = dict(wh='#f2f4f5', wh_lo='#d7dde1', side='#babfc4', side_dk='#2c3640', gl='#3d5f78', gl_hi='#6f93ad',
+             slab='#dcd9d2', slab_lo='#b9b4ab', win='#3b6488')
+    rows9 = [(T9 + 15.5 * i, e) for i, e in enumerate((1363, 1370, 1377, 1383))]   # (top, right end) per terrace row;
+    # the top row sits as far left of row 2 as row 2 sits left of row 3
+    hole = [(1228, 138), (1236, 138), (1236, 152), (1242, 152), (1242, 166), (1248, 166), (1248, 180),
+            (1254, 180), (1254, 205), (1210, 205), (1210, 180), (1216, 180), (1216, 166), (1222, 166), (1222, 152),
+            (1228, 152)]                                            # the dark stepped «hole», symmetric staircase
+    right = []                                                      # grey ends where the window rows end
+    for i, (ry, e) in enumerate(rows9):
+        right += [(e, ry), (e, rows9[i + 1][0] if i + 1 < len(rows9) else 188)]
+    right += [(1392, 188)]
+    # left edge: the same staircase as the hole's left side, 6 px (1.4 m) further out
+    left = [(1192, GY), (1192, 205), (1204, 205), (1204, 180), (1210, 180), (1210, 166), (1216, 166), (1216, 152),
+            (1222, 152), (1222, T9)]
+    b.poly(P(left + right + [(1392, GY)]), C['side'])
+    # terraces: glass storeys with slab edges, each row as wide as the white block below and lit in full
+    for y, e in rows9:
+        xr = e + 1
+        xl = xr - 1 - W9
+        R(xl, y + 2.5, xr - 1, y + 13, C['gl'], 'win')
+        L(xl, y + 3.2, xr - 1, y + 13, 'b9', [x + .3 for x in range(int(xl) + 4, int(xr) - 2, 9)])   # whole row lit
+        for x in range(int(xl) + 4, int(xr) - 2, 9):
+            R(x, y + 2.5, x + .6, y + 13, C['slab_lo'], 'detail')
+        R(xl, y, xr - 1, y + 2.5, C['slab'], 'trim')
+        R(xl, y + 2.5, xr - 1, y + 3.2, C['slab_lo'], 'shade')
+    # left side face with the dark stepped motif and small slits
+    b.poly(P(hole), C['side_dk'], 'win')
+    for yy in range(200, 350, 9):
+        for xx in range(1204, 1268, 7):
+            if rnd.random() < .7 and not (yy < 205 and xx < 1255):   # none on the hole
+                R(xx, yy, xx + 2.4, yy + 4, '#6e7a86', 'win')
+    R(1272, 188, 1392, GY, C['wh'])
+    R(1388, 188, 1392, GY, C['wh_lo'], 'shade')
+    for r in range(8):
+        y0 = 200 + r * 20
+        for c in range(8):
+            x0 = 1276 + c * 15.2
+            small = rnd.random() < (.12 + .05 * r if c > 2 else .1)
+            if small:
+                R(x0 + 2, y0 + 2, x0 + 8, y0 + 8, C['win'], 'win')
+                L(x0 + 2, y0 + 2, x0 + 8, y0 + 8, 'b9')
+            else:
+                R(x0, y0, x0 + 9.5, y0 + 10.5, C['win'], 'win')
+                L(x0, y0 + 1.2, x0 + 9.5, y0 + 10.5, 'b9')
+                R(x0, y0, x0 + 9.5, y0 + 1.2, C['wh_lo'], 'shade')
+    return b
+
+
 LANDMARKS = [holmenkollen, munch, plaza, tryvann, radhuset, opera, slottet, stortinget, nationaltheatret, universitetet,
-             monolitten, domkirken, grand, postgiro]
+             monolitten, domkirken, grand, postgiro, barcode]
+
+
+def write_windows(b):
+    """<name>.windows.json + <name>.windows.png (white window mask, same size and alignment as <name>.png)."""
+    import json
+    from PIL import Image, ImageDraw
+    wm = b.windows()
+    (OUT / f'{b.name}.windows.json').write_text(json.dumps(wm, separators=(',', ':')), encoding='utf-8')
+    im = Image.new('L', tuple(wm['png_size']), 0)
+    d = ImageDraw.Draw(im)
+    for w in wm['windows']:
+        d.polygon([tuple(p) for p in w['px']], fill=255)
+    master = OUT / f'{b.name}.png'                                  # never outside the building itself
+    if master.exists():
+        from PIL import ImageChops
+        al = Image.open(master).convert('RGBA').getchannel('A')
+        if al.size == im.size:
+            im = ImageChops.multiply(im, al.point(lambda v: 255 if v >= 128 else 0))
+    im.save(OUT / f'{b.name}.windows.png')
+    print('wrote', OUT / f'{b.name}.windows.json', f"({wm['count']} windows) + .png")
 
 
 def render(files):
@@ -1220,4 +1650,8 @@ def render(files):
 if __name__ == '__main__':
     import sys
     only = set(sys.argv[1:])
-    render({b.name: b.svg() for b in (fn() for fn in LANDMARKS) if not only or b.name in only})
+    bs = [b for b in (fn() for fn in LANDMARKS) if not only or b.name in only]
+    render({b.name: b.svg() for b in bs})
+    for b in bs:
+        if b.lit:
+            write_windows(b)

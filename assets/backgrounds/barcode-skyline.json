@@ -1,0 +1,15 @@
+{
+  "file": "barcode-skyline.png",
+  "w": 406,
+  "h": 100,
+  "windows": {
+    "file": "barcode-skyline-windows.png",
+    "light": {
+      "file": "barcode-skyline-windows-light.png",
+      "padding": 16,
+      "layer": "over silhouette, beneath sharp windows"
+    }
+  },
+  "source": "assets/landmarks/hires/barcode.svg",
+  "px_per_m": 1.2788
+}
