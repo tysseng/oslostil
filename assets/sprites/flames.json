@@ -1,0 +1,89 @@
+{
+ "cell": [
+  48,
+  48
+ ],
+ "light_pad": 12,
+ "sprites": {
+  "lick": {
+   "row": 0,
+   "frames": 8,
+   "fps": 12,
+   "w": 8,
+   "h": 15,
+   "light": true
+  },
+  "flicker": {
+   "row": 1,
+   "frames": 8,
+   "fps": 12,
+   "w": 20,
+   "h": 14,
+   "light": true
+  },
+  "column": {
+   "row": 2,
+   "frames": 8,
+   "fps": 12,
+   "w": 14,
+   "h": 44,
+   "light": true
+  },
+  "bank": {
+   "row": 3,
+   "frames": 8,
+   "fps": 12,
+   "w": 46,
+   "h": 28,
+   "light": true
+  },
+  "bank_small": {
+   "row": 4,
+   "frames": 8,
+   "fps": 12,
+   "w": 28,
+   "h": 20,
+   "light": true
+  },
+  "wind_r": {
+   "row": 5,
+   "frames": 8,
+   "fps": 12,
+   "w": 23,
+   "h": 26,
+   "light": true
+  },
+  "wind_l": {
+   "row": 6,
+   "frames": 8,
+   "fps": 12,
+   "w": 21,
+   "h": 25,
+   "light": true
+  },
+  "blaze": {
+   "row": 7,
+   "frames": 8,
+   "fps": 12,
+   "w": 32,
+   "h": 45,
+   "light": true
+  },
+  "embers": {
+   "row": 8,
+   "frames": 8,
+   "fps": 10,
+   "w": 22,
+   "h": 38,
+   "light": false
+  },
+  "plume": {
+   "row": 9,
+   "frames": 8,
+   "fps": 8,
+   "w": 25,
+   "h": 40,
+   "light": false
+  }
+ }
+}

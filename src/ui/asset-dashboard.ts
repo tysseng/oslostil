@@ -1,5 +1,7 @@
-import { ASSET_KINDS, ASSET_STATS, STAT_LIMITS, applyAssetStats, assetGroup, loadDefaultAssetStats, parseAssetStats, statsDocument, type AssetGroup, type AssetStats } from '../asset-stats';
+import { ASSET_KINDS, ASSET_STATS, MONSTER_KINDS, MONSTER_STATS, STAT_LIMITS, applyAssetStatsDocument, assetGroup, loadDefaultAssetStats, loadDefaultMonsterStats, parseAssetStatsDocument, statsDocument, type AssetGroup, type AssetStats, type MonsterKind } from '../asset-stats';
 import { TYPES, type EnemyKind } from '../schedule';
+import monsterMetadata from '../../assets/sprites/kaos-monsters.json';
+import monstersUrl from '../../assets/sprites/kaos-monsters.png';
 
 const STORAGE_KEY = 'oslostil-asset-stats-v1';
 const fields: Record<AssetGroup, [keyof AssetStats, string][]> = {
@@ -13,9 +15,13 @@ export class AssetDashboard {
   readonly actions = document.createElement('div');
   private readonly status = document.createElement('output');
   private readonly inputs: { input: HTMLInputElement; kind: typeof ASSET_KINDS[number]; field: keyof AssetStats }[] = [];
+  private readonly monsterInputs: { input: HTMLInputElement; kind: MonsterKind }[] = [];
   private readonly names = new Map<EnemyKind, HTMLElement>();
   private readonly rows = new Map<EnemyKind, HTMLElement>();
   private readonly tables = new Map<AssetGroup, HTMLElement>();
+  private readonly monsterRows = new Map<MonsterKind, HTMLElement>();
+  private readonly monsterNames = new Map<MonsterKind, HTMLElement>();
+  private readonly monsterTable = document.createElement('table');
   private readonly previews: { preview: HTMLElement; tool: HTMLElement; name: HTMLElement }[] = [];
 
   setPreviews(tools: ReadonlyMap<EnemyKind, HTMLElement>): void {
@@ -63,8 +69,9 @@ export class AssetDashboard {
       if (!confirm('Discard the browser asset stats draft and use bundled defaults?')) return;
       try {
         const defaults = loadDefaultAssetStats();
+        const monsterDefaults = loadDefaultMonsterStats();
         localStorage.removeItem(STORAGE_KEY);
-        applyAssetStats(defaults);
+        applyAssetStatsDocument({ assets: defaults, monsters: monsterDefaults });
         this.refresh();
         this.status.textContent = 'Using bundled default asset stats';
       } catch (error) { this.error('Could not restore default asset stats. Current values are unchanged.', error); }
@@ -73,7 +80,7 @@ export class AssetDashboard {
     this.status.setAttribute('role', 'status');
     actions.append(file);
     const help = document.createElement('p');
-    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo/PERFECT bonuses; friend assists give a reduced award. Health pickup points apply only at full health; PERFECT neon hearts still heal fully. Stationary contact points are awarded once per item (scales on landing). Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
+    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo/PERFECT bonuses; friend assists give a reduced award. Health pickup points apply only at full health; PERFECT neon hearts still heal fully. Stationary contact points are awarded once per item (scales on landing). Monster kill points keep combo/PERFECT bonuses and display the points awarded. Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
     this.element.append(this.status, help);
     for (const [group, columns] of Object.entries(fields) as [AssetGroup, [keyof AssetStats, string][]][]) {
       const table = document.createElement('table');
@@ -125,10 +132,55 @@ export class AssetDashboard {
       table.append(caption, head, body);
       this.element.append(table);
     }
+    this.monsterTable.className = 'asset-monster-table';
+    const monsterCaption = document.createElement('caption');
+    monsterCaption.textContent = 'Monsters';
+    const monsterHead = document.createElement('thead'), monsterHeader = document.createElement('tr');
+    for (const label of ['Asset', 'Kill points']) {
+      const th = document.createElement('th');
+      th.scope = 'col'; th.textContent = label; monsterHeader.append(th);
+    }
+    monsterHead.append(monsterHeader);
+    const monsterBody = document.createElement('tbody');
+    for (const kind of MONSTER_KINDS) {
+      const row = document.createElement('tr'), name = document.createElement('th');
+      this.monsterRows.set(kind, row);
+      name.scope = 'row';
+      const label = document.createElement('span'), preview = document.createElement('span');
+      label.className = 'asset-name';
+      preview.className = 'asset-monster-preview';
+      preview.setAttribute('aria-hidden', 'true');
+      const metadata = monsterMetadata.monsters[kind];
+      preview.setAttribute('style', `background-image:url("${monstersUrl}");background-position:center -${metadata.row * 40}px`);
+      const text = document.createElement('span');
+      text.textContent = metadata.label;
+      label.append(preview, text);
+      name.append(label);
+      this.monsterNames.set(kind, label);
+      row.append(name);
+      const cell = document.createElement('td'), input = document.createElement('input');
+      input.type = 'number'; input.min = '0'; input.max = String(STAT_LIMITS.points); input.step = '1';
+      input.value = String(MONSTER_STATS[kind].points);
+      input.setAttribute('aria-label', `${metadata.label}: Kill points`);
+      input.addEventListener('input', () => {
+        if (!input.validity.valid || !Number.isInteger(input.valueAsNumber)
+          || input.valueAsNumber < 0 || input.valueAsNumber > STAT_LIMITS.points) {
+          this.status.textContent = `Invalid kill points. Enter a whole number from 0 to ${STAT_LIMITS.points}; current gameplay value is unchanged.`;
+          return;
+        }
+        MONSTER_STATS[kind].points = input.valueAsNumber;
+        this.save();
+      });
+      this.monsterInputs.push({ input, kind });
+      cell.append(input); row.append(cell);
+      monsterBody.append(row);
+    }
+    this.monsterTable.append(monsterCaption, monsterHead, monsterBody);
+    this.element.append(this.monsterTable);
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved !== null) {
-        applyAssetStats(parseAssetStats(JSON.parse(saved)));
+        applyAssetStatsDocument(parseAssetStatsDocument(JSON.parse(saved)));
         this.refresh();
         this.status.textContent = 'Saved asset stats loaded';
       }
@@ -149,6 +201,7 @@ export class AssetDashboard {
 
   private refresh(): void {
     for (const { input, kind, field } of this.inputs) input.value = String(ASSET_STATS[kind][field]);
+    for (const { input, kind } of this.monsterInputs) input.value = String(MONSTER_STATS[kind].points);
     this.refreshVisibility();
   }
 
@@ -160,13 +213,13 @@ export class AssetDashboard {
   private save(): void {
     this.refreshVisibility();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(statsDocument(ASSET_STATS)));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(statsDocument(ASSET_STATS, MONSTER_STATS)));
       this.status.textContent = 'Applied immediately and saved in this browser';
     } catch (error) { this.error('Applied immediately, but saving failed. Download asset stats to keep these changes.', error); }
   }
 
   private download(): void {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(statsDocument(ASSET_STATS), null, 2) + '\n'], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(statsDocument(ASSET_STATS, MONSTER_STATS), null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url; link.download = 'asset-stats.json';
     document.body.append(link); link.click(); link.remove();
@@ -176,9 +229,9 @@ export class AssetDashboard {
 
   private async import(file: File): Promise<void> {
     try {
-      const table = parseAssetStats(JSON.parse(await file.text()));
+      const table = parseAssetStatsDocument(JSON.parse(await file.text()));
       if (!confirm(`Replace current asset stats with ${file.name}?`)) return;
-      applyAssetStats(table);
+      applyAssetStatsDocument(table);
       this.refresh();
       this.save();
     } catch (error) { this.error(`Import failed. Current asset stats are unchanged. ${error instanceof Error ? error.message : 'Unreadable file.'}`, error); }

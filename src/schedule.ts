@@ -1,5 +1,6 @@
 // Enemy and pickup types for the layout in level.json.
 import sheetJson from '../assets/sprites/enemies.json';
+import flamesJson from '../assets/sprites/flames.json';
 import propsJson from '../assets/sprites/props.json';
 import lampsJson from '../assets/sprites/lamps.json';
 import treesJson from '../assets/sprites/trees.json';
@@ -25,6 +26,7 @@ import fillerSkyline1Json from '../assets/backgrounds/filler-skyline-1.json';
 import fillerSkyline2Json from '../assets/backgrounds/filler-skyline-2.json';
 import fillerSkyline3Json from '../assets/backgrounds/filler-skyline-3.json';
 import tomatoTrainJson from '../assets/vehicles/pixel/local-train-tomato-soup.json';
+import burningTramJson from '../assets/vehicles/pixel/tram-tokyo-burning.json';
 import { NINJAS, THUGS, type NinjaKind, type ThugKind } from './ninjas';
 import { PASSENGERS, type PassengerKind } from './passengers';
 
@@ -32,11 +34,17 @@ export type LampKind = keyof typeof lampsJson;
 export const LAMPS = lampsJson;
 export const LAMP_CELL_W = 96, LAMP_CELL_H = 80;
 export const isLamp = (kind: EnemyKind): kind is LampKind => Object.hasOwn(LAMPS, kind);
+const flameSprites = flamesJson.sprites;
+export type FlameKind = `flame_${keyof typeof flameSprites}`;
+export const FLAMES = Object.fromEntries(Object.entries(flameSprites).map(([name, meta]) => [`flame_${name}`, meta])) as
+  Record<FlameKind, (typeof flameSprites)[keyof typeof flameSprites]>;
+export const isFlame = (kind: EnemyKind): kind is FlameKind => Object.hasOwn(FLAMES, kind);
+export const FLAME_CELL_W = 48, FLAME_CELL_H = 48;
 export const STATION_ASSETS = stationAssetsJson;
 export type StationAssetKind = keyof typeof STATION_ASSETS;
 export const isStationAsset = (kind: EnemyKind): kind is StationAssetKind => Object.hasOwn(STATION_ASSETS, kind);
 export const isWallPoster = (kind: EnemyKind): boolean => isStationAsset(kind) && STATION_ASSETS[kind].wall;
-export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
+export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : kind === 'burning_tram' ? -1.5 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' || isFlame(kind) ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
 export const BROKEN_BOARD = boardJson;
 export const BLOB_HOP = sheetJson.blob_hop;
 export const GHOST = ghostJson;
@@ -91,7 +99,7 @@ export const isBackgroundBuilding = (kind: EnemyKind): kind is 'neon_dealership'
 export type EnemyKind =
   | ViceKind
   | 'suitcase' | 'snow' | 'pigeon' | 'ticket' | 'blob' | 'blob_hop' | 'board_broken' | 'ninja' | 'drone' | 'gull' | 'ghost'
-  | 'tram' | 'tomato_train' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
+  | 'tram' | 'burning_tram' | 'tomato_train' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | FlameKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
 
 /** One row of the enemy sprite sheet (assets/sprites/enemies.png, 32 × 32 bottom-centred cells). */
 export interface SheetRow {
@@ -105,7 +113,7 @@ export interface SheetRow {
   dy?: number;
 }
 /** Enemies and pickups use this sheet; trams and props have separate artwork. */
-export type SheetKind = Exclude<EnemyKind, ViceKind | GhostKind | 'tram' | 'tomato_train' | 'board_broken' | PowerupKind | PropKind | LampKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
+export type SheetKind = Exclude<EnemyKind, ViceKind | GhostKind | 'tram' | 'burning_tram' | 'tomato_train' | 'board_broken' | PowerupKind | PropKind | LampKind | FlameKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
 export const SHEET: Record<SheetKind, SheetRow> = sheetJson;
 export const SHEET_CELL = 32;
 
@@ -140,6 +148,8 @@ export const TRAM_EDGE = 8;
 /** seconds of «!» warning before the nose enters the screen */
 export const TRAM_WARN = 1.2;
 export const TOMATO_TRAIN = tomatoTrainJson;
+export const BURNING_TRAM = burningTramJson;
+export const BURNING_TRAM_PARALLAX = 0.7;
 /** Distance from the train's wheel bottoms to the platform surface. */
 export const TRAIN_WHEEL_OFFSET = TOMATO_TRAIN.ppm * 0.875;
 export const TOMATO_TRAIN_WAIT = 2;
@@ -182,6 +192,7 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   drone: fromSheet('drone', { y: 30, hp: 1, own: 30 }),
   gull: fromSheet('gull', { y: 30, hp: 1, own: 30 }),
   tram: { w: TRAM_LEN, h: TRAM_ROOF, y: 0, hp: 99, own: TRAM_OWN, solid: true },
+  burning_tram: { w: BURNING_TRAM.w, h: BURNING_TRAM.h, y: 0, hp: 0, own: 0, solid: true },
   tomato_train: { w: TOMATO_TRAIN.w, h: TOMATO_TRAIN.h, y: 0, hp: 0, own: 0, solid: true },
   bot: fromSheet('bot', { y: 0, hp: 2, own: 25 }),
   terminal: fromSheet('terminal', { y: 30, hp: 0, own: 0, pickup: true }),
@@ -189,8 +200,8 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   coin: fromSheet('coin', { y: 38, hp: 0, own: 0, pickup: true }),
   shot: fromSheet('shot', { y: 6, hp: 1, own: 120 }),
   fireball: fromSheet('fireball', { y: 28, hp: 1, own: 120 }),
-  // every prop, lamp and tree in its JSON becomes solid scenery (new art needs no code change)
-  ...scenery(PROPS), ...scenery(LAMPS), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS), ...scenery(NEON_STREET_PROPS),
+  // Props, lamps, flame overlays and trees are non-attackable scenery.
+  ...scenery(PROPS), ...scenery(LAMPS), ...scenery(FLAMES), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS), ...scenery(NEON_STREET_PROPS),
   ...scenery({ neon_dealership: DEALERSHIP }), ...scenery(HIGHRISES),
   ...scenery(SKYLINES),
   ...scenery(FILLER_SKYLINES),
@@ -217,6 +228,11 @@ export interface ScheduledEvent {
   /** Screen position and background scroll at placement. */
   trainX?: number;
   trainScroll?: number;
+  /** Screen position and background scroll at placement for the burning tram. */
+  anchorX?: number;
+  anchorScroll?: number;
+  /** Animation variation, independent of subsequent placement changes. */
+  burningPhase?: number;
 }
 
 export function treeDepth(e: ScheduledEvent): number {

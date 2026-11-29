@@ -26,12 +26,12 @@ Oslo-stil is a playable music video: the song always plays to the end, and the p
 **How to play**
 
 1. **Listen.** Every enemy arrives on a beat, so the music tells you when to act.
-2. **Collect tickets at Sandvika.** They are the only ammo for the whole song: you start with 3, and 78 are placed in stages 0–1, so the 60-HP boss needs most of them.
+2. **Collect tickets at Sandvika.** They are the only ammo for the whole song: you start with none in the release game, while dev games start with 100.
 3. **Act on the beat.** Hit (X) or throw (C) within 90 ms of a beat for PERFECT and double points.
 4. **Dodge.** Jump or double jump over things on the ground, slide under things in the air, and jump onto trams to ride them.
 5. **Keep the combo.** Every 8 hits in a row raise the multiplier, up to ×5; taking a hit resets it.
 6. **Survive.** You have 5 hearts. Losing them costs time and combo, not the run: you drop back in with 3 hearts and the song goes on.
-7. **Beat the boss.** Empty Kaos-trikken's 60 HP with throws before the final hit for a 3,000 bonus.
+7. **Beat the boss.** Hit Kaos-trikken with a throw before the final hit for a 3,000 bonus.
 
 **Scoring**
 
@@ -111,7 +111,7 @@ Each stage below lists what is in the game now and what is proposed; the Propose
 | Background | Night sky with snow, houses with lit windows, low terminal roof (no signs); green, red and green buses waiting at the stops, a red bus driving through right to left | Remove the snow for now; a pixel Entur billboard on a building |
 | Foreground | The two girls | Fixtures to jump on: benches, bins, light poles, signs, a kiosk |
 | Enemies | Suitcases and snow piles on every other beat; ticket patterns from bar 2 | Prams and a few scooters replace the snow piles; destroying a pram costs points. Suitcases crumble when jumped on (higher bounce); a hit makes the girls stumble without damage; a slide kicks the suitcase away to the right |
-| Platforms and mechanics | Flat ground; collect tickets as ammo (start with 3) | Bus roofs as platforms? |
+| Platforms and mechanics | Flat ground; collect tickets as ammo (start with none in release, 100 in dev) | Bus roofs as platforms? |
 | Transition | The terminal roof's last section rises to station height, the station canopy scrolls in and the green train arrives; banner «LEVEL 1 · SANDVIKA STASJON» at bar 10 | The girls walk out through the terminal onto the platform; a departure board flips to «LEVEL 1» |
 
 ### 1 · Sandvika stasjon (bars 10–25, 0:17.7–0:49.2)
@@ -188,7 +188,7 @@ Each stage below lists what is in the game now and what is proposed; the Propose
 | Background | Kollektivkaos fires, then the boss version of the neon scene | Burning Tokyoslo, then Tokyoslo under the red sun for the boss |
 | Foreground | Kaos-trikken walks in over one bar and stands at the right; 16-frame sprite (walk, idle, attack, hit) | — |
 | Enemies | The boss fires on the beat: shots (jump) and fireballs (stay low); waves continue until bar 73 | Boss attack patterns that change with the bar: stomp, arm swipe, eye laser |
-| Platforms and mechanics | Boss has 60 HP; every thrown ticket hit takes 1; the final hit scores 2,000, plus 3,000 if HP is 0 | Weak points: the red eyes and the chest core |
+| Platforms and mechanics | One throw defeats the boss; the final hit scores 2,000, plus 3,000 if the boss was defeated | Weak points: the red eyes and the chest core |
 | Transition | Final hit on «Oslo-STIL!» at 2:27.6: bursts and screen shake, win screen 2.2 s later with Victoria cheering | Kaos-trikken falls apart into an ordinary tram that drives off; enter 3-letter initials for the high-score list |
 
 ## Characters

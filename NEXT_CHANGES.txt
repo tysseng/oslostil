@@ -1,4 +1,5 @@
-Place destination signs on busses
+Boss kill effect
+
 
 Other vehicles
 - A new holmenkollen tram, wooden

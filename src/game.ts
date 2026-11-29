@@ -1,15 +1,16 @@
 // Game rules: spawning, physics, combat, scoring and keyboard controls.
 import { AudioEngine } from './audio';
 import { BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
-import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isGhost, isLamp, isNeonCar, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
+import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isFlame, isGhost, isLamp, isNeonCar, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
-import { ASSET_STATS, defaultAssetStats } from './asset-stats';
+import { ASSET_STATS, MONSTER_STATS, defaultAssetStats } from './asset-stats';
 import { boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, hopPose, spawnTime, type Enemy, type GameState } from './state';
 import { isFighter, ninjaJump } from './ninjas';
 import { RAINBOW_BOOST_LABEL_DURATION, machinePosition, ribbonContact, seekRainbow, updateRainbow } from './rainbow';
 import { EXIT_HOUSE_ROOF, VALKYRIEN_FLOOR, belowSurface, clampStationY, enterValkyrien, playerFloor, resolveValkyrien, routeControlsPlayer } from './valkyrien';
 import { updateGhosts } from './ghosts';
 import { updateVice } from './vice';
+import { ACTORS, ACTOR_MONSTER, KAOS_END, KAOS_START, MONSTER_HP, monsterPose } from './kaos';
 import { MACHINE_HEIGHT, MACHINE_WIDTH, RAINBOW_T0, RAINBOW_T1, STATION_VX, VICTORIA_WAKE_T, WAKE_HOPS, bossVisible, bossX, isNinja, machineCenter, platformMachines, scrollAt, sectionAt, subwayTaggerX } from './timeline';
 
 /** seconds she is gone after losing her last heart */
@@ -34,12 +35,27 @@ function slideDistance(remaining: number, dt: number): number {
   return distanceAt(end) - distanceAt(start);
 }
 
+function segmentBox(x: number, y: number, dx: number, dy: number, left: number, top: number, right: number, bottom: number): number | null {
+  let enter = 0, exit = 1;
+  for (const [position, delta, min, max] of [[x, dx, left, right], [y, dy, top, bottom]]) {
+    if (delta === 0) {
+      if (position < min || position > max) return null;
+      continue;
+    }
+    const a = (min - position) / delta, b = (max - position) / delta;
+    enter = Math.max(enter, Math.min(a, b));
+    exit = Math.min(exit, Math.max(a, b));
+    if (enter > exit) return null;
+  }
+  return enter;
+}
+
 export type Mode = 'loading' | 'title' | 'play' | 'pause' | 'celebrate' | 'win' | 'editor' | 'highscore';
 const BEST_KEY = 'oslostil-best';
 
 export class Game {
   level = loadDefaultLevel();
-  s: GameState = createState(this.level);
+  s: GameState;
   mode: Mode = 'loading';
   cleanPause = false;
   private winReturnAt = 0;
@@ -51,7 +67,9 @@ export class Game {
   /** called by the development time-mark shortcut */
   onMark: (t: number) => void = () => {};
 
-  constructor(readonly audio: AudioEngine) {}
+  constructor(readonly audio: AudioEngine, readonly debug = __DEV_MODE_DEFAULT__) {
+    this.s = createState(this.level, this.debug);
+  }
 
   start(): void { this.seek(0); }
 
@@ -90,7 +108,7 @@ export class Game {
   /** Jump the song and the game to time t (also used by the debug panel). */
   seek(t: number): void {
     t = Math.max(0, Math.min(WIN_AT - 0.5, t));
-    this.s = createState(this.level);
+    this.s = createState(this.level, this.debug);
     this.s.lastT = t;
     this.s.bgx = scrollAt(t);
     seekRainbow(this.s, t);
@@ -102,7 +120,7 @@ export class Game {
   edit(t = this.s.lastT): void {
     this.audio.pause();
     this.keys.clear();
-    this.s = createState(this.level);
+    this.s = createState(this.level, this.debug);
     this.s.lastT = Math.max(0, Math.min(WIN_AT - 0.5, t));
     this.s.bgx = scrollAt(this.s.lastT);
     this.mode = 'editor';
@@ -211,13 +229,15 @@ export class Game {
     this.s.pops.push({ x, y: y - 8, txt: `+${points}`, life: 0.8, c: '#fff2b0' });
   }
 
-  private award(x: number, y: number, base: number, bounceMultiplier = 1): void {
+  private award(x: number, y: number, base: number, bounceMultiplier = 1, showPoints = false): void {
     const { s } = this, perfect = nearBeat(s.lastT);
     s.combo++;
     const pts = base * bounceMultiplier * (1 + Math.min(4, Math.floor(s.combo / 8))) * (perfect ? 2 : 1);
     s.score += pts; s.kills++;
     if (perfect) s.perfect++;
-    s.pops.push({ x, y, txt: bounceMultiplier > 1 ? `BOUNCE x${bounceMultiplier} +${pts}` : perfect ? 'PERFECT!' : '+' + pts, life: 0.7, c: perfect ? '#ffe14a' : '#fff' });
+    const txt = showPoints ? `${perfect ? 'PERFECT! ' : ''}+${pts}`
+      : bounceMultiplier > 1 ? `BOUNCE x${bounceMultiplier} +${pts}` : perfect ? 'PERFECT!' : '+' + pts;
+    s.pops.push({ x, y, txt, life: 0.7, c: perfect ? '#ffe14a' : '#fff' });
     this.burst(x, y, perfect ? '#ffe14a' : '#ff5ad1', 10);
   }
 
@@ -348,7 +368,7 @@ export class Game {
   // ---------- update ----------
   update(t: number, dt: number): void {
     const { s } = this, p = s.p;
-    const prevT = s.lastT, prevX = p.x, prevY = p.y, wasRouteControlled = routeControlsPlayer(s);
+    const prevT = s.lastT, prevX = p.x, prevY = p.y, prevBgx = s.bgx, wasRouteControlled = routeControlsPlayer(s);
     s.lastT = t;
     s.bgx += sectionAt(t).speed * dt;
     s.boardShake = Math.max(0, s.boardShake - dt);
@@ -365,7 +385,7 @@ export class Game {
       if (spawnTime(e) > t) break;
       s.ei++;
       const enemy = createEnemy(e);
-      if (e.type !== 'tomato_train' && enemyX(enemy, t) + TYPES[e.type].w < 0) continue;
+      if (e.type !== 'tomato_train' && e.type !== 'burning_tram' && enemyX(enemy, t) + TYPES[e.type].w < 0) continue;
       s.enemies.push(enemy);
     }
 
@@ -460,6 +480,7 @@ export class Game {
     f.cd -= dt; f.atk = dec(f.atk);
 
     for (const st of s.stars) { st.x += st.vx * dt; st.y += st.vy * dt; st.a += dt * 20; }
+    const movedStars = s.stars;
     s.stars = s.stars.filter((st) => st.x < W + 10 && st.y > 0 && st.y < H + s.valkyrien.camera && !st.gone);
     const taggerX = subwayTaggerX(t), previousTaggerX = subwayTaggerX(prevT) ?? taggerX;
     if (!belowSurface(s) && s.taggerStoppedAt === undefined && taggerX !== null && previousTaggerX !== null) {
@@ -522,8 +543,8 @@ export class Game {
     for (const e of s.enemies) {
       if (e.dead) continue;
       if (isFighter(e.type)) { e.y0 ??= e.y; e.y = e.y0 + ninjaJump(e.type, t - e.arr).lift; }
+      if (e.type === 'tomato_train' || e.type === 'burning_tram') continue;
       const ty = TYPES[e.type], x = enemyX(e, t), ey = GROUND - enemyHeight(e, t);
-      if (e.type === 'tomato_train') continue;
       if (e.type === 'gull' && x >= 0 && x <= W) {
         e.dropIn = (e.dropIn ?? (0.2 + Math.random() * 0.4)) - dt;
         if (e.dropIn <= 0) {
@@ -551,6 +572,14 @@ export class Game {
         }
       }
       if (e.type === 'tram') continue;
+      if (isFlame(e.type)) {
+        const top = ey - ty.h, previousTop = GROUND - enemyHeight(e, prevT) - ty.h;
+        const overlapX = Math.abs(x - p.x) < ty.w / 2 + 4;
+        const landing = p.vy > 0 && prevY <= previousTop && p.y >= top;
+        const groundedContact = p.jumps === 0 && ey > p.y - ph && top < p.y;
+        if (s.down <= 0 && s.inv <= 0 && overlapX && (landing || groundedContact)) this.hurt(ASSET_STATS[e.type].damage);
+        continue;
+      }
       if (e.type === 'board_broken' || isProp(e.type) || isLamp(e.type) || isTree(e.type) || isStationAsset(e.type) || isNeonCar(e.type) || isNeonStreetProp(e.type) || isBackgroundBuilding(e.type)) {
         if (s.down <= 0 && Math.abs(x - p.x) < ty.w / 2 + 4 && ey > p.y - ph && ey - ty.h < p.y) {
           if (e.type !== 'vintage_scale') this.contactReward(e, x, ey);
@@ -587,7 +616,7 @@ export class Game {
       }
       for (const st of s.stars) {
         if (!e.dead && !ty.pickup && !ty.solid && !st.gone && Math.abs(st.x - x) < ty.w / 2 + 4 && st.y > ey - h - 3 && st.y < ey + 3) {
-          st.gone = true; this.hitEnemy(e, x, ey, 1);
+          st.gone = true; this.hitEnemy(e, x, ey, e.hp);
         }
       }
       if (e.dead) continue;
@@ -623,6 +652,34 @@ export class Game {
         }
       }
     }
+    if (!belowSurface(s) && t >= KAOS_START && t < KAOS_END) {
+      for (const st of movedStars) {
+        if (st.gone) continue;
+        const previousX = st.x - st.vx * dt, previousY = st.y - st.vy * dt;
+        const targets = ACTORS.flatMap(actor => {
+          if (s.monsters[actor]?.defeatedAt !== undefined) return [];
+          const pose = monsterPose(actor, t, s.bgx);
+          const previous = monsterPose(actor, Math.max(KAOS_START, prevT), prevBgx);
+          const hit = segmentBox(previousX - previous.x, previousY - previous.y,
+            st.x - previousX - (pose.x - previous.x), st.y - previousY - (pose.y - previous.y),
+            4, 1, 44, 48);
+          return hit === null ? [] : [{ actor, pose, hit }];
+        }).sort((a, b) => a.hit - b.hit);
+        const target = targets[0];
+        if (!target) continue;
+        st.gone = true;
+        const monster = s.monsters[target.actor] ??= { hp: MONSTER_HP };
+        monster.hp--;
+        this.audio.sfx('hit');
+        if (monster.hp === 0) {
+          monster.defeatedAt = t;
+          this.award(target.pose.x + 24, target.pose.y, MONSTER_STATS[ACTOR_MONSTER[target.actor]].points, 1, true);
+        } else {
+          s.pops.push({ x: target.pose.x + 24, y: target.pose.y, txt: `${monster.hp}/${MONSTER_HP}`, life: 0.7, c: '#fff' });
+          this.burst(st.x, st.y, '#fff', 4);
+        }
+      }
+    }
     // Resolve stomp crossings before landing, including fast falls that cross an enemy and the ground in one frame.
     resolveValkyrien(s, t, dt, prevY);
     const screenY = p.y - s.valkyrien.camera;
@@ -640,7 +697,7 @@ export class Game {
     if (p.ride?.dead) p.ride = undefined;
 
     // boss
-    if (bossVisible(t)) {
+    if (bossVisible(t) && s.boss.hp > 0) {
       const bx = bossX(t);
       for (const st of s.stars) {
         if (!st.gone && st.x > bx - 42 && st.x < bx + 42 && st.y > GROUND - 124 && st.y < GROUND) { // the robot's body

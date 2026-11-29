@@ -33,7 +33,9 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
     for (const e of items) if (showNeonBackgrounds && !e.dead && isFillerSkyline(e.type)) drawEnemy(e, enemyX(e, t), t);
   }, station => {
     drawPlacedTrains(items, t, s.bgx, station);
-  });
+  }, () => {
+    for (const e of items) if (!e.dead && e.type === 'burning_tram') drawEnemy(e, enemyX(e, t, s.bgx), t);
+  }, s.monsters);
   drawValkyrien(t, 0, W, () => {
     for (const e of items) if (!e.dead && isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t);
   });
@@ -42,8 +44,8 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   if (prev && prev.scene !== sec.scene) flash(t, barT(sec.a), 0.25, '#fff'); // scene cut on the downbeat
   flash(t, COLOR_T, 0.35, '#ff2b4a'); // «skjermen skifter farge»
   flash(t, NINJA_T, 0.4, '#fff'); // ninja transformation
-  for (const e of items) if (!e.dead && e.type !== 'tomato_train' && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t);
-  if (bossVisible(t)) {
+  for (const e of items) if (!e.dead && e.type !== 'tomato_train' && e.type !== 'burning_tram' && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t);
+  if (bossVisible(t) && s.boss.hp > 0) {
     // walks in for a bar, then fires its coupler cannon on every beat and idles in between
     const walking = t - BOSS_AT < BAR, ph = beatPhase(t, BEAT);
     const [anim, at] = walking ? ['walk', ((t - BOSS_AT) / (2 * BEAT)) % 1] as const
@@ -78,7 +80,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
     ctx.beginPath();
     ctx.rect(exitX(t) - STAIRS_WIDTH - 24, 0, STAIRS_WIDTH + 24 + EXIT_HOUSE_RIGHT, GROUND + 30);
     ctx.clip();
-    drawScene(sec.scene, t, s.bgx, beatFlash, s.taggerStoppedAt);
+    drawScene(sec.scene, t, s.bgx, beatFlash, s.taggerStoppedAt, undefined, undefined, undefined, undefined, undefined, s.monsters);
     drawValkyrienHouse(t);
     ctx.restore();
     drawUndergroundFill(exitX(t) - STAIRS_WIDTH - 24, GROUND, STAIRS_WIDTH + 24 + EXIT_HOUSE_RIGHT,

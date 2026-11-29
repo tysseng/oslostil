@@ -40,16 +40,84 @@ const { createEnemy, enemyHeight, enemyX, eventArrival } = await server.ssrLoadM
 const { FILLER_SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/filler-skyline.ts');
 const { SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/barcode.ts');
 const { ASSET_STATS, applyAssetStats, loadDefaultAssetStats } = await server.ssrLoadModule('/src/asset-stats.ts');
-const { parseLevel } = await server.ssrLoadModule('/src/level.ts');
+const { parseLevel, loadDefaultLevel } = await server.ssrLoadModule('/src/level.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
+const { drawGame } = await server.ssrLoadModule('/src/render/screens.ts');
 const { createState, spawnTime } = await server.ssrLoadModule('/src/state.ts');
 const { TOMATO_TRAIN, TOMATO_TRAIN_WAIT } = await server.ssrLoadModule('/src/schedule.ts');
-const { GROUND } = await server.ssrLoadModule('/src/config.ts');
+const { GROUND, barT } = await server.ssrLoadModule('/src/config.ts');
 const { scrollAt, STATION_ROOF_PARALLAX } = await server.ssrLoadModule('/src/timeline.ts');
 
 function pointer(x, y, pointerId = 1) {
   return { clientX: x, clientY: y, pointerId, button: 0, preventDefault() {} };
 }
+
+test('burning trams retain their original placements and background parallax', () => {
+  const trams = loadDefaultLevel().filter(event => event.type === 'burning_tram');
+  assert.equal(trams.length, 2);
+  for (const [index, bar] of [59.5, 66.5].entries()) {
+    const event = trams[index], anchor = barT(bar);
+    assert.equal(event.burningPhase ?? 0, index);
+    for (const t of [anchor - 2, anchor, anchor + 2, barT(66)]) {
+      const expected = 160 - (scrollAt(t) - scrollAt(anchor)) * 0.7;
+      assert.ok(Math.abs(enemyX(createEnemy(event), t) - expected) < 1e-8);
+    }
+    assert.deepEqual(parseLevel(JSON.parse(JSON.stringify([event])))[0], event);
+  }
+  assert.throws(() => parseLevel([{ type: 'burning_tram', arr: 60 }]));
+  assert.throws(() => parseLevel([{ ...trams[0], y: -1 }]));
+});
+
+test('burning tram can be placed, dragged, cancelled and rendered as harmless scenery', () => {
+  const t = barT(59.5);
+  const editor = Object.create(LevelEditor.prototype);
+  Object.assign(editor, {
+    game: { mode: 'editor', level: [], s: { lastT: t, bgx: scrollAt(t), p: {} } },
+    panel: { querySelector: () => ({ hidden: false }) },
+    hopInput: { value: '' }, status: { textContent: '' },
+    cameraY: 0, drag: null, hovered: null, selected: 'burning_tram', showOutlines: true,
+  });
+  editor.pointerDown(pointer(160, 129));
+  const event = editor.game.level[0];
+  assert.equal(event.y, 0);
+  assert.equal(editor.hit(160, 129), event);
+  editor.pointerDown(pointer(160, 129));
+  editor.pointerMove(pointer(200, 119));
+  editor.finishDrag(pointer(200, 119), false);
+  assert.equal(event.anchorX, 200);
+  assert.equal(event.y, 10);
+  assert.equal(enemyX(createEnemy(event), t), 200);
+  const before = { ...event };
+  editor.pointerDown(pointer(200, 119));
+  editor.pointerMove(pointer(220, 119));
+  editor.finishDrag(pointer(220, 119), true);
+  assert.deepEqual(event, before);
+  assert.deepEqual(parseLevel(JSON.parse(JSON.stringify([event])))[0].anchorX, 200);
+
+  for (const image of images.filter(image => image.src?.includes('tram-tokyo-burning') || image.src?.endsWith('/sprites/fire.png'))) {
+    image.complete = true;
+    image.naturalWidth = 1;
+  }
+  calls.length = 0;
+  editor.draw();
+  for (const suffix of ['tram-tokyo-burning.png', 'tram-tokyo-burning-flames.png', 'tram-tokyo-burning-glow.png', 'fire.png'])
+    assert.ok(calls.some(image => image.src?.endsWith(suffix)), suffix);
+
+  const game = new Game({ sfx() {} });
+  game.mode = 'play';
+  game.s = createState([event]);
+  game.s.lastT = t;
+  game.s.bgx = scrollAt(t);
+  game.s.p.x = 200;
+  const hp = game.s.hp, score = game.s.score;
+  game.update(t, 0);
+  assert.equal(game.s.enemies.length, 1);
+  assert.equal(game.s.hp, hp);
+  assert.equal(game.s.score, score);
+  calls.length = 0;
+  drawGame(game, t, false);
+  assert.equal(calls.filter(image => image.src?.endsWith('/tram-tokyo-burning.png')).length, 1);
+});
 
 test('dragging across a higher-layer item keeps the original item visible and moving', () => {
   const t = 67;

@@ -7,12 +7,33 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved glitch lines">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added destination to busses">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Claude outputs/pixel-bus-red-handover.md" beforeDir="false" afterPath="$PROJECT_DIR$/Claude outputs/pixel-bus-red-handover.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_buses.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_buses.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/STAGE_DESIGN.md" beforeDir="false" afterPath="$PROJECT_DIR$/STAGE_DESIGN.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/sprites/trees.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/trees.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/sprites/trees.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/trees.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/asset-stats.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/asset-stats.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/level.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/sprites.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sprites.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/schedule.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/schedule.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/editor.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/asset-stats.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/asset-stats.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/editor-drag.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/editor-drag.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/sprites/trees.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/trees.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_trams.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_trams.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,23 +50,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000421731057" />
-      <entry key="MS500" value="1.0461236108882053" />
-      <entry key="S2" value="2.3300961272897167" />
-      <entry key="S5" value="4.1471414977265395" />
-      <entry key="S10" value="5.3738009593243445" />
-      <entry key="S30" value="7.96847376721326" />
-      <entry key="S60" value="10.297076330628263" />
-      <entry key="M2" value="12.93260856791317" />
-      <entry key="M5" value="18.41571550829151" />
-      <entry key="M10" value="24.70154024896223" />
-      <entry key="M15" value="29.202803433405023" />
-      <entry key="M30" value="38.38383213826113" />
-      <entry key="H1" value="48.753764464332704" />
-      <entry key="H2" value="59.10328210493518" />
-      <entry key="H4" value="73.0922015033007" />
-      <entry key="D1" value="196.88883180367304" />
-      <entry key="W1" value="1044.3328746556808" />
+      <entry key="MS100" value="1.0103890427073483" />
+      <entry key="MS500" value="1.5316166789995933" />
+      <entry key="S2" value="2.7815698134103224" />
+      <entry key="S5" value="3.4165349028822796" />
+      <entry key="S10" value="3.689000331482547" />
+      <entry key="S30" value="3.8916938870797946" />
+      <entry key="S60" value="3.9452430051506044" />
+      <entry key="M2" value="3.9724688530426" />
+      <entry key="M5" value="3.999128282705898" />
+      <entry key="M10" value="4.383538478880015" />
+      <entry key="M15" value="5.421841257168128" />
+      <entry key="M30" value="11.107382428383218" />
+      <entry key="H1" value="25.58097480458663" />
+      <entry key="H2" value="47.251756177757315" />
+      <entry key="H4" value="72.45255201828205" />
+      <entry key="D1" value="209.84819050400068" />
+      <entry key="W1" value="1060.4015856883595" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -57,33 +78,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="3.3317104290309203E-225" />
-      <entry key="M15" value="2.230718824412526E-150" />
-      <entry key="M30" value="1.4935591131295993E-75" />
-      <entry key="H1" value="3.864659251641239E-38" />
-      <entry key="H2" value="1.965873661159631E-19" />
-      <entry key="H4" value="4.4338173859098573E-10" />
-      <entry key="D1" value="0.027614019911448268" />
-      <entry key="W1" value="0.5988309431591804" />
+      <entry key="M10" value="6.369295158453896E-229" />
+      <entry key="M15" value="7.40276989170184E-153" />
+      <entry key="M30" value="8.603935083263743E-77" />
+      <entry key="H1" value="9.275739907556646E-39" />
+      <entry key="H2" value="9.631064275331403E-20" />
+      <entry key="H4" value="3.103395604065245E-10" />
+      <entry key="D1" value="0.026019933968359974" />
+      <entry key="W1" value="0.5937657873273374" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9592641603449679" />
-      <entry key="MS500" value="1.0375652712025403" />
-      <entry key="S2" value="2.3257250778621983" />
-      <entry key="S5" value="4.144046533001054" />
-      <entry key="S10" value="5.371713557797921" />
-      <entry key="S30" value="7.966870765751582" />
-      <entry key="S60" value="10.295759690416599" />
-      <entry key="M2" value="12.931674601405696" />
-      <entry key="M5" value="18.415086888372134" />
-      <entry key="M10" value="24.700964236005067" />
-      <entry key="M15" value="29.20226915183988" />
-      <entry key="M30" value="38.38342787981563" />
-      <entry key="H1" value="48.75350196160157" />
-      <entry key="H2" value="59.1031226474782" />
-      <entry key="H4" value="73.09209131129427" />
-      <entry key="D1" value="196.9163664076872" />
-      <entry key="W1" value="1044.9316315393396" />
+      <entry key="MS100" value="0.982759900368429" />
+      <entry key="MS500" value="1.523009244623577" />
+      <entry key="S2" value="2.777272775117771" />
+      <entry key="S5" value="3.414345083641659" />
+      <entry key="S10" value="3.6878022898213016" />
+      <entry key="S30" value="3.891268746155999" />
+      <entry key="S60" value="3.945027013158078" />
+      <entry key="M2" value="3.972359986146224" />
+      <entry key="M5" value="3.9990843905894558" />
+      <entry key="M10" value="4.383513918987965" />
+      <entry key="M15" value="5.421819028117407" />
+      <entry key="M30" value="11.107341088909877" />
+      <entry key="H1" value="25.580897333464584" />
+      <entry key="H2" value="47.2516684180044" />
+      <entry key="H4" value="72.45246925584698" />
+      <entry key="D1" value="209.87413452999445" />
+      <entry key="W1" value="1060.9952778850868" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -160,7 +181,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Valkyrien outline ok" />
     <MESSAGE value="Extending visible area in level editor outside playfield" />
     <MESSAGE value="Added subway to valkyrien" />
     <MESSAGE value="Athmospheric work on Valkyrien" />
@@ -185,6 +205,7 @@
     <MESSAGE value="Pixelated vehicles. Stationary train" />
     <MESSAGE value="Pixelated subway with new light effects added" />
     <MESSAGE value="Improved glitch lines" />
-    <option name="LAST_COMMIT_MESSAGE" value="Improved glitch lines" />
+    <MESSAGE value="Added destination to busses" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added destination to busses" />
   </component>
 </project>

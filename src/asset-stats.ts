@@ -1,8 +1,9 @@
 import { BAR, PLAYER_MAX_HP } from './config';
 import { isFighter, isNinjaKind } from './ninjas';
 import { isPassenger } from './passengers';
-import { POWERUPS, TYPES, isGhost, isPowerup, type EnemyKind } from './schedule';
+import { POWERUPS, TYPES, isFlame, isGhost, isPowerup, type EnemyKind } from './schedule';
 import bundledStats from './asset-stats.json';
+import monsterMetadata from '../assets/sprites/kaos-monsters.json';
 
 export interface AssetStats {
   speed: number;
@@ -19,6 +20,10 @@ export const STAT_LIMITS: Record<keyof AssetStats, number> = {
 export const ASSET_KINDS = Object.keys(TYPES) as EnemyKind[];
 export type AssetStatsTable = Record<EnemyKind, AssetStats>;
 export type AssetGroup = 'Enemies & hazards' | 'Pickable assets' | 'Stationary assets';
+export type MonsterKind = keyof typeof monsterMetadata.monsters;
+export const MONSTER_KINDS = Object.keys(monsterMetadata.monsters) as MonsterKind[];
+export type MonsterStatsTable = Record<MonsterKind, { points: number }>;
+export interface AssetStatsDocument { assets: AssetStatsTable; monsters: MonsterStatsTable }
 const defaultSpeed = (kind: EnemyKind): number => isGhost(kind) ? 65 : TYPES[kind].own;
 
 export function assetGroup(kind: EnemyKind): AssetGroup {
@@ -35,19 +40,22 @@ export function defaultAssetStats(kind: EnemyKind): AssetStats {
       : pickup ? kind === 'terminal' ? 0 : 50
       : stationary || TYPES[kind].solid ? 0
       : kind === 'bot' || isPassenger(kind) ? 200 : isNinjaKind(kind) ? 150 : isFighter(kind) ? 120 : 100,
-    damage: pickup || stationary ? 0 : kind === 'tram' ? PLAYER_MAX_HP : 1,
+    damage: isFlame(kind) ? 1 : pickup || stationary ? 0 : kind === 'tram' ? PLAYER_MAX_HP : 1,
     healing: isPowerup(kind) ? POWERUPS[kind].hearts : 0,
     ammo: pickup && !isPowerup(kind) && kind !== 'terminal' ? 1 : 0,
     powerSeconds: kind === 'terminal' ? 8 * BAR : 0,
   };
 }
 
+export const defaultMonsterStats = (): MonsterStatsTable =>
+  Object.fromEntries(MONSTER_KINDS.map(kind => [kind, { points: 1000 }])) as MonsterStatsTable;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** Partial published tables inherit defaults for new assets; invalid imports never apply partially. */
-export function parseAssetStats(value: unknown): AssetStatsTable {
+function parseAssetTable(value: unknown): AssetStatsTable {
   if (!isRecord(value) || value.version !== 1 || !isRecord(value.assets)) {
     throw new Error('Expected asset stats JSON with version: 1 and an assets object.');
   }
@@ -68,10 +76,42 @@ export function parseAssetStats(value: unknown): AssetStatsTable {
   return table;
 }
 
+export function parseAssetStatsDocument(value: unknown): AssetStatsDocument {
+  const assets = parseAssetTable(value);
+  if (!isRecord(value)) throw new Error('Expected asset stats JSON with version: 1 and an assets object.');
+  const monsters = defaultMonsterStats();
+  if (value.monsters !== undefined) {
+    if (!isRecord(value.monsters)) throw new Error('Expected monsters to be an object.');
+    for (const [kind, row] of Object.entries(value.monsters)) {
+      if (!Object.hasOwn(monsters, kind) || !isRecord(row)) throw new Error(`Invalid monster: ${kind}`);
+      const points = row.points;
+      if (typeof points !== 'number' || !Number.isInteger(points) || points < 0 || points > STAT_LIMITS.points) {
+        throw new Error(`Invalid ${kind}.points: expected an integer between 0 and ${STAT_LIMITS.points}.`);
+      }
+      monsters[kind as MonsterKind].points = points;
+      if (Object.keys(row).some(field => field !== 'points')) throw new Error(`Unknown monster stat: ${kind}`);
+    }
+  }
+  return { assets, monsters };
+}
+
+export function parseAssetStats(value: unknown): AssetStatsTable {
+  return parseAssetStatsDocument(value).assets;
+}
+
 export const loadDefaultAssetStats = (): AssetStatsTable => parseAssetStats(bundledStats);
+export const loadDefaultMonsterStats = (): MonsterStatsTable => parseAssetStatsDocument(bundledStats).monsters;
 export const ASSET_STATS = loadDefaultAssetStats();
-export const statsDocument = (assets: AssetStatsTable) => ({ version: 1, assets });
+export const MONSTER_STATS = loadDefaultMonsterStats();
+export const statsDocument = (assets: AssetStatsTable, monsters: MonsterStatsTable = MONSTER_STATS) => ({ version: 1, assets, monsters });
 export function applyAssetStats(table: AssetStatsTable): void {
   for (const kind of ASSET_KINDS) Object.assign(ASSET_STATS[kind], table[kind]);
+}
+export function applyMonsterStats(table: MonsterStatsTable): void {
+  for (const kind of MONSTER_KINDS) Object.assign(MONSTER_STATS[kind], table[kind]);
+}
+export function applyAssetStatsDocument(document: AssetStatsDocument): void {
+  applyAssetStats(document.assets);
+  applyMonsterStats(document.monsters);
 }
 export const speedAdjustment = (kind: EnemyKind): number => ASSET_STATS[kind].speed - defaultSpeed(kind);

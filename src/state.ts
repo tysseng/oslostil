@@ -1,13 +1,15 @@
 import { BACKGROUND_BUILDING_LIFT, BEAT, GROUND, PH, PLAYER_MAX_HP, PX, W, rng } from './config';
-import { VICE, SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TOMATO_TRAIN_WAIT, TRAIN_WHEEL_OFFSET, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
+import { VICE, SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, BURNING_TRAM_PARALLAX, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TOMATO_TRAIN_WAIT, TRAIN_WHEEL_OFFSET, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
 import { loadDefaultLevel } from './level';
 import { ASSET_STATS, speedAdjustment } from './asset-stats';
 import { scrollAt, sectionAt, STATION_ROOF_PARALLAX } from './timeline';
 import type { ValkyrienState } from './valkyrien';
 import { VALKYRIEN_CEILING, VALKYRIEN_FLOOR } from './valkyrien';
+import type { MonsterStates } from './kaos';
 
-/** Throws you start with, before collecting any tickets. */
-export const START_AMMO = 3;
+/** Throws available before collecting tickets. */
+export const START_AMMO = 0;
+export const DEBUG_START_AMMO = 100;
 
 export interface DeathFlight { x: number; y: number; vx: number; vy: number; angle: number }
 
@@ -85,6 +87,7 @@ export interface GameState {
   blobPops: BlobPop[];
   boardShake: number;
   taggerStoppedAt?: number;
+  monsters: MonsterStates;
   score: number;
   kills: number;
   tickets: number;
@@ -146,7 +149,7 @@ const movementSpeed = (e: ScheduledEvent): number =>
   (e.y ?? 0) < 0 ? Math.max(1, 145 + speedAdjustment(e.type)) * (isWallPoster(e.type) ? 0.85 : 1)
   : eventSpeed(e) * (isTree(e.type) ? 0.5 + treeDepth(e) * 0.25 : 1);
 export const spawnTime = (e: ScheduledEvent): number =>
-  e.type === 'tomato_train' ? -Infinity
+  e.type === 'tomato_train' || e.type === 'burning_tram' ? -Infinity
     : e.arr - (W + (isSkyline(e.type) ? SKYLINES[e.type].w / 2 + SKYLINES[e.type].windows.light.padding : isFillerSkyline(e.type) ? FILLER_SKYLINES[e.type].w / 2 : isDealership(e.type) ? DEALERSHIP.w / 2 + DEALERSHIP.light.padding : isHighrise(e.type) ? HIGHRISES[e.type].w / 2 + HIGHRISES[e.type].light.padding : 100) - PX + (e.type === 'blob_hop' ? ASSET_STATS.blob_hop.speed / (5 / 8) * BEAT : 0)) / movementSpeed(e) - (e.type === 'tram' ? TRAM_WARN : 0);
 
 export const enemyExitX = (e: ScheduledEvent): number =>
@@ -161,11 +164,11 @@ export function compareItems(a: Enemy, b: Enemy): number {
     || (isTree(a.type) && isTree(b.type) ? a.rel - b.rel : 0);
 }
 
-export function createState(events: ScheduledEvent[] = loadDefaultLevel()): GameState {
+export function createState(events: ScheduledEvent[] = loadDefaultLevel(), debug = false): GameState {
   return {
     valkyrien: { phase: 'surface', camera: 0 },
-    ev: events.slice().sort((a, b) => spawnTime(a) - spawnTime(b)), ei: 0, enemies: [], stars: [], parts: [], pops: [], knocked: [], droppings: [], blobPops: [], rainbowBoosts: [], boardShake: 0,
-    score: 0, kills: 0, tickets: 0, ammo: START_AMMO, perfect: 0, continues: 0, combo: 0, bounceChain: 0,
+    ev: events.slice().sort((a, b) => spawnTime(a) - spawnTime(b)), ei: 0, enemies: [], stars: [], parts: [], pops: [], knocked: [], droppings: [], blobPops: [], rainbowBoosts: [], boardShake: 0, monsters: {},
+    score: 0, kills: 0, tickets: 0, ammo: debug ? DEBUG_START_AMMO : START_AMMO, perfect: 0, continues: 0, combo: 0, bounceChain: 0,
     hp: PLAYER_MAX_HP, inv: 0, healFlash: 0, fx: PX - 22, mx: PX - 46,
     p: { x: PX, y: GROUND, vy: 0, jumps: 0, slide: 0, slideDirection: 1, rainbowCooldown: 0, offscreenTime: 0, atk: 0, cd: 0, star: 0 },
     friend: { yHist: [], atk: 0, cd: 0 },
@@ -184,6 +187,7 @@ function tomatoTrainX(e: Enemy, t: number, bgx?: number): number {
 export const enemyX = (e: Enemy, t: number, bgx?: number): number => e.flight ? e.flight.x + e.flight.vx * Math.max(0, t - e.flight.at)
   : e.vice ? e.vice.x - e.rel * Math.max(0, t - e.vice.throwAt - VICE.vice_thrower.anims.throw.length / VICE.vice_thrower.fps.throw)
   : e.type === 'tomato_train' ? tomatoTrainX(e, t, bgx)
+  : e.type === 'burning_tram' ? (e.anchorX ?? PX) - ((bgx ?? scrollAt(t)) - (e.anchorScroll ?? scrollAt(e.arr))) * BURNING_TRAM_PARALLAX
   : e.ghost?.x ?? PX + (e.arr - t) * e.rel
   + (e.type === 'blob_hop' && e.y >= 0 ? ASSET_STATS.blob_hop.speed / (5 / 8) * (hopTravel(e, e.arr) - hopTravel(e, t) - 5 / 8 * (e.arr - t)) : 0);
 

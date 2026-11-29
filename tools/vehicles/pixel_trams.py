@@ -336,6 +336,14 @@ def j_pane(c, x, y, w, h, r, panes):
     """Warm lit pane in a 2 px ink outline, rounded all round: a lighter top band, a grab pole and one pale
     reflection leaning top-right → bottom-left (the same on every pane). Its polygon goes into `panes` for the glow."""
     pts = _rounded(x, y, w, h, r)
+    if BURN['on']:   # burning: glass gone, a dark ember-lit interior (the animated flames are a separate layer)
+        m = c.poly(pts, BURN['inside'], outline=INK)
+        inner = m.filter(ImageFilter.MinFilter(5))
+        c.rect(x, y + h - 8, w, 6, BURN['inside_lo'], clip=inner)
+        if len(panes) % 3 == 1:   # a shard of glass left in a top corner
+            c.poly([(x + 2, y + 2), (x + 6, y + 2), (x + 2, y + 7)], BURN['shard'], clip=inner)
+        panes.append(pts)
+        return
     m = c.poly(pts, JT['glass'], outline=INK)
     inner = m.filter(ImageFilter.MinFilter(5))
     c.rect(x, y + 2, w, 4, JT['glass_hi'], clip=inner)
@@ -381,6 +389,12 @@ def j_car(lamps, panes):
     for dx in J_DOORS:   # ART_BRIEF rule 6
         assert all(wx + ww <= dx or wx >= dx + dw for wx in J_WINS), 'window overlaps door'
     assert all(a + ww < b for a, b in zip(J_WINS, J_WINS[1:])), 'windows overlap'
+    if BURN['on']:   # soot: rounded smudges rising from every window and door pane, and a sooty roof band
+        for wx, sw in [(x, ww) for x in J_WINS] + [(d + JX['DPANE_X'][0], JX['DPANE_X'][1]) for d in J_DOORS]:
+            cx, y0 = wx + sw / 2, JX['WIN'][0] + 4
+            c.ellipse(cx, y0, sw / 2 + 5, 14, BURN['soot_lo'], clip=m)
+            c.ellipse(cx + 1, y0 - 2, sw / 2 + 2, 11, BURN['soot'], clip=m)
+        c.rect(0, JX['ROOF'][0], L, JX['ROOF'][1] - JX['ROOF'][0], BURN['soot_dark'], clip=m)
     for wx in J_WINS:
         j_pane(c, wx, JX['WIN'][0], ww, JX['WIN'][1] - JX['WIN'][0], JX['R_WIN'], panes)
     for dx in J_DOORS:
@@ -402,6 +416,7 @@ def j_bogie(c, cx):
 
 
 JT_DAY = dict(JT)
+BURN = dict(on=False, inside='#3a110d', inside_lo='#6e2412', shard='#8a7a66', soot='#3a3830', soot_lo='#5e5a4c', soot_dark='#22231d')
 NIGHT_KEYS = ('green', 'green_hi', 'green_lo', 'cream', 'cream_lo', 'roof', 'roof_hi', 'skirt', 'handle', 'box2', 'coupler',
               'door_frame')
 
@@ -430,9 +445,13 @@ def tram_tokyo(signs=False):
         car = j_car(lamps, car_panes)
         c.paste(car, x0, 0)
         panes += [[(px + x0, py) for px, py in p] for p in car_panes]
-        c.rect(x0 + 104, 4, 48, 10, JT['roof'], outline=INK)       # roof boxes (no pantograph)
-        c.rect(x0 + 106, 6, 44, 2, JT['roof_hi'])
-        c.rect(x0 + 168, 6, 28, 8, JT['box2'], outline=INK)
+        if BURN['on']:   # charred roof boxes
+            c.rect(x0 + 104, 4, 48, 10, BURN['soot_dark'], outline=INK)
+            c.rect(x0 + 168, 6, 28, 8, BURN['soot'], outline=INK)
+        else:
+            c.rect(x0 + 104, 4, 48, 10, JT['roof'], outline=INK)       # roof boxes (no pantograph)
+            c.rect(x0 + 106, 6, 44, 2, JT['roof_hi'])
+            c.rect(x0 + 168, 6, 28, 8, JT['box2'], outline=INK)
     if signs:   # dropped (Joakim, 29 Nov); kept as an option
         for x, y, w, h in jsign_boxes(W):
             c.rect(x, y, w, h, JT['sign'])
@@ -524,6 +543,163 @@ def build_tokyo(out: Path, name='tram-tokyo', lamp_light=True, night=.3, signs=F
     print(name, one.size, meta)
     return c, one
 
+
+
+# ============================================================================================================
+# Burning Tokyoslo tram (`tram-tokyo-burning`): the pixel Tokyoslo tram, glass gone, soot over the windows and roof,
+# charred roof boxes, and an animated flame layer: fire inside every pane, tongues licking out of some windows up
+# over the roof, and big flames on the roof. 1:1 game px flames in the palette of tools/sprites/fire.py.
+#   tram-tokyo-burning.png          304 × 42, the static body (same geometry, physics and roof as tram-tokyo)
+#   tram-tokyo-burning-flames.png   FRAMES cells stacked vertically, each 304 × (42 + FTOP): the sprite's origin is
+#                                   (0, FTOP) in a cell; drawn normally over the body
+#   tram-tokyo-burning-glow.png     FRAMES cells stacked vertically, each padded JGLOW_PAD round a flame cell; `screen`
+# ============================================================================================================
+FIRE = [(0xff, 0xf6, 0xc8), (0xff, 0xd8, 0x4a), (0xff, 0x8a, 0x1a), (0xe2, 0x40, 0x1a), (0x8a, 0x18, 0x10)]
+FRAMES, FPS, FTOP = 8, 12, 26
+ESCAPE = {2, 5, 9, 13, 16}                 # pane indices (in drawing order) whose flames lick out and up over the roof
+ROOF_FIRES = [(64, 18, 24), (128, 12, 15), (176, 16, 20), (234, 20, 26), (286, 12, 16)]   # x, w, h (game px)
+
+
+def _heat_col(heat):
+    return FIRE[0] if heat > .72 else FIRE[1] if heat > .5 else FIRE[2] if heat > .3 else FIRE[3] if heat > .14 else FIRE[4]
+
+
+def flame_px(img, cx, base, w, h, f, seed, clip=None, cap=False):
+    """A flickering teardrop flame (fire.py's recipe, any size), base row `base`, centred on cx, loops over FRAMES."""
+    import math, random
+    r = random.Random(seed * 1000 + f)
+    ph = f / FRAMES * 2 * math.pi
+    px = img.load()
+    W, Hh = img.size
+    h = h * (0.9 + 0.1 * math.sin(ph * 2 + seed))
+    for y in range(int(h)):
+        t = y / max(h - 1, 1)
+        half = w / 2 * (1 - t ** 1.2) * (0.85 + 0.15 * math.sin(ph * 2 + t * 6 + seed)) + 0.6
+        cxx = cx + math.sin(ph + t * 4.5 + seed) * 2.0 * t + math.sin(ph * 3 + t * 9) * 0.7 * t
+        yy = base - y
+        for x in range(int(cxx - half - 1), int(cxx + half + 2)):
+            d = abs(x + .5 - cxx) / max(half, .6)
+            if d > 1 or not (0 <= x < W and 0 <= yy < Hh) or (clip is not None and not clip(x, yy)):
+                continue
+            heat = (1 - d) * (1 - t * .85) + r.uniform(-.08, .08)
+            px[x, yy] = _heat_col(heat) + (255,)
+    if cap:   # rounded, ragged underside (no flat base): the bottom of a teardrop, its rim flickering
+        cap = max(2, w * .22) if cap is True else cap
+        half0 = w / 2 * (0.85 + 0.15 * math.sin(ph * 2 + seed)) + 0.6
+        for x in range(int(cx - half0 - 1), int(cx + half0 + 2)):
+            u = (x + .5 - cx) / half0
+            if abs(u) > 1:
+                continue
+            depth = cap * math.sqrt(1 - u * u) * (0.75 + 0.25 * math.sin(ph * 3 + x * 1.7 + seed)) + r.uniform(-.6, .6)
+            for k in range(1, int(round(depth)) + 1):
+                yy = base + k
+                if 0 <= x < W and 0 <= yy < Hh and (clip is None or clip(x, yy)):
+                    heat = (1 - abs(u)) * (1 - k / (depth + 1)) * .9 + r.uniform(-.08, .08)
+                    px[x, yy] = _heat_col(heat) + (255,)
+    for _ in range(2):   # loose tongues above the tip
+        tx = int(cx + math.sin(ph + r.random() * 6) * w / 4)
+        ty = int(base - h - r.randint(0, 3))
+        for k in range(r.randint(1, 3)):
+            if 0 <= tx < W and 0 <= ty - k < Hh and (clip is None or clip(tx, ty - k)):
+                px[tx, ty - k] = FIRE[2 + (k > 0)] + (255,)
+
+
+def pane_fire(img, box, f, seed):
+    """Fire filling a pane from the bottom: a ragged, flickering bank of flame clipped to the pane's inside."""
+    import math, random
+    x0, y0, x1, y1 = box   # inside of the pane, 1× px, inclusive-exclusive
+    r = random.Random(seed * 77 + f)
+    ph = f / FRAMES * 2 * math.pi
+    px = img.load()
+    ih = y1 - y0
+    for x in range(x0, x1):
+        u = (x - x0) / max(x1 - x0 - 1, 1)
+        top = ih * (.55 + .25 * math.sin(ph + u * 5 + seed) + .15 * math.sin(ph * 2 - u * 9 + seed * 2)) + r.uniform(-1, 1)
+        for k in range(int(max(top, 2))):
+            y = y1 - 1 - k
+            if y < y0:
+                break
+            heat = (1 - k / max(top, 1)) * .9 + .1 * (1 - abs(u - .5) * 2) + r.uniform(-.08, .08)
+            px[x, y] = _heat_col(heat) + (255,)
+
+
+def flames_frame(f, panes, box):
+    """One cell of the flame layer: 304 × (42 + FTOP), sprite origin at (0, FTOP)."""
+    W, Hc = 304, 42 + FTOP
+    img = Image.new('RGBA', (W, Hc), (0, 0, 0, 0))
+    dy = FTOP - box[1]             # master → cell rows: y/2 - box top + FTOP
+    roof = FTOP + JX['T'] // 2 - box[1]   # body top row in the cell
+    for i, p in enumerate(panes):
+        xs = [q[0] for q in p]; ys = [q[1] for q in p]
+        x0, x1 = int(min(xs)) // 2 + 1, int(round(max(xs))) // 2
+        y0, y1 = int(min(ys)) // 2 + 1 + dy, int(round(max(ys))) // 2 + dy
+        pane_fire(img, (x0, y0, x1, y1), f, i + 1)
+        if i in ESCAPE:   # a tongue out of the top of the window, up the side and over the roof
+            inside = lambda x, y, a=x0, b=x1, c0=y0: not (y >= c0 - 1 and (x < a or x >= b))
+            flame_px(img, (x0 + x1) / 2, y0 + 3, x1 - x0 - 2, (y0 - roof) + 12 + (i % 3) * 3, f, 40 + i, clip=inside, cap=True)   # narrower than the pane (no cut edge on the body), rounded underside
+    for j, (x, w, h) in enumerate(ROOF_FIRES):
+        flame_px(img, x, roof, w, h, f, 90 + j * 13, cap=True)   # rounded, ragged underside (Joakim, 29 Nov)
+    return img
+
+
+def burning_glow(cell, pad=JGLOW_PAD, f=0):
+    """Flickering orange firelight round the flames (screen)."""
+    import math
+    a = np.array(cell)[..., 3] > 0
+    m = np.zeros((cell.height + 2 * pad, cell.width + 2 * pad))
+    m[pad:pad + cell.height, pad:pad + cell.width] = a
+    mi = Image.fromarray((m * 255).astype(np.uint8))
+    k = .85 + .15 * math.sin(f / FRAMES * 2 * math.pi * 2)
+    out = np.zeros(m.shape + (4,))
+    for blur, strength, colour in ((7, .75 * k, (255, 110, 30)), (2.5, .5 * k, (255, 190, 90))):
+        g = np.array(mi.filter(ImageFilter.GaussianBlur(blur)), float) / 255
+        g = np.clip(g * 1.6, 0, 1) * strength
+        out[..., :3] = out[..., :3] * (1 - g[..., None]) + np.array(colour, float) * g[..., None]
+        out[..., 3] = out[..., 3] * (1 - g) + g
+    img = np.zeros(out.shape[:2] + (4,), np.uint8)
+    img[..., :3] = np.clip(np.round(out[..., :3]), 0, 255)
+    img[..., 3] = np.clip(np.round(out[..., 3] * 255), 0, 255)
+    return Image.fromarray(img, 'RGBA')
+
+
+def build_tokyo_burning(out: Path, name='tram-tokyo-burning', night=.45):
+    set_night(night)
+    BURN['on'] = True
+    try:
+        c, panes = tram_tokyo()
+    finally:
+        BURN['on'] = False
+    bad = check_grid(c)
+    assert bad == 0, f'{bad} mixed 2×2 blocks outside curves'
+    full = reduce(c.img)
+    box = full.getbbox()
+    one = full.crop(box)
+    assert box[0] == 0 and box[3] == H2 // 2, box
+    assert check_haze(one) == 0, 'alpha haze'
+    out.mkdir(parents=True, exist_ok=True)
+    c.img.save(out / f'{name}@2x.png')
+    one.save(out / f'{name}.png')
+    cells = [flames_frame(f, panes, box) for f in range(FRAMES)]
+    cw, ch = cells[0].size
+    sheet = Image.new('RGBA', (cw, ch * FRAMES))
+    for f, cell in enumerate(cells):
+        sheet.paste(cell, (0, f * ch))
+    sheet.save(out / f'{name}-flames.png')
+    glows = [burning_glow(cell, f=f) for f, cell in enumerate(cells)]
+    gw, gh = glows[0].size
+    gs = Image.new('RGBA', (gw, gh * FRAMES))
+    for f, g in enumerate(glows):
+        gs.paste(g, (0, f * gh))
+    gs.save(out / f'{name}-glow.png')
+    meta = {'file': f'{name}.png', 'w': one.width, 'h': one.height, 'ppm': 10, 'source': 'tram-tokyo (burning)',
+            'front': 'left', 'roof': (H2 - JX['T']) // 2, 'sign': None,
+            'flames': {'file': f'{name}-flames.png', 'frames': FRAMES, 'fps': FPS, 'cell': [cw, ch], 'top': FTOP},
+            'glow': {'file': f'{name}-glow.png', 'frames': FRAMES, 'fps': FPS, 'cell': [gw, gh], 'padding': JGLOW_PAD, 'top': FTOP},
+            'smoke': [[x, (JX['T'] // 2 - box[1]) - h] for x, w, h in ROOF_FIRES]}
+    (out / f'{name}.json').write_text(json.dumps(meta) + '\n')
+    print(name, one.size, meta)
+    return c, one, cells, glows
+
 if __name__ == '__main__':
     out = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else \
         Path(__file__).resolve().parents[2] / 'assets' / 'vehicles' / 'pixel'
@@ -533,3 +709,4 @@ if __name__ == '__main__':
     if '--variant' not in sys.argv:
         build('A', out, neon=True)   # Neon Oslo recolour
         build_tokyo(out)   # night-toned body, window glow, lamp light, no signs (Joakim, 29 Nov)
+        build_tokyo_burning(out)

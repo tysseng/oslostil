@@ -6,12 +6,16 @@
   oslo_leafy2  a broader, rounder crown (chestnut/maple-like) ......................... ≈ 84 px
   sakura       Tokyoslo: a spreading cherry tree in full pink bloom (no loose petals) . ≈ 70 px
   sakura2      a smaller, rounder cherry tree ......................................... ≈ 63 px
+  sakura_burning, sakura2_burning   the two cherry trees on fire, 8 frames (burning_trees.py)
 
 Branches are grown from a seeded recursive skeleton; crowns are unions of leaf/blossom clumps,
 each shaded from the top left (4 tones), with an irregular edge, a tinted outline and hand-AA'd
 corners. Trees are scenery: not standable (top 0), drawn behind the characters.
 Sheet assets/sprites/trees.png: one tree per row, CELL_W × CELL_H cells, trunk centred on
-x = CELL_W // 2, base on the bottom row. JSON assets/sprites/trees.json: {name: {row, frames, fps, w, h, top}}.
+x = CELL_W // 2, base on the bottom row, one column per frame (static trees: 1 frame).
+JSON assets/sprites/trees.json: {name: {row, frames, fps, w, h, top}} (+ `light_pad` on the burning ones).
+Glow assets/sprites/trees-light.png: (CELL + 2*light_pad)² cells on the same rows/columns, empty for unlit
+trees; draw with `screen` after the tree, offset by -light_pad.
 Usage: python3 tools/sprites/trees.py
 """
 import json
@@ -151,17 +155,30 @@ def tree(name):
 ORDER = ['oslo_bare', 'oslo_leafy', 'oslo_leafy2', 'sakura', 'sakura2']
 
 if __name__ == '__main__':
+    import burning_trees as B
     root = Path(__file__).resolve().parents[2] / 'assets' / 'sprites'
-    sheet = Image.new('RGBA', (CELL_W, CELL_H * len(ORDER)), (0, 0, 0, 0))
+    names = ORDER + B.ORDER                      # new rows go last, so the old rows keep their numbers
+    LC = CELL_W + 2 * B.LP
+    sheet = Image.new('RGBA', (CELL_W * B.FRAMES, CELL_H * len(names)), (0, 0, 0, 0))
+    glow = Image.new('RGBA', (LC * B.FRAMES, LC * len(names)), (0, 0, 0, 0))
     meta = {}
-    for row, name in enumerate(ORDER):
-        im = tree(name).image()
-        x0, y0, x1, y1 = im.getbbox()
-        assert y0 > 0 and x0 > 0 and x1 < CELL_W, (name, im.getbbox())
-        sheet.alpha_composite(im, (0, row * CELL_H))
-        meta[name] = {'row': row, 'frames': 1, 'fps': 1, 'w': x1 - x0, 'h': CELL_H - y0, 'top': 0}
+    for row, name in enumerate(names):
+        frames = [(tree(name).image(), None)] if name in ORDER else B.frames(name)
+        box = [CELL_W, CELL_H, 0, 0]
+        for f, (im, gl) in enumerate(frames):
+            x0, y0, x1, y1 = im.getbbox()
+            assert y0 > 0 and x0 > 0 and x1 < CELL_W, (name, f, im.getbbox())
+            box = [min(box[0], x0), min(box[1], y0), max(box[2], x1), max(box[3], y1)]
+            sheet.alpha_composite(im, (f * CELL_W, row * CELL_H))
+            if gl is not None:
+                glow.alpha_composite(gl, (f * LC, row * LC))
+        meta[name] = {'row': row, 'frames': len(frames), 'fps': B.FPS if len(frames) > 1 else 1,
+                      'w': box[2] - box[0], 'h': CELL_H - box[1], 'top': 0}
+        if name in B.ORDER:
+            meta[name]['light_pad'] = B.LP
     sheet.save(root / 'trees.png')
+    glow.save(root / 'trees-light.png')
     (root / 'trees.json').write_text(json.dumps(meta, indent=1) + '\n')
-    print('wrote', root / 'trees.png', sheet.size)
-    for n in ORDER:
-        print(f"  {n:12s} {meta[n]['w']:3d} × {meta[n]['h']:3d}")
+    print('wrote', root / 'trees.png', sheet.size, '+ trees-light.png', glow.size)
+    for n in names:
+        print(f"  {n:16s} {meta[n]['w']:3d} × {meta[n]['h']:3d}  {meta[n]['frames']} fr")

@@ -23,10 +23,6 @@ import tokyoStreetUrl from '../../assets/backgrounds/tokyoslo-buildings.png';
 import tokyoFarUrl from '../../assets/backgrounds/tokyoslo-far.png';
 import classicStreetUrl from '../../assets/backgrounds/oslo-classic-buildings.png';
 import tokyoStreetV2Url from '../../assets/backgrounds/tokyoslo-v2-buildings.png';
-import burningTramUrl from '../../assets/vehicles/hires/tram-burning.png';
-import burningTram from '../../assets/vehicles/hires/tram-burning.json';
-import fireUrl from '../../assets/sprites/fire.png';
-import fireMeta from '../../assets/sprites/fire.json';
 import sunUrl from '../../assets/backgrounds/sun.png';
 import sunLightUrl from '../../assets/backgrounds/sun-light.png';
 import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
@@ -37,6 +33,8 @@ import { drawEnemy, drawPlatformMachine, drawTomatoTrain } from './sprites';
 import { createEnemy, enemyX, type Enemy } from '../state';
 import { TRAIN_WHEEL_OFFSET } from '../schedule';
 import { ENTRANCE_SPRITE_WIDTH, stationEntryX } from '../valkyrien';
+import { drawKaos, drawKaosDust } from './kaos';
+import type { MonsterStates } from '../kaos';
 
 export const SKY: Record<SceneName, [string, string]> = {
   station: ['#0b1030', '#26305e'], glitch: ['#170a2e', '#3c1a5c'], neon: ['#12002b', '#5b0f6e'], map: ['#06222b', '#0f5c5a'],
@@ -397,7 +395,7 @@ const TOKYO_STREET_V2 = loadImage(tokyoStreetV2Url);
 const TOKYO_STREET_V1 = loadImage(tokyoStreetUrl);
 const TOKYO_FAR = loadImage(tokyoFarUrl);
 const TOKYO_VERSION = 2 as 1 | 2;
-const STREET_PARALLAX = 0.45, TOKYO_FAR_PARALLAX = 0.15;
+const STREET_PARALLAX = 0.25, TOKYO_FAR_PARALLAX = 0.15;
 /** screen x of the street's left end when level 4 starts */
 const STREET_X0 = 40;
 /** background scroll at a song time (the same integration as scrollAt in game.ts), cached */
@@ -424,7 +422,7 @@ function drawClassicOslo(bx: number): void {
 function drawTokyoslo(bx: number): void {
   tileLayer(TOKYO_FAR, -(bx - bxAt(COLOR_T)) * TOKYO_FAR_PARALLAX);
   if (TOKYO_VERSION === 2) tileLayer(TOKYO_STREET_V2, streetX(bx));
-  else tileLayer(TOKYO_STREET_V1, 30 - (bx - bxAt(COLOR_T)) * 0.45);
+  else tileLayer(TOKYO_STREET_V1, 30 - (bx - bxAt(COLOR_T)) * STREET_PARALLAX);
 }
 
 /** The pixel synthwave sun (tools/landmarks/sun_pixel.py): pink for Neon Oslo, red for the boss fight. Fixed on screen
@@ -452,60 +450,6 @@ export function sky(c: [string, string]): void {
   ctx.fillStyle = g; ctx.fillRect(left, 0, right - left, GROUND);
 }
 
-/** @param bx background scroll distance  @param beatFlash 0..1, peaks on each beat */
-// ── Kollektivkaos: wrecked, burning trams (vector tram, darkened) with pixel-art flame sprites on top
-const BURNING_TRAM = loadImage(burningTramUrl), FIRE = loadImage(fireUrl);
-const BT_PPM = 6, BT_PERIOD = 760, BT_PARALLAX = 0.35;
-const BT_SET = [ // x within the period, tilt, mirrored, rail height above GROUND
-  { x: 0, rot: -0.12, flip: false, lift: 10 },
-  { x: 200, rot: 0.08, flip: true, lift: 4 },
-  { x: 390, rot: -0.05, flip: false, lift: 14 },
-  { x: 580, rot: 0.13, flip: true, lift: 6 },
-];
-let btDark: HTMLCanvasElement | null = null;
-function darkTram(): HTMLCanvasElement | null { // pre-darkened once so the trams stay behind the action
-  if (btDark || !ready(BURNING_TRAM)) return btDark;
-  const c = document.createElement('canvas'); c.width = BURNING_TRAM.naturalWidth; c.height = BURNING_TRAM.naturalHeight;
-  const x = c.getContext('2d')!;
-  x.drawImage(BURNING_TRAM, 0, 0);
-  x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(20,6,10,0.42)'; x.fillRect(0, 0, c.width, c.height);
-  return (btDark = c);
-}
-function fireSprite(kind: keyof typeof fireMeta.sprites, gx: number, gy: number, t: number, seed: number): void {
-  const sp = fireMeta.sprites[kind], c = fireMeta.cell;
-  const f = Math.floor(t * sp.fps + seed * 3.7) % sp.frames;
-  ctx.drawImage(FIRE, f * c, sp.row * c, c, c, Math.round(gx - c / 2), Math.round(gy - c), c, c);
-}
-function drawBurningTrams(t: number, bx: number): void {
-  const img = darkTram();
-  if (!img || !ready(FIRE)) return;
-  const u = BT_PPM / burningTram.unitsPerMetre, k = BT_PPM / HIRES_PPM, len = burningTram.length * u;
-  const [vx, vy] = [-10, -40], rail = burningTram.rail; // SVG viewBox origin; PNG is 2 px per SVG unit
-  for (let i = 0; i < BT_SET.length; i++) {
-    const s = BT_SET[i];
-    for (const x0 of repeatedX(s.x - bx * BT_PARALLAX - len, BT_PERIOD, len)) {
-      const cx = x0 + len / 2, cy = GROUND - s.lift, cos = Math.cos(s.rot), sin = Math.sin(s.rot), m = s.flip ? -1 : 1;
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(s.rot); ctx.scale(m, 1);
-      ctx.drawImage(img, -len / 2 + vx * u, (vy - rail) * u, img.width * k, img.height * k);
-      ctx.restore();
-      ctx.imageSmoothingEnabled = false;
-      const at = (ax: number, ay: number): [number, number] => { // tram SVG point → game px, following the tilt
-        const lx = m * (ax * u - len / 2), ly = (ay - rail) * u;
-        return [cx + lx * cos - ly * sin, cy + lx * sin + ly * cos];
-      };
-      burningTram.smoke.forEach((p, j) => { // puffs rise and drift, two per anchor, staggered
-        for (let n = 0; n < 2; n++) {
-          const life = (t * 0.6 + j * 0.37 + n * 0.5 + i * 0.13) % 1, [gx, gy] = at(p.x, p.y);
-          const sp = fireMeta.sprites.smoke, c = fireMeta.cell, f = Math.min(sp.frames - 1, Math.floor(life * sp.frames));
-          ctx.drawImage(FIRE, f * c, sp.row * c, c, c, Math.round(gx - c / 2 + life * 10), Math.round(gy - c - life * 26), c, c);
-        }
-      });
-      burningTram.flames.forEach((p, j) => { const [gx, gy] = at(p.x, p.y); fireSprite(p.kind as 'big' | 'small', gx, gy, t, i * 7 + j); });
-    }
-  }
-}
-
 export const neonBackgroundsVisible = (scene: SceneName, t: number): boolean =>
   scene !== 'glitch' && !(scene === 'map' && t < COLOR_T);
 
@@ -520,7 +464,7 @@ function drawNeonBackgroundShade(left: number, right: number, top: number, botto
   ctx.restore();
 }
 
-export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void, drawRearTrains?: (station: boolean) => void): void {
+export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void, drawRearTrains?: (station: boolean) => void, drawRearScenery?: () => void, monsters?: MonsterStates): void {
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
   sky(SKY[name]);
@@ -580,19 +524,22 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     // classic British-style Oslo, then at 1:42.0 the same street in Tokyoslo style (no place-name signs)
     if (name === 'map2') drawTokyoslo(bx);
     else drawClassicOslo(bx);
-  } else if (name === 'chaos') { // «brennende trikker og busser på skrå» – in burning Tokyoslo
+  } else if (name === 'chaos') {
     drawTokyoslo(bx);
-    drawBurningTrams(t, bx);
+    drawKaos(t, bx, monsters);
+    drawRearScenery?.();
     for (let i = 0; i < 30; i++) {
       const x = wrap(r() * W - bx * 0.05, W), y = wrap(r() * GROUND - t * 40, GROUND);
       for (const copy of repeatedX(x, W, 1)) R(copy, y, 1, 1, '#ffb347'); // embers
     }
+    if (name !== 'chaos') drawRearScenery?.();
   }
   if (name !== 'station' && name !== 'glitch') drawRearTrains?.(false);
   if (name === 'neon') R(left, GROUND - BACKGROUND_BUILDING_LIFT, right - left, BACKGROUND_BUILDING_LIFT, '#000');
   R(left, GROUND, right - left, H - GROUND, GROUND_COLOR[name]);
   R(left, GROUND, right - left, 2, beatFlash > 0.5 ? '#ffffff' : '#ffcc33');
   for (let i = 0; i < 11; i++) for (const x of repeatedX(i * 32 - bx - 32, 352, 16)) R(x, GROUND + 6, 16, 2, '#00000055');
+  if (name === 'chaos') drawKaosDust(t, bx, monsters);
   if (name === 'neon') drawNeonBackgroundShade(left, right, GROUND - 52, GROUND - BACKGROUND_BUILDING_LIFT, 0.95);
   drawBackgroundItems?.();
   if (name === 'neon') drawNeonBackgroundShade(left, right, GROUND - 52, GROUND - 5, 0.95);

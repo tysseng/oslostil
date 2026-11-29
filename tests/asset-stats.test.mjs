@@ -31,8 +31,8 @@ globalThis.localStorage = {
 globalThis.confirm = () => true;
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
-const { ASSET_KINDS, ASSET_STATS, applyAssetStats, assetGroup, defaultAssetStats, loadDefaultAssetStats, parseAssetStats, statsDocument } = await server.ssrLoadModule('/src/asset-stats.ts');
-const { TYPES, isGhost } = await server.ssrLoadModule('/src/schedule.ts');
+const { ASSET_KINDS, ASSET_STATS, MONSTER_STATS, applyAssetStats, applyMonsterStats, assetGroup, defaultAssetStats, loadDefaultAssetStats, loadDefaultMonsterStats, parseAssetStats, statsDocument } = await server.ssrLoadModule('/src/asset-stats.ts');
+const { TYPES, isFlame, isGhost } = await server.ssrLoadModule('/src/schedule.ts');
 const { updateGhosts } = await server.ssrLoadModule('/src/ghosts.ts');
 const { createEnemy, createState, enemyX, eventArrival, eventSpeed, authoredEventSpeed, spawnTime } = await server.ssrLoadModule('/src/state.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
@@ -40,6 +40,7 @@ const { AssetDashboard } = await server.ssrLoadModule('/src/ui/asset-dashboard.t
 const { GROUND, PX, PLAYER_MAX_HP, BAR } = await server.ssrLoadModule('/src/config.ts');
 afterEach(() => {
   applyAssetStats(loadDefaultAssetStats());
+  applyMonsterStats(loadDefaultMonsterStats());
   storage.clear();
 });
 
@@ -59,7 +60,7 @@ test('defaults cover every asset and retain existing rewards, speed and damage',
   for (const kind of ASSET_KINDS) {
     assert.equal(ASSET_STATS[kind].speed, isGhost(kind) ? 65 : TYPES[kind].own, kind);
     assert.equal(eventSpeed({ type: kind, arr: 60 }), authoredEventSpeed({ type: kind, arr: 60 }), kind);
-    if (assetGroup(kind) === 'Stationary assets') assert.equal(ASSET_STATS[kind].damage, 0, kind);
+    if (assetGroup(kind) === 'Stationary assets' && !isFlame(kind)) assert.equal(ASSET_STATS[kind].damage, 0, kind);
   }
   assert.equal(ASSET_STATS.thug.points, 120);
   assert.equal(ASSET_STATS.ninja.points, 150);
@@ -68,6 +69,7 @@ test('defaults cover every asset and retain existing rewards, speed and damage',
   assert.equal(ASSET_STATS.neon_heart.points, 200);
   assert.equal(ASSET_STATS.vintage_scale.points, 200);
   assert.equal(ASSET_STATS.tram.damage, PLAYER_MAX_HP);
+  for (const kind of ASSET_KINDS.filter(isFlame)) assert.equal(ASSET_STATS[kind].damage, 1, kind);
   assert.equal(ASSET_STATS.terminal.powerSeconds, 8 * BAR);
 });
 
@@ -83,6 +85,9 @@ test('JSON round trips, inherits missing assets and rejects invalid imports atom
     { version: 1, assets: { thug: { speed: -1 } } }, { version: 1, assets: { thug: { speed: Infinity } } },
     { version: 1, assets: { thug: { damage: '2' } } }, { version: 1, assets: { thug: { speed: 501 } } },
     { version: 1, assets: { thug: { hp: 4 } } }, { version: 1, assets: { thug: { ammo: 0.5 } } },
+    { version: 1, assets: {}, monsters: { dragon: { points: 100 } } },
+    { version: 1, assets: {}, monsters: { wolf: { points: -1 } } },
+    { version: 1, assets: {}, monsters: { wolf: { points: 1.5 } } },
   ]) assert.throws(() => parseAssetStats(bad));
   assert.deepEqual(ASSET_STATS, before);
 });
@@ -148,7 +153,7 @@ test('pickup points, healing, ammo and power duration take effect immediately', 
   game.s.hp = 5;
   game.update(60, 0);
   assert.equal(game.s.score, 123);
-  assert.equal(game.s.ammo, 7);
+  assert.equal(game.s.ammo, 4);
   assert.equal(game.s.hp, 7);
   assert.equal(game.s.power, 63);
   assert.equal(game.s.tickets, 1);
@@ -163,7 +168,7 @@ test('pickup points, healing, ammo and power duration take effect immediately', 
   ASSET_STATS.terminal.powerSeconds = 2;
   terminal.update(60, 0);
   assert.equal(terminal.s.power, 62);
-  assert.equal(terminal.s.ammo, 3);
+  assert.equal(terminal.s.ammo, 0);
 });
 
 test('stationary contact points award once and configurable damage and tram damage work', () => {
@@ -187,10 +192,17 @@ test('stationary contact points award once and configurable damage and tram dama
   assert.ok(fatal.s.deathFlight);
 });
 
-test('dashboard exposes all three tables, applies input immediately, saves and restores drafts', () => {
+test('dashboard exposes asset and monster tables, applies inputs immediately, saves and restores drafts', () => {
   const dashboard = new AssetDashboard();
   const tables = dashboard.element.children.filter(element => element.children.some(child => child.textContent === 'Pickable assets' || child.textContent === 'Stationary assets' || child.textContent === 'Enemies & hazards'));
   assert.equal(tables.length, 3);
+  assert.ok(dashboard.element.children.some(table => table.children.some(child => child.textContent === 'Monsters')));
+  const monsterPoints = dashboard.monsterInputs.find(row => row.kind === 'kaiju').input;
+  monsterPoints.value = '4321';
+  monsterPoints.listeners.input();
+  assert.equal(MONSTER_STATS.kaiju.points, 4321);
+  assert.equal(JSON.parse(storage.get('oslostil-asset-stats-v1')).monsters.kaiju.points, 4321);
+  assert.equal(dashboard.monsterRows.get('kaiju').hidden, false);
   const speed = dashboard.inputs.find(row => row.kind === 'thug' && row.field === 'speed').input;
   assert.equal(speed.attributes['aria-label'], 'thug: Walking speed (px/s)');
   speed.value = '88';
@@ -206,8 +218,11 @@ test('dashboard exposes all three tables, applies input immediately, saves and r
   const reloaded = new AssetDashboard();
   assert.equal(ASSET_STATS.thug.speed, 88);
   assert.equal(reloaded.inputs.find(row => row.kind === 'thug' && row.field === 'speed').input.value, '88');
+  assert.equal(MONSTER_STATS.kaiju.points, 4321);
+  assert.equal(reloaded.monsterInputs.find(row => row.kind === 'kaiju').input.value, '4321');
   reloaded.actions.children.find(button => button.textContent === 'Use default').click();
   assert.equal(ASSET_STATS.thug.speed, TYPES.thug.own);
+  assert.equal(MONSTER_STATS.kaiju.points, 1000);
   assert.equal(storage.has('oslostil-asset-stats-v1'), false);
 });
 
@@ -257,15 +272,17 @@ test('dashboard excludes assets without damage or rewards, including scenery and
     assert.equal(dashboard.rows.get(kind).hidden, false, kind);
   }
   await dashboard.import({ name: 'stats.json', text: async () => JSON.stringify({
-    version: 1, assets: { neon_trashcan: { damage: 2 }, vintage_scale: { points: 0 } },
+    version: 1, assets: { neon_trashcan: { damage: 2 }, vintage_scale: { points: 0 } }, monsters: { wolf: { points: 321 } },
   }) });
+  assert.equal(MONSTER_STATS.wolf.points, 321);
   assert.equal(dashboard.rows.get('neon_trashcan').hidden, false);
   assert.equal(dashboard.rows.get('vintage_scale').hidden, true);
   const damage = dashboard.inputs.find(row => row.kind === 'neon_trashcan' && row.field === 'damage').input;
   damage.value = '0';
   damage.listeners.input();
   assert.equal(dashboard.rows.get('neon_trashcan').hidden, true);
-  assert.equal(dashboard.tables.get('Stationary assets').hidden, true);
+  assert.equal(dashboard.rows.get('flame_lick').hidden, false);
+  assert.equal(dashboard.tables.get('Stationary assets').hidden, false);
 });
 
 test('dashboard validates imports before replacing values and reports persistence failure', async () => {

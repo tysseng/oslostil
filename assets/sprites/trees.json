@@ -38,5 +38,23 @@
   "w": 74,
   "h": 63,
   "top": 0
+ },
+ "sakura_burning": {
+  "row": 5,
+  "frames": 8,
+  "fps": 10,
+  "w": 89,
+  "h": 90,
+  "top": 0,
+  "light_pad": 28
+ },
+ "sakura2_burning": {
+  "row": 6,
+  "frames": 8,
+  "fps": 10,
+  "w": 74,
+  "h": 82,
+  "top": 0,
+  "light_pad": 28
  }
 }

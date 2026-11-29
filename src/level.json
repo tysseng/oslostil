@@ -936,10 +936,6 @@
     "arr": 113.89045901639345
   },
   {
-    "type": "fire",
-    "arr": 114.1363606557377
-  },
-  {
     "type": "ninja_oni",
     "arr": 114.38226229508197
   },
@@ -950,10 +946,6 @@
   {
     "type": "ninja_kasa",
     "arr": 114.8740655737705
-  },
-  {
-    "type": "fire",
-    "arr": 115.11996721311475
   },
   {
     "type": "gull",
@@ -984,10 +976,6 @@
     "arr": 117.08718032786884
   },
   {
-    "type": "tram",
-    "arr": 117.08718032786884
-  },
-  {
     "type": "ninja_kasa",
     "arr": 117.3330819672131
   },
@@ -1002,10 +990,6 @@
   {
     "type": "gull",
     "arr": 118.56259016393442
-  },
-  {
-    "type": "fire",
-    "arr": 119.05439344262294
   },
   {
     "type": "ninja_oni",
@@ -1024,16 +1008,8 @@
     "arr": 120.52980327868852
   },
   {
-    "type": "fire",
-    "arr": 121.02160655737704
-  },
-  {
     "type": "ninja_kasa",
     "arr": 121.51340983606558
-  },
-  {
-    "type": "fire",
-    "arr": 122.0052131147541
   },
   {
     "type": "ninja",
@@ -1056,24 +1032,12 @@
     "arr": 124.46422950819671
   },
   {
-    "type": "fire",
-    "arr": 124.95603278688523
-  },
-  {
-    "type": "tram",
-    "arr": 124.95603278688523
-  },
-  {
     "type": "ninja_kasa",
     "arr": 125.44783606557377
   },
   {
     "type": "ninja",
     "arr": 125.69373770491804
-  },
-  {
-    "type": "fire",
-    "arr": 125.93963934426229
   },
   {
     "type": "ninja_oni",
@@ -1187,10 +1151,6 @@
     "label": "KAOS"
   },
   {
-    "type": "tram",
-    "arr": 132.82488524590164
-  },
-  {
     "type": "ninja_oni",
     "arr": 133.0707868852459
   },
@@ -1266,234 +1226,6 @@
     "type": "ninja_oni",
     "arr": 136.75931147540985,
     "label": "KAOS"
-  },
-  {
-    "type": "fireball",
-    "arr": 136.88226229508197,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 137.0052131147541
-  },
-  {
-    "type": "ninja_kasa",
-    "arr": 137.25111475409838,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 137.49701639344264
-  },
-  {
-    "type": "ninja",
-    "arr": 137.7429180327869,
-    "label": "KAOS"
-  },
-  {
-    "type": "shot",
-    "arr": 137.86586885245902,
-    "fromBoss": true
-  },
-  {
-    "type": "ninja_oni",
-    "arr": 137.98881967213114
-  },
-  {
-    "type": "ninja_kasa",
-    "arr": 138.23472131147543,
-    "label": "KAOS"
-  },
-  {
-    "type": "ninja",
-    "arr": 138.48062295081968
-  },
-  {
-    "type": "bot",
-    "arr": 138.72652459016393,
-    "label": "KAOS"
-  },
-  {
-    "type": "fireball",
-    "arr": 138.84947540983606,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 138.9724262295082
-  },
-  {
-    "type": "ninja_oni",
-    "arr": 139.21832786885247,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 139.46422950819672
-  },
-  {
-    "type": "ninja_kasa",
-    "arr": 139.710131147541,
-    "label": "KAOS"
-  },
-  {
-    "type": "shot",
-    "arr": 139.83308196721313,
-    "fromBoss": true
-  },
-  {
-    "type": "ninja",
-    "arr": 139.95603278688526
-  },
-  {
-    "type": "ninja_oni",
-    "arr": 140.20193442622954,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 140.4478360655738
-  },
-  {
-    "type": "ninja_kasa",
-    "arr": 140.69373770491805,
-    "label": "KAOS"
-  },
-  {
-    "type": "fireball",
-    "arr": 140.81668852459018,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 140.9396393442623
-  },
-  {
-    "type": "ninja",
-    "arr": 141.1855409836066,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 141.43144262295084
-  },
-  {
-    "type": "ninja_oni",
-    "arr": 141.6773442622951,
-    "label": "KAOS"
-  },
-  {
-    "type": "shot",
-    "arr": 141.80029508196722,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 141.92324590163935
-  },
-  {
-    "type": "ninja_kasa",
-    "arr": 142.16914754098363,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 142.41504918032788
-  },
-  {
-    "type": "bot",
-    "arr": 142.66095081967214,
-    "label": "KAOS"
-  },
-  {
-    "type": "fireball",
-    "arr": 142.78390163934426,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 142.9068524590164
-  },
-  {
-    "type": "ninja",
-    "arr": 143.15275409836067,
-    "label": "KAOS"
-  },
-  {
-    "type": "gull",
-    "arr": 143.39865573770493
-  },
-  {
-    "type": "shot",
-    "arr": 143.64455737704918,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 143.89045901639344
-  },
-  {
-    "type": "fireball",
-    "arr": 144.13636065573772,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 144.38226229508197
-  },
-  {
-    "type": "shot",
-    "arr": 144.62816393442623,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 144.87406557377048
-  },
-  {
-    "type": "fireball",
-    "arr": 145.11996721311476,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 145.36586885245902
-  },
-  {
-    "type": "shot",
-    "arr": 145.6117704918033,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 145.85767213114755
-  },
-  {
-    "type": "fireball",
-    "arr": 146.10357377049183,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 146.3494754098361
-  },
-  {
-    "type": "shot",
-    "arr": 146.59537704918034,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 146.8412786885246
-  },
-  {
-    "type": "fireball",
-    "arr": 147.08718032786888,
-    "fromBoss": true
-  },
-  {
-    "type": "gull",
-    "arr": 147.33308196721313
   },
   {
     "type": "ticket",
@@ -1824,7 +1556,7 @@
   },
   {
     "type": "tokyo_lamp",
-    "arr": 112.25725068077494,
+    "arr": 112.23248050970814,
     "y": 0,
     "rel": 145
   },
@@ -2115,8 +1847,9 @@
   },
   {
     "type": "bubble_tea",
-    "arr": 124.2,
-    "y": 38
+    "arr": 123.25071411132812,
+    "y": 42,
+    "rel": 175
   },
   {
     "type": "nigiri",
@@ -2352,6 +2085,22 @@
     "rel": 16.5
   },
   {
+    "type": "burning_tram",
+    "arr": 115.11996721311475,
+    "y": 0,
+    "anchorX": 160,
+    "anchorScroll": 15448.99426229585
+  },
+  {
+    "type": "burning_tram",
+    "arr": 134.3931582126152,
+    "y": 0,
+    "rel": 195,
+    "anchorX": 278.6606800099508,
+    "anchorScroll": 18752.005171450775,
+    "burningPhase": 1
+  },
+  {
     "type": "vice_scooter",
     "arr": 73.52280829708941,
     "y": 0,
@@ -2366,115 +2115,411 @@
   {
     "type": "neon_bench",
     "arr": 74.74008084776403,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_tram_shelter",
     "arr": 75.65220205988525,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_bollards",
     "arr": 72.39081389249641,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 67.72554116522373,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 69.1169957106783,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 70.52238965007223,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 71.8428744985571,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 73.260268437951,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 74.96263207431466,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 76.8626926803753,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 79.45772298340562,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_lamp_post",
     "arr": 78.19562238559077,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_bench",
     "arr": 70.75346489229024,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_bench",
     "arr": 78.44146489229033,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_bench",
     "arr": 77.97273761956305,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_trashcan",
     "arr": 79.33431337713888,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_trashcan",
     "arr": 75.26388913471466,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_trashcan",
     "arr": 68.98522246804806,
-    "rel": 165,
-    "y": 0
+    "y": 0,
+    "rel": 165
   },
   {
     "type": "neon_bench",
     "arr": 67.51485883168439,
-    "rel": 165,
+    "y": 0,
+    "rel": 165
+  },
+  {
+    "type": "tomato_train",
+    "arr": 36.18958333333335,
+    "y": 0,
+    "rel": 120,
+    "departAt": 36.000000000000014,
+    "trainWait": 2
+  },
+  {
+    "type": "konbini",
+    "arr": 118.55857595917988,
+    "rel": 175,
     "y": 0
+  },
+  {
+    "type": "yatai",
+    "arr": 121.51576628423565,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "bench_asian",
+    "arr": 121.79352814249461,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "bin_tokyo",
+    "arr": 123.114766179604,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "vending",
+    "arr": 123.28662356660178,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "bin_tokyo",
+    "arr": 118.90667124377848,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "bin_tokyo",
+    "arr": 118.99648081409097,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "lanterns",
+    "arr": 124.7457665283767,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "lanterns",
+    "arr": 123.6617662842361,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "lanterns",
+    "arr": 124.19767120890143,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "shop_wood",
+    "arr": 125.24866902270675,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "bin_tokyo",
+    "arr": 117.59205452894692,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 117.7161018224737,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 119.69548299574379,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 120.84067353006301,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 122.78138774602279,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 126.30648292598937,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 127.91519731633532,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 129.27600921716228,
+    "rel": 195,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 131.3181716520581,
+    "rel": 195,
+    "y": 0
+  },
+  {
+    "type": "tokyo_lamp",
+    "arr": 132.630547803901,
+    "rel": 195,
+    "y": 0
+  },
+  {
+    "type": "flame_bank",
+    "arr": 118.42787985856515,
+    "rel": 175,
+    "y": 55
+  },
+  {
+    "type": "flame_wind_r",
+    "arr": 118.57035596766114,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_flicker",
+    "arr": 119.20587978881069,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_lick",
+    "arr": 118.99697510828616,
+    "rel": 175,
+    "y": 18
+  },
+  {
+    "type": "flame_bank_small",
+    "arr": 121.49983228602059,
+    "rel": 175,
+    "y": 35
+  },
+  {
+    "type": "flame_flicker",
+    "arr": 121.77745132201389,
+    "rel": 175,
+    "y": 12
+  },
+  {
+    "type": "flame_wind_r",
+    "arr": 121.82230849974826,
+    "rel": 175,
+    "y": 35
+  },
+  {
+    "type": "flame_bank_small",
+    "arr": 122.0893084299938,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_bank_small",
+    "arr": 124.87187971905627,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_bank_small",
+    "arr": 125.96216553797369,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_lick",
+    "arr": 117.59768939400033,
+    "rel": 175,
+    "y": 15
+  },
+  {
+    "type": "flame_column",
+    "arr": 123.3274512871365,
+    "rel": 175,
+    "y": 42
+  },
+  {
+    "type": "flame_bank",
+    "arr": 125.31697496877706,
+    "rel": 175,
+    "y": 52
+  },
+  {
+    "type": "flame_lick",
+    "arr": 128.41192739623244,
+    "rel": 175,
+    "y": 16
+  },
+  {
+    "type": "bin_tokyo",
+    "arr": 128.41068925449136,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_embers",
+    "arr": 121.75235607229334,
+    "rel": 175,
+    "y": 36
+  },
+  {
+    "type": "flame_embers",
+    "arr": 118.36716539846522,
+    "rel": 175,
+    "y": 63
+  },
+  {
+    "type": "flame_embers",
+    "arr": 118.54426082257235,
+    "rel": 175,
+    "y": 75
+  },
+  {
+    "type": "flame_plume",
+    "arr": 125.94587982368853,
+    "rel": 175,
+    "y": 9
+  },
+  {
+    "type": "flame_plume",
+    "arr": 118.9065465194194,
+    "rel": 175,
+    "y": 15
+  },
+  {
+    "type": "flame_plume",
+    "arr": 123.11854639734912,
+    "rel": 175,
+    "y": 14
+  },
+  {
+    "type": "flame_flicker",
+    "arr": 114.14469163378358,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_flicker",
+    "arr": 115.18635824232152,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "flame_bank_small",
+    "arr": 120.33340598925241,
+    "rel": 175,
+    "y": 0
+  },
+  {
+    "type": "nigiri",
+    "arr": 123.72812933772575,
+    "rel": 175,
+    "y": 44
+  },
+  {
+    "type": "nigiri",
+    "arr": 123.86403422751368,
+    "rel": 175,
+    "y": 52
+  },
+  {
+    "type": "nigiri",
+    "arr": 124.0038912308619,
+    "rel": 175,
+    "y": 44
   }
 ]

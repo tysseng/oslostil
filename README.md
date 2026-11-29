@@ -60,6 +60,8 @@ The panel and its shortcuts are available only in `pnpm dev` and the dev build, 
 - time marks: press **2** while playing, paused or editing to note the current song time (with the panel enabled), which is handy for timing lyrics and events by ear;
 - a small DEV tag in the HUD.
 
+Dev games start with 100 tickets, including after a position jump. Release games start with none.
+
 ## Controls
 
 | Key | Action |
@@ -91,6 +93,8 @@ Buses and trains at Sandvika are shaded, with their normal colors showing throug
 
 Consecutive airborne stomps multiply the stomp award by ×1, ×2, ×3, and so on, including mixed suitcase/pigeon/drone chains. This stacks with combo and PERFECT bonuses. Landing on the ground or a tram roof, or taking damage, resets the bounce multiplier; sliding and ordinary attacks do not receive it.
 
+One ticket or shuriken defeats any enemy, including the boss and the Kollektivkaos background monsters. Monsters default to 1,000 base points, configurable in the Asset dashboard, with the usual combo and PERFECT bonuses. Defeat the ape before Postgiro starts sinking to save the building.
+
 ## Level editor
 
 Click **Level editor** on the title screen to edit the bundled layout. Scrub **Song position** to reach any part of the level; the scene stays frozen while editing.
@@ -110,11 +114,11 @@ The timeline's **LEVELS** row and the editor's **Levels** buttons jump to exact 
 - To make a downloaded layout the default for everyone, replace **`src/level.json`** with that file, then rebuild/deploy. The file contains all 350 original items with their exact timings and ships bundled with both builds (no server needed). The layout is a JSON array; `[]` means an empty level.
 - **Use default level** discards your browser-local draft and loads the bundled default. Use this after publishing a new default if your browser still has an older draft; existing drafts otherwise take precedence.
 
-**Asset dashboard** switches the palette to editable tables for enemies/hazards, pickable assets and stationary assets. Enemy walking speed, base kill points and contact damage apply immediately to all instances. Own speed is added to world scrolling and speed changes also affect manually positioned items; zero own speed still scrolls with the world. Ghost speed controls their pursuit limit and drift adjustment. Combo/PERFECT bonuses remain, and friend assists retain their reduced awards. Pickups expose points, healing, ammo and triple-throw duration; health-pickup points are awarded at full health, and PERFECT neon hearts retain full healing. Stationary assets expose own speed, contact damage and a once-per-item contact reward (the vintage scale awards on landing).
+**Asset dashboard** switches the palette to editable tables for enemies/hazards, pickable assets, stationary assets and scripted monsters. Enemy walking speed, base kill points and contact damage apply immediately to all instances. Monster kill points can be tuned per monster type; defeating one shows the actual awarded points, including combo and PERFECT bonuses. Own speed is added to world scrolling and speed changes also affect manually positioned items; zero own speed still scrolls with the world. Ghost speed controls their pursuit limit and drift adjustment. Friend assists retain their reduced awards. Pickups expose points, healing, ammo and triple-throw duration; health-pickup points are awarded at full health, and PERFECT neon hearts retain full healing. Stationary assets expose own speed, contact damage and a once-per-item contact reward (the vintage scale awards on landing).
 
 Each dashboard row shows the matching sprite preview beside its name, using the same artwork as the editor palette. Assets with no damage or reward (points, healing, ammo or power-up duration) are hidden, including decorative backgrounds and harmless platforms. This only filters the dashboard; the level palette and saved stats remain unchanged.
 
-Stats automatically save in this browser independently of the level layout. **Download asset stats** / **Import asset stats** export and validate `asset-stats.json`; **Use default asset stats** discards only the stats draft. To publish stats, replace **`src/asset-stats.json`** and rebuild/deploy. Its format is `{ "version": 1, "assets": { "thug": { "speed": 30, "points": 120, "damage": 1 } } }`; omitted assets/fields inherit the existing gameplay defaults. Scripted boss rewards and seagull-dropping damage are unchanged.
+Stats automatically save in this browser independently of the level layout. **Download asset stats** / **Import asset stats** export and validate `asset-stats.json`; **Use default asset stats** discards only the stats draft. To publish stats, replace **`src/asset-stats.json`** and rebuild/deploy. Its format includes `"assets"` for placed assets and `"monsters"` for scripted monster kill-point values; omitted assets, monsters or fields inherit gameplay defaults. Scripted boss rewards and seagull-dropping damage are unchanged.
 
 The editor covers enemies, pickups, hazards, vehicles and selected scenery, but not companions or the scripted boss.
 

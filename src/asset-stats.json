@@ -1,4 +1,9 @@
 {
   "version": 1,
-  "assets": {}
+  "assets": {},
+  "monsters": {
+    "kaiju": { "points": 1000 },
+    "ape": { "points": 1000 },
+    "wolf": { "points": 1000 }
+  }
 }

@@ -17,6 +17,9 @@ function isEvent(value: unknown): value is ScheduledEvent {
   if (e.trainWait !== undefined && (e.type !== 'tomato_train' || e.trainWait !== TOMATO_TRAIN_WAIT)) return false;
   if (e.trainX !== undefined && (e.type !== 'tomato_train' || typeof e.trainX !== 'number' || !Number.isFinite(e.trainX))) return false;
   if (e.trainScroll !== undefined && (e.type !== 'tomato_train' || typeof e.trainScroll !== 'number' || !Number.isFinite(e.trainScroll) || e.trainX === undefined)) return false;
+  if (e.type === 'burning_tram' && (typeof e.anchorX !== 'number' || !Number.isFinite(e.anchorX) || typeof e.anchorScroll !== 'number' || !Number.isFinite(e.anchorScroll) || (typeof e.y === 'number' && e.y < 0))) return false;
+  if (e.type !== 'burning_tram' && (e.anchorX !== undefined || e.anchorScroll !== undefined || e.burningPhase !== undefined)) return false;
+  if (e.burningPhase !== undefined && (typeof e.burningPhase !== 'number' || !Number.isInteger(e.burningPhase) || e.burningPhase < 0 || e.burningPhase > 7)) return false;
   if (isBackgroundBuilding(e.type) && typeof e.y === 'number' && e.y < 0) return false;
   return (e.y === undefined || (typeof e.y === 'number' && Number.isFinite(e.y) && e.y >= -VALKYRIEN_DEPTH && e.y <= GROUND
       && (e.y >= 0 || stationPlacement(PX, GROUND - e.y, TYPES[e.type].w, TYPES[e.type].h, e.arr))))
@@ -32,8 +35,8 @@ export function parseLevel(value: unknown): ScheduledEvent[] {
   if (!Array.isArray(value) || !value.every(isEvent)) {
     throw new Error('Expected a JSON array of level items with a valid type, arrival time and optional height/speed.');
   }
-  return value.map(({ type, arr, y, rel, label, fromBoss, depth, hop, departAt, trainWait, trainX, trainScroll }) => {
-    const e: ScheduledEvent = { type, arr, y, rel, label, fromBoss, hop, departAt, trainX, trainScroll };
+  return value.map(({ type, arr, y, rel, label, fromBoss, depth, hop, departAt, trainWait, trainX, trainScroll, anchorX, anchorScroll, burningPhase }) => {
+    const e: ScheduledEvent = { type, arr, y, rel, label, fromBoss, hop, departAt, trainX, trainScroll, anchorX, anchorScroll, burningPhase };
     if (type === 'tomato_train') {
       // Older drafts used a three-second stop and did not store its duration.
       e.departAt = departAt! - (trainWait === undefined ? 3 - TOMATO_TRAIN_WAIT : 0);

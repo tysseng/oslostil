@@ -1,6 +1,6 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
 import { drawSkyline } from './barcode';
@@ -20,6 +20,7 @@ import { isStationAsset } from '../schedule';
 import { drawStationAsset } from './station-assets';
 import { drawNeonCar } from './neon-cars';
 import { drawNeonStreetProp } from './neon-street-props';
+import { drawBurningTram } from './burning-tram';
 import { isVice } from '../schedule';
 import { drawVice } from './vice';
 import propsUrl from '../../assets/sprites/props.png';
@@ -57,6 +58,9 @@ import rainbowTailUrl from '../../assets/sprites/rainbow-tail.png';
 import { RAINBOW_LIGHT } from './rainbow-light';
 import rainbowSparkleUrl from '../../assets/sprites/rainbow-sparkle.png';
 import rainbowMeta from '../../assets/sprites/rainbow.json';
+import flamesUrl from '../../assets/sprites/flames.png';
+import flamesLightUrl from '../../assets/sprites/flames-light.png';
+import flamesMeta from '../../assets/sprites/flames.json';
 
 // The girls are pixel-art sprite sheets (made by tools/sprites/girls.py, editable in any pixel editor):
 // 24×32 frames, row 0 = normal clothes, row 1 = ninja; feet on the bottom row, body centred on x = 12.
@@ -288,6 +292,7 @@ const BOARD_IMAGE = loadImage(boardUrl), BOARD_LIGHT = loadImage(boardLightUrl);
 const POWERUP_IMAGE = loadImage(powerupsUrl), POWERUP_LIGHT = loadImage(powerupLightsUrl);
 const PROP_IMAGE = loadImage(propsUrl);
 const LAMP_IMAGE = loadImage(lampsUrl), LIGHT_IMAGE = loadImage(lightsUrl);
+const FLAME_IMAGE = loadImage(flamesUrl), FLAME_LIGHT_IMAGE = loadImage(flamesLightUrl);
 
 export function drawLampLights(enemies: Enemy[], t: number): void {
   ctx.save();
@@ -362,6 +367,10 @@ export function drawBlobPop(pop: BlobPop): void {
 
 export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; y: number }): void {
   const y = GROUND - enemyHeight(e, t);
+  if (e.type === 'burning_tram') {
+    drawBurningTram(x, y, t, e.burningPhase);
+    return;
+  }
   if (e.type === 'tomato_train') {
     drawTomatoTrain(e, x, t);
     drawTomatoTrain(e, x, t, true);
@@ -424,6 +433,22 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
   if (isLamp(e.type)) {
     if (ready(LAMP_IMAGE)) ctx.drawImage(LAMP_IMAGE, 0, LAMPS[e.type].row * LAMP_CELL_H, LAMP_CELL_W, LAMP_CELL_H,
       Math.round(x - LAMP_CELL_W / 2), Math.round(y - LAMP_CELL_H), LAMP_CELL_W, LAMP_CELL_H);
+    return;
+  }
+  if (isFlame(e.type)) {
+    const flame = FLAMES[e.type], frame = Math.floor(t * flame.fps + e.arr * 3) % flame.frames;
+    const left = Math.round(x - FLAME_CELL_W / 2), top = Math.round(y - FLAME_CELL_H);
+    if (ready(FLAME_IMAGE)) {
+      ctx.drawImage(FLAME_IMAGE, frame * FLAME_CELL_W, flame.row * FLAME_CELL_H, FLAME_CELL_W, FLAME_CELL_H,
+        left, top, FLAME_CELL_W, FLAME_CELL_H);
+    }
+    if (flame.light && ready(FLAME_LIGHT_IMAGE)) {
+      const pad = flamesMeta.light_pad, w = FLAME_CELL_W + pad * 2, h = FLAME_CELL_H + pad * 2;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(FLAME_LIGHT_IMAGE, frame * w, flame.row * h, w, h, left - pad, top - pad, w, h);
+      ctx.restore();
+    }
     return;
   }
   if (isFighter(e.type)) { // ninjas and thugs: run, crouch, jump and attack frames (src/ninjas.ts)

@@ -6,7 +6,7 @@ import { drawPlacedTrains, drawScene, neonBackgroundsVisible } from '../render/s
 import { drawEnemy, drawLampLights } from '../render/sprites';
 import { GHOST_IMAGES } from '../render/ghost';
 import { STATION_IMAGES } from '../render/station-assets';
-import { SKYLINES, FILLER_SKYLINES, DEALERSHIP, HIGHRISES, NEON_CARS, NEON_STREET_PROPS, STATION_ASSETS, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isNeonCar, isNeonStreetProp, isStationAsset, isWallPoster } from '../schedule';
+import { SKYLINES, FILLER_SKYLINES, DEALERSHIP, HIGHRISES, NEON_CARS, NEON_STREET_PROPS, STATION_ASSETS, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isNeonCar, isNeonStreetProp, isStationAsset, isWallPoster } from '../schedule';
 import { NEON_CAR_IMAGES } from '../render/neon-cars';
 import { NEON_STREET_PROP_IMAGES } from '../render/neon-street-props';
 import { VICE, isVice } from '../schedule';
@@ -24,6 +24,7 @@ import { fmtTime } from './devpanel';
 import { AssetDashboard } from './asset-dashboard';
 import enemiesUrl from '../../assets/sprites/enemies.png';
 import tramUrl from '../../assets/vehicles/pixel/tram-new.png';
+import burningTramUrl from '../../assets/vehicles/pixel/tram-tokyo-burning.png';
 import tomatoTrainUrl from '../../assets/vehicles/pixel/local-train-tomato-soup.png';
 import propsUrl from '../../assets/sprites/props.png';
 import lampsUrl from '../../assets/sprites/lamps.png';
@@ -34,23 +35,27 @@ import treesUrl from '../../assets/sprites/trees.png';
 import passengersUrl from '../../assets/sprites/passengers.png';
 import boardUrl from '../../assets/sprites/board-broken.png';
 import powerupsUrl from '../../assets/sprites/powerups.png';
+import flamesUrl from '../../assets/sprites/flames.png';
+import flamesLightUrl from '../../assets/sprites/flames-light.png';
+import flamesMeta from '../../assets/sprites/flames.json';
 import './editor.css';
 import { VALKYRIEN_CAMERA, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, stationPlacement } from '../valkyrien';
 import { drawValkyrien, drawValkyrienBalustrade, drawValkyrienDarkness, drawValkyrienHouse } from '../render/valkyrien';
 
 const STORAGE_KEY = 'oslostil-level-v1';
 const kinds = Object.keys(TYPES) as EnemyKind[];
-const categories = ['Tunnel', 'Enemies', 'Power-ups', 'Tickets & coins', 'Lights', 'Props & platforms', 'Trees', 'Backgrounds', 'Vehicles', 'Hazards'] as const;
+const categories = ['Tunnel', 'Enemies', 'Power-ups', 'Tickets & coins', 'Lights', 'Flames', 'Props & platforms', 'Trees', 'Backgrounds', 'Vehicles', 'Hazards'] as const;
 type Category = (typeof categories)[number];
 
 function itemCategory(kind: EnemyKind): Category {
   if (isGhost(kind) || isStationAsset(kind)) return 'Tunnel';
   if (isPowerup(kind) || kind === 'terminal') return 'Power-ups';
   if (isLamp(kind) || kind === 'neon_lamp_post') return 'Lights';
+  if (isFlame(kind)) return 'Flames';
   if (isTree(kind)) return 'Trees';
   if (isBackgroundBuilding(kind)) return 'Backgrounds';
   if (isProp(kind) || isNeonStreetProp(kind) || kind === 'board_broken') return 'Props & platforms';
-  if (kind === 'tram' || kind === 'tomato_train' || kind === 'vice_scooter' || isNeonCar(kind)) return 'Vehicles';
+  if (kind === 'tram' || kind === 'burning_tram' || kind === 'tomato_train' || kind === 'vice_scooter' || isNeonCar(kind)) return 'Vehicles';
   if (TYPES[kind].pickup) return 'Tickets & coins';
   if (kind === 'suitcase' || kind === 'suitcase_fly' || kind === 'snow' || kind === 'fire' || kind === 'shot' || kind === 'fireball') return 'Hazards';
   return 'Enemies';
@@ -299,15 +304,17 @@ export class LevelEditor {
     board.src = boardUrl;
     const powerups = new Image();
     powerups.src = powerupsUrl;
+    const flames = new Image(), flamesLight = new Image();
+    flames.src = flamesUrl; flamesLight.src = flamesLightUrl;
     trees.src = treesUrl;
     thugs.src = thugsUrl; passengers.src = passengersUrl;
     lamps.src = lampsUrl; lights.src = lightsUrl;
     for (const kind of kinds) {
-      const button = addTool(kind === 'ghost_bedsheet' ? 'Bedsheet ghost' : kind === 'ghost_conductor' ? 'Conductor ghost' : kind === 'tomato_train' ? 'Tomato soup train' : kind[0].toUpperCase() + kind.slice(1), kind);
+      const button = addTool(kind === 'ghost_bedsheet' ? 'Bedsheet ghost' : kind === 'ghost_conductor' ? 'Conductor ghost' : kind === 'tomato_train' ? 'Tomato soup train' : kind === 'burning_tram' ? 'Burning tram' : isFlame(kind) ? kind.slice(6).replaceAll('_', ' ') : kind[0].toUpperCase() + kind.slice(1), kind);
       assetTools.set(kind, button);
-      if (kind === 'tram' || kind === 'tomato_train') {
+      if (kind === 'tram' || kind === 'burning_tram' || kind === 'tomato_train') {
         const img = document.createElement('img');
-        img.src = kind === 'tram' ? tramUrl : tomatoTrainUrl;
+        img.src = kind === 'tram' ? tramUrl : kind === 'burning_tram' ? burningTramUrl : tomatoTrainUrl;
         img.alt = '';
         img.style.imageRendering = 'pixelated'; // pixel sprite
         button.prepend(img);
@@ -443,6 +450,28 @@ export class LevelEditor {
         };
         if (powerups.complete && powerups.naturalWidth) draw();
         else powerups.addEventListener('load', draw, { once: true });
+        button.prepend(preview);
+      } else if (isFlame(kind)) {
+        const preview = document.createElement('canvas'), flame = FLAMES[kind];
+        preview.width = 64; preview.height = 40;
+        const draw = () => {
+          const c = preview.getContext('2d')!, scale = 0.5, pad = flamesMeta.light_pad;
+          const x = (preview.width - FLAME_CELL_W * scale) / 2, y = preview.height - FLAME_CELL_H * scale - 6;
+          c.clearRect(0, 0, preview.width, preview.height);
+          c.imageSmoothingEnabled = false;
+          if (flames.complete && flames.naturalWidth) c.drawImage(flames, 0, flame.row * FLAME_CELL_H,
+            FLAME_CELL_W, FLAME_CELL_H, x, y, FLAME_CELL_W * scale, FLAME_CELL_H * scale);
+          if (flame.light && flamesLight.complete && flamesLight.naturalWidth) {
+            const w = FLAME_CELL_W + pad * 2, h = FLAME_CELL_H + pad * 2;
+            c.save();
+            c.globalCompositeOperation = 'screen';
+            c.drawImage(flamesLight, 0, flame.row * h, w, h, x - pad * scale, y - pad * scale, w * scale, h * scale);
+            c.restore();
+          }
+        };
+        flames.addEventListener('load', draw, { once: true });
+        flamesLight.addEventListener('load', draw, { once: true });
+        draw();
         button.prepend(preview);
       } else if (kind === 'board_broken') {
         const preview = document.createElement('canvas');
@@ -659,7 +688,7 @@ export class LevelEditor {
     if (underground) {
       const clearance = isPowerup(e.type) ? 2 : e.type === 'ticket' ? 1 : 0;
       base = Math.min(VALKYRIEN_FLOOR - clearance, Math.round(base));
-      if (e.type === 'tomato_train' || isBackgroundBuilding(e.type) || !stationPlacement(x, base, TYPES[e.type].w, TYPES[e.type].h, this.game.s.lastT)) {
+      if (e.type === 'tomato_train' || e.type === 'burning_tram' || isBackgroundBuilding(e.type) || !stationPlacement(x, base, TYPES[e.type].w, TYPES[e.type].h, this.game.s.lastT)) {
         if (!surfaceFallback || isGhost(e.type) || isStationAsset(e.type)) return false;
         base = GROUND;
         underground = false;
@@ -670,6 +699,7 @@ export class LevelEditor {
     e.y = Math.round(underground ? GROUND - base : Math.max(0, Math.min(GROUND - TYPES[e.type].h, GROUND - base)));
     e.arr = eventArrival(e, this.game.s.lastT, x);
     if (e.type === 'tomato_train') { e.trainX = x; e.trainScroll = this.game.s.bgx; }
+    if (e.type === 'burning_tram') { e.anchorX = x; e.anchorScroll = this.game.s.bgx; }
     this.status.textContent = '';
     return true;
   }
@@ -727,6 +757,8 @@ export class LevelEditor {
       delete drag.event.depth;
       delete drag.event.trainX;
       delete drag.event.trainScroll;
+      delete drag.event.anchorX;
+      delete drag.event.anchorScroll;
       Object.assign(drag.event, drag.before);
     } else this.save();
     this.hovered = cancel ? null : this.hit(...this.point(e));
@@ -795,11 +827,13 @@ export class LevelEditor {
       for (const event of events) if (isFillerSkyline(event.type)) drawEvent(event);
     }, station => {
       drawPlacedTrains(allEvents.map(createEnemy), t, this.game.s.bgx, station);
+    }, () => {
+      for (const event of events) if (event.type === 'burning_tram') drawEvent(event);
     });
     drawValkyrien(t, -this.viewOffset, W + this.viewOffset, () => {
       for (const event of events) if (isWallPoster(event.type)) drawEvent(event);
     });
-    for (const event of events) if (event.type !== 'tomato_train' && !isTree(event.type) && !isBackgroundBuilding(event.type) && !isWallPoster(event.type)) drawEvent(event);
+    for (const event of events) if (event.type !== 'tomato_train' && event.type !== 'burning_tram' && !isTree(event.type) && !isBackgroundBuilding(event.type) && !isWallPoster(event.type)) drawEvent(event);
     for (const event of events) if (isDealership(event.type)) {
       if (!showNeonBackgrounds) continue;
       const enemy = createEnemy(event);
