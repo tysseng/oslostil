@@ -1,6 +1,6 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, TRAM_PPM, type SheetKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
 import { drawSkyline } from './barcode';
@@ -9,7 +9,7 @@ import { boardFrame, enemyHeight, enemyX, hopPose, type BlobPop, type Enemy, typ
 import { ribbonLength, ribbonPoints } from '../rainbow';
 import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn } from '../ninjas';
 import { PASSENGER_CELL_W, PASSENGER_CELL_H, PASSENGERS, isPassenger, passengerColumn } from '../passengers';
-import { R, canvas, ctx, drawVehicle, horizontalBounds, loadImage, ready, text } from './draw';
+import { R, canvas, ctx, horizontalBounds, loadImage, ready, text } from './draw';
 
 import friendUrl from '../../assets/sprites/friend.png';
 import victoriaUrl from '../../assets/sprites/victoria.png';
@@ -39,7 +39,10 @@ import tramLightUrl from '../../assets/vehicles/pixel/tram-new-light.png';
 import tramMeta from '../../assets/vehicles/pixel/tram-new.json';
 import neonTramUrl from '../../assets/vehicles/pixel/tram-neon.png';
 import neonTramLightUrl from '../../assets/vehicles/pixel/tram-neon-light.png';
-import tokyoTramUrl from '../../assets/vehicles/hires/tram-tokyo.png';
+import tokyoTramUrl from '../../assets/vehicles/pixel/tram-tokyo.png';
+import tokyoTramGlowUrl from '../../assets/vehicles/pixel/tram-tokyo-glow.png';
+import tokyoTramLightUrl from '../../assets/vehicles/pixel/tram-tokyo-light.png';
+import tokyoTramMeta from '../../assets/vehicles/pixel/tram-tokyo.json';
 import tomatoTrainUrl from '../../assets/vehicles/pixel/local-train-tomato-soup.png';
 import tomatoTrainGlowUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-glow.png';
 import tomatoTrainLightUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-light.png';
@@ -231,8 +234,10 @@ export function drawRainbowMachine(r: RainbowState, t: number, mood: Mood): void
  */
 const TRAM_IMG = loadImage(tramUrl), TRAM_LIGHT = loadImage(tramLightUrl);
 const NEON_TRAM_IMG = loadImage(neonTramUrl), NEON_TRAM_LIGHT = loadImage(neonTramLightUrl);
-/** Tokyoslo's two-car green-and-cream tram (tools/vehicles/trams.py, hi-res, drawn smoothly): same size, so the same physics. */
-const TOKYO_TRAM_IMG = loadImage(tokyoTramUrl);
+/** Tokyoslo's two-car green-and-cream tram as a pixel sprite (pixel_trams.py `tram-tokyo`, 304 × 42, roof 38): same size,
+ * so the same physics. Lit windows glow (`-glow.png`, `screen`, right after the tram, behind the characters); its
+ * head/tail lamp light layer is drawn in front of the characters like the other trams'. */
+const TOKYO_TRAM_IMG = loadImage(tokyoTramUrl), TOKYO_TRAM_GLOW = loadImage(tokyoTramGlowUrl), TOKYO_TRAM_LIGHT = loadImage(tokyoTramLightUrl);
 const TOMATO_TRAIN_IMG = loadImage(tomatoTrainUrl), TOMATO_TRAIN_GLOW = loadImage(tomatoTrainGlowUrl), TOMATO_TRAIN_LIGHT = loadImage(tomatoTrainLightUrl);
 
 export function drawTomatoTrain(e: Enemy, x: number, t: number, lights = false): void {
@@ -251,19 +256,29 @@ const isTokyoTram = (e: Enemy): boolean => e.arr >= COLOR_T; // trams due after 
 
 function drawTram(x: number, y: number, t: number, tokyo = false): void {
   if (x > W && Math.floor(t * 8) % 2) text('!', W - 12, GROUND - 52, '#ff4040', 16); // warning before it rolls in
-  if (tokyo) { drawVehicle(TOKYO_TRAM_IMG, x, y, TRAM_PPM); return; }
+  if (tokyo) {
+    const left = Math.round(x), top = Math.round(y) - tokyoTramMeta.h, pad = tokyoTramMeta.glow.padding;
+    if (ready(TOKYO_TRAM_IMG)) ctx.drawImage(TOKYO_TRAM_IMG, left, top);
+    if (ready(TOKYO_TRAM_GLOW)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(TOKYO_TRAM_GLOW, left - pad, top - pad);
+      ctx.restore();
+    }
+    return;
+  }
   const img = sectionAt(t).scene === 'neon' ? NEON_TRAM_IMG : TRAM_IMG;
   if (ready(img)) ctx.drawImage(img, Math.round(x), Math.round(y) - img.naturalHeight);
 }
 
 /** The pixel tram's lamp light, in front of the characters (screen blend). */
 function drawTramLight(e: Enemy, x: number, t: number): void {
-  if (isTokyoTram(e)) return;
-  const img = sectionAt(t).scene === 'neon' ? NEON_TRAM_LIGHT : TRAM_LIGHT, pad = tramMeta.light.padding;
+  const tokyo = isTokyoTram(e), m = tokyo ? tokyoTramMeta : tramMeta;
+  const img = tokyo ? TOKYO_TRAM_LIGHT : sectionAt(t).scene === 'neon' ? NEON_TRAM_LIGHT : TRAM_LIGHT, pad = m.light.padding;
   if (!ready(img)) return;
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
-  ctx.drawImage(img, Math.round(x) - pad, Math.round(GROUND - enemyHeight(e, t)) - tramMeta.h - pad);
+  ctx.drawImage(img, Math.round(x) - pad, Math.round(GROUND - enemyHeight(e, t)) - m.h - pad);
   ctx.restore();
 }
 
@@ -281,7 +296,8 @@ export function drawLampLights(enemies: Enemy[], t: number): void {
     if (e.dead || e.type !== 'tram') continue;
     ctx.beginPath();
     ctx.rect(bounds.left, top, bounds.right - bounds.left, canvas.height / transform.d);
-    ctx.rect(Math.round(enemyX(e, t)), Math.round(GROUND - e.y) - tramMeta.h, tramMeta.w, tramMeta.h);
+    const m = isTokyoTram(e) ? tokyoTramMeta : tramMeta;
+    ctx.rect(Math.round(enemyX(e, t)), Math.round(GROUND - e.y) - m.h, m.w, m.h);
     ctx.clip('evenodd');
   }
   for (const e of enemies) if (!e.dead) drawLampLight(e, enemyX(e, t), t);

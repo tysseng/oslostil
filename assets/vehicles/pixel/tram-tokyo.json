@@ -1,0 +1,1 @@
+{"file": "tram-tokyo.png", "w": 304, "h": 42, "ppm": 10, "source": "tram-tokyo", "front": "left", "roof": 38, "sign": null, "glow": {"file": "tram-tokyo-glow.png", "cell": [336, 74], "padding": 16}, "light": {"file": "tram-tokyo-light.png", "cell": [336, 74], "padding": 16}}

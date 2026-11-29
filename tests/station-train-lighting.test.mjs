@@ -8,7 +8,7 @@ function makeContext(canvas, name) {
   const stack = [];
   return {
     canvas, filter: 'none', globalCompositeOperation: 'source-over',
-    setTransform() {}, translate() {}, scale() {}, getTransform: () => ({ a: 4, e: 0 }),
+    setTransform() {}, translate() {}, scale() {}, beginPath() {}, rect() {}, clip() {}, getTransform: () => ({ a: 4, e: 0 }),
     save() { stack.push({ filter: this.filter, globalCompositeOperation: this.globalCompositeOperation }); },
     restore() { Object.assign(this, stack.pop()); },
     clearRect() {},
@@ -18,7 +18,7 @@ function makeContext(canvas, name) {
       calls.push({ kind: 'gradient', name, gradient });
       return gradient;
     },
-    fillRect(x, y, w, h) { calls.push({ kind: 'rect', name, x, y, w, h }); },
+    fillRect(x, y, w, h) { calls.push({ kind: 'rect', name, x, y, w, h, color: this.fillStyle }); },
     fillText() {},
     drawImage(image, ...args) {
       calls.push({ kind: 'image', name, image, args, filter: this.filter, composite: this.globalCompositeOperation });
@@ -50,6 +50,7 @@ const { drawScene, drawPlacedTrains } = await server.ssrLoadModule('/src/render/
 const { createEnemy, eventArrival, enemyX } = await server.ssrLoadModule('/src/state.ts');
 const { barT, GROUND, W } = await server.ssrLoadModule('/src/config.ts');
 const { SECTIONS, scrollAt, STATION_ROOF_PARALLAX } = await server.ssrLoadModule('/src/timeline.ts');
+const { ENTRANCE_SPRITE_WIDTH, stationEntryX, VALKYRIEN_ENTRY } = await server.ssrLoadModule('/src/valkyrien.ts');
 const stationBx = (SECTIONS[0].speed * barT(10) * 0.6 + W) / 0.6;
 const isImage = (call, file) => call.kind === 'image' && call.image.src?.endsWith(`/${file}`);
 
@@ -198,4 +199,49 @@ test('a placed station train follows the roof and does not replace the scripted 
     station => drawPlacedTrains([train], 30, stationBx, station));
   const trainLayers = calls.filter(c => isImage(c, 'local-train-tomato-soup.png'));
   assert.equal(trainLayers.length, 4);
+});
+
+test('the subway roof and its lights scroll together above the shaded subway', () => {
+  enable('subway-new.png', 'subway-new-glow.png');
+  const start = scrollAt(barT(42));
+  for (const [bx, shift] of [[start, 0], [start + 25, -20]]) {
+    calls.length = 0;
+    drawScene('map', barT(42) + 0.25, bx, 0);
+    const train = calls.filter(c => isImage(c, 'subway-new.png'));
+    assert.deepEqual(train.map(c => c.filter), ['brightness(55%)', 'brightness(100%)']);
+    const lamps = calls.filter(c => c.kind === 'rect' && c.name === 'main' && c.color === '#ffe9a8');
+    const gradients = calls.filter(c => c.kind === 'gradient').map(c => c.gradient);
+    assert.ok(lamps.length > 0);
+    assert.ok(lamps.every(lamp => lamp.y === 102 && lamp.w === 4 && lamp.h === 1));
+    assert.ok(lamps.some(lamp => lamp.x === 10 + shift));
+    assert.deepEqual(gradients.map(g => [g.x, g.y]), lamps.map(lamp => [lamp.x + 2, lamp.y + 1])
+      .filter(([x]) => x + 29 > 0 && x - 29 < W));
+    const roof = calls.findIndex(c => c.kind === 'rect' && c.name === 'main' && c.color === '#4b5c55');
+    const glow = calls.findIndex(c => isImage(c, 'subway-new-glow.png'));
+    assert.equal(calls[roof].y, 94);
+    assert.ok(roof > glow);
+    assert.equal(calls[glow].composite, 'screen');
+  }
+});
+
+test('the subway roof and its lamps end at the Valkyrien entrance as it scrolls past', () => {
+  enable('subway-new.png');
+  for (const entranceX of [450, 200, -100]) {
+    const t = VALKYRIEN_ENTRY + (80 - entranceX) / 145;
+    const end = Math.round(stationEntryX(t) - ENTRANCE_SPRITE_WIDTH / 2);
+    calls.length = 0;
+    drawScene('map', t, scrollAt(t), 0);
+    const roof = calls.find(c => c.kind === 'rect' && c.name === 'main' && c.color === '#4b5c55');
+    if (end <= 0) assert.equal(roof, undefined);
+    else {
+      assert.equal(Math.abs(roof.x), 0);
+      assert.equal(roof.w, Math.min(W, end));
+    }
+    const lamps = calls.filter(c => c.kind === 'rect' && c.name === 'main' && c.color === '#ffe9a8');
+    assert.ok(lamps.every(lamp => lamp.x + lamp.w <= end));
+    const gradients = calls.filter(c => c.kind === 'gradient').map(c => c.gradient);
+    assert.deepEqual(gradients.map(g => g.x), lamps.map(lamp => lamp.x + 2)
+      .filter(x => x + 29 > 0 && x - 29 < W));
+    if (end <= -100) assert.equal(gradients.length, 0);
+  }
 });

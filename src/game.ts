@@ -565,6 +565,15 @@ export class Game {
         const playerX = prevX + (p.x - prevX) * crossing;
         const ex = enemyX(e, prevT) + (x - enemyX(e, prevT)) * crossing;
         if (Math.abs(ex - playerX) < ty.w / 2 + 4) {
+          if (e.type === 'suitcase') {
+            this.killEnemy(e, x, ey);
+            s.knocked.push({ enemy: e, x, y: ey, vx: -e.rel, vy: 0, splash: false, squash: 0.6 });
+            p.y = top; p.vy = -300; p.jumps = 1; p.slide = 0;
+            p.ride = undefined; p.propRide = undefined; p.machineRide = undefined;
+            this.audio.sfx('jump');
+            this.award(x, top, ASSET_STATS[e.type].points, ++s.bounceChain);
+            continue;
+          }
           if (s.inv <= 0) this.hurt(ASSET_STATS[e.type].damage);
         }
       }

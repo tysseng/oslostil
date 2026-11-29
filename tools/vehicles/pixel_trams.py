@@ -289,6 +289,241 @@ def build(v, out: Path, neon=False):
     return c, one
 
 
+
+# ============================================================================================================
+# Tokyoslo tram (`tram-tokyo`): two identical green-and-cream cars on a coupler (trams.py `tokyo_tram` / `jcar`),
+# 304 × 42 game px at TRAM_PPM 10, roof 38 px, like tram-new, so the tram physics fit unchanged.
+# Joakim (29 Nov): every window glows warm (a `-glow.png` layer, `screen`, like subway-new); windows have all
+# corners rounded, doors (frame) rounded top corners and their panes rounded all round.
+# Approved look (29 Nov, variant C): body toned down for night (`night` .3), lamp light layer like tram-new,
+# **no destination signs**, door frames a little softer than INK, windows and door panes 13 game px tall. Drawn nose-left directly (the cars are symmetric).
+# Head lamp warm white (front, left), tail lamp red (rear, right); the lamps at the coupled ends are unlit.
+# ============================================================================================================
+from pixel2x import _cover   # noqa: E402
+
+JT = dict(green='#2f7a45', green_hi='#4a9a5e', green_lo='#1f5a32', cream='#efe0b0', cream_lo='#d4c08a',
+          roof='#2c5e3a', roof_hi='#3c7a4c', glass='#f2c25a', glass_hi='#ffe39a', shine='#ffeab0', skirt='#1c2a22',
+          handle='#c8c0a0', door_frame=mix(INK, '#2f7a45', .4), sign='#14161a', amber='#ffb21a', box2='#5a6a5e', coupler='#2a2d34',
+          tyre='#2b2e36', hub='#8b919c', pole='#c98d2b')
+JX = dict(CAR=300, GAP=8, T=12, B=80,        # 750 units → 300; coupler gap 16 → 8 (2 × 300 + 8 = 608 → 304 game px)
+          ROOF=(12, 20), CREAM=(20, 54), CREAM_LO=(52, 56), SPLIT=56, GREEN_LO=(56, 58), GREEN_HI=(60, 62),
+          SKIRT=(74, 80), WIN=(26, 52), WIN_W=22, DOOR_W=20, DOOR_Y=(24, 78), DPANE=(28, 54), DPANE_X=(4, 12),
+          SIGN=(12, 14, 80, 14), LAMP=(8, 62), R=6, R_WIN=4, R_DOOR=4, R_DPANE=3)
+# per car: windows (22 wide) and doors (20 wide), from jcar (wins 16, 194 … 498, L−72; doors 120, L−170), / 2.5, even
+J_WINS = [6, 78, 108, 138, 168, 198, 272]
+J_DOORS = [48, 232]
+J_BOGIES = [60, 240]          # bogie(x0 + 150) and bogie(x0 + L − 150)
+J_EPS = 1 / 8
+JGLOW_PAD = 16
+
+
+def _rounded(x, y, w, h, r, top=True, bottom=True):
+    w, h = w - J_EPS, h - J_EPS
+    pts = []
+    if top:
+        pts += [(x, y + r)] + quad((x, y + r), (x, y), (x + r, y), 6) + [(x + w - r, y)] + quad((x + w - r, y), (x + w, y), (x + w, y + r), 6)
+    else:
+        pts += [(x, y), (x + w, y)]
+    if bottom:
+        pts += [(x + w, y + h - r)] + quad((x + w, y + h - r), (x + w, y + h), (x + w - r, y + h), 6)
+        pts += [(x + r, y + h)] + quad((x + r, y + h), (x, y + h), (x, y + h - r), 6)
+    else:
+        pts += [(x + w, y + h), (x, y + h)]
+    return pts
+
+
+def j_pane(c, x, y, w, h, r, panes):
+    """Warm lit pane in a 2 px ink outline, rounded all round: a lighter top band, a grab pole and one pale
+    reflection leaning top-right → bottom-left (the same on every pane). Its polygon goes into `panes` for the glow."""
+    pts = _rounded(x, y, w, h, r)
+    m = c.poly(pts, JT['glass'], outline=INK)
+    inner = m.filter(ImageFilter.MinFilter(5))
+    c.rect(x, y + 2, w, 4, JT['glass_hi'], clip=inner)
+    ix, iy, iw, ih = x + 2, y + 2, w - 4, h - 4
+    c.poly([(ix + iw * .5, iy), (ix + iw * .74, iy), (ix + iw * .42, iy + ih), (ix + iw * .18, iy + ih)], JT['shine'], clip=inner)
+    panes.append(pts)
+
+
+def j_door(c, x, panes):
+    """Single door split cream/green like the body, frame with rounded top corners, one tall rounded pane, handle."""
+    y0, y1 = JX['DOOR_Y']
+    dw = JX['DOOR_W']
+    m = c.poly(_rounded(x, y0, dw, y1 - y0, JX['R_DOOR'], bottom=False), JT['cream'])
+    c.rect(x, JX['SPLIT'], dw, y1 - JX['SPLIT'], JT['green'], clip=m)
+    c.rect(x, JX['GREEN_LO'][0], dw, 2, JT['green_lo'], clip=m)
+    c.outline_mask(m, JT['door_frame'])   # a little softer than INK (Joakim, 29 Nov)
+    px, pw = JX['DPANE_X']
+    j_pane(c, x + px, JX['DPANE'][0], pw, JX['DPANE'][1] - JX['DPANE'][0], JX['R_DPANE'], panes)
+    c.rect(x + dw - 6, 64, 2, 8, JT['handle'])
+
+
+def j_lamp(c, cx, cy, kind, clip):
+    """Oval lamp (taller than wide) low on the end wall: warm white head lamp, red tail lamp, unlit at the coupler."""
+    core, glint = {'front': ('#fff6d0', '#ffffff'), 'rear': ('#e0262f', '#ff8a8a'), 'off': ('#8f8a74', '#b8b29a')}[kind]
+    c.ellipse(cx, cy, 5, 7, INK, clip=clip)
+    c.ellipse(cx, cy, 3, 5, core, clip=clip)
+    c.rect(cx - 2, cy - 4, 2, 2, glint, clip=clip)
+
+
+def j_car(lamps, panes):
+    """One car (vertical end walls, small rounded corners): roof band, cream window band, green below, dark skirt."""
+    L, T, B = JX['CAR'], JX['T'], JX['B']
+    c = Canvas2x(L, H2)
+    m = c.poly(_rounded(0, T, L, B - T, JX['R']), JT['green'])
+    c.rect(0, JX['ROOF'][0], L, JX['ROOF'][1] - JX['ROOF'][0], JT['roof'], clip=m)
+    c.rect(0, JX['ROOF'][0] + 2, L, 2, JT['roof_hi'], clip=m)                     # top-lit roof edge
+    c.rect(0, JX['CREAM'][0], L, JX['CREAM'][1] - JX['CREAM'][0], JT['cream'], clip=m)
+    c.rect(0, JX['CREAM_LO'][0], L, JX['CREAM_LO'][1] - JX['CREAM_LO'][0], JT['cream_lo'], clip=m)
+    c.rect(0, JX['GREEN_LO'][0], L, 2, JT['green_lo'], clip=m)
+    c.rect(0, JX['GREEN_HI'][0], L, 2, JT['green_hi'], clip=m)
+    c.rect(0, JX['SKIRT'][0], L, JX['SKIRT'][1] - JX['SKIRT'][0], JT['skirt'], clip=m)
+    ww, dw = JX['WIN_W'], JX['DOOR_W']
+    for dx in J_DOORS:   # ART_BRIEF rule 6
+        assert all(wx + ww <= dx or wx >= dx + dw for wx in J_WINS), 'window overlaps door'
+    assert all(a + ww < b for a, b in zip(J_WINS, J_WINS[1:])), 'windows overlap'
+    for wx in J_WINS:
+        j_pane(c, wx, JX['WIN'][0], ww, JX['WIN'][1] - JX['WIN'][0], JX['R_WIN'], panes)
+    for dx in J_DOORS:
+        j_door(c, dx, panes)
+    lx, ly = JX['LAMP']
+    j_lamp(c, lx, ly, lamps[0], m)
+    j_lamp(c, L - lx, ly, lamps[1], m)
+    c.outline_mask(m, INK)
+    return c
+
+
+def j_bogie(c, cx):
+    """common.bogie(span=90): frame mostly hidden by the body, wheels r 21 units → 8, hub and axle dot."""
+    c.rect(cx - 32, 68, 64, 10, '#30343d', outline=INK)
+    for wx in (cx - 18, cx + 18):
+        c.circle(wx, H2 - 8, 8, JT['tyre'], outline=INK)
+        c.circle(wx, H2 - 8, 4, JT['hub'])
+        c.circle(wx, H2 - 8, 1.5, INK)
+
+
+JT_DAY = dict(JT)
+NIGHT_KEYS = ('green', 'green_hi', 'green_lo', 'cream', 'cream_lo', 'roof', 'roof_hi', 'skirt', 'handle', 'box2', 'coupler',
+              'door_frame')
+
+
+def set_night(k):
+    """Tokyoslo is at night: tone the body (not the lit glass, lamps or sign) down by mixing towards a dark blue-violet."""
+    JT.update(JT_DAY)
+    if k:
+        for key in NIGHT_KEYS:
+            JT[key] = mix(JT_DAY[key], '#1a1830', k)
+
+
+def tram_tokyo(signs=False):
+    """Returns the 2× canvas and the pane polygons (2× coordinates) for the window glow."""
+    L, G = JX['CAR'], JX['GAP']
+    W = 2 * L + G
+    c = Canvas2x(W, H2)
+    xs = [0, L + G]
+    for x0 in xs:
+        for b in J_BOGIES:
+            j_bogie(c, x0 + b)
+    c.rect(L - 4, 68, G + 8, 6, JT['coupler'], outline=INK)       # coupler, behind the bodies
+    panes = []
+    for x0, lamps in zip(xs, (('front', 'off'), ('off', 'rear'))):
+        car_panes = []
+        car = j_car(lamps, car_panes)
+        c.paste(car, x0, 0)
+        panes += [[(px + x0, py) for px, py in p] for p in car_panes]
+        c.rect(x0 + 104, 4, 48, 10, JT['roof'], outline=INK)       # roof boxes (no pantograph)
+        c.rect(x0 + 106, 6, 44, 2, JT['roof_hi'])
+        c.rect(x0 + 168, 6, 28, 8, JT['box2'], outline=INK)
+    if signs:   # dropped (Joakim, 29 Nov); kept as an option
+        for x, y, w, h in jsign_boxes(W):
+            c.rect(x, y, w, h, JT['sign'])
+            tw = text_width('1 TOKYOSLO') * 2
+            text(c, x + (w - tw) // 4 * 2, y + 2, '1 TOKYOSLO', JT['amber'])
+    return c, panes
+
+
+def jsign_boxes(W):
+    x, y, w, h = JX['SIGN']
+    return [(x, y, w, h), (W - x - w, y, w, h)]
+
+
+def window_glow(size, panes, pad=JGLOW_PAD, dy=0):
+    """Warm glow round every lit pane (like subway-new-glow): the pane shapes rasterised at 1×, blurred twice.
+    Padded `pad`, same origin as the 1× sprite + pad."""
+    w, h = size
+    k = 8
+    m = _cover(w + 2 * pad, h + 2 * pad,
+               lambda d, k: [d.polygon([((px / 2 + pad) * k, (py / 2 + pad + dy) * k) for px, py in p], fill=255) for p in panes], k)
+    out = np.zeros((h + 2 * pad, w + 2 * pad, 4))
+    for blur, strength, colour in ((4, .7, (255, 196, 110)), (1.5, .45, (255, 226, 160))):
+        g = np.array(m.filter(ImageFilter.GaussianBlur(blur)), float) / 255
+        g = np.clip(g * 1.8, 0, 1) * strength
+        out[..., :3] = out[..., :3] * (1 - g[..., None]) + np.array(colour, float) * g[..., None]
+        out[..., 3] = out[..., 3] * (1 - g) + g
+    img = np.zeros(out.shape[:2] + (4,), np.uint8)
+    img[..., :3] = np.clip(np.round(out[..., :3]), 0, 255)
+    img[..., 3] = np.clip(np.round(out[..., 3] * 255), 0, 255)
+    return Image.fromarray(img, 'RGBA')
+
+
+def tokyo_lamp_light(w, h):
+    """Lamp light like tram-new's (warm head lamp with a short beam ahead, equally strong red tail glow)."""
+    W, Hh = w + 2 * PAD, h + 2 * PAD
+    cy = PAD + JX['LAMP'][1] / 2 - (H2 // 2 - h)
+    fx, rx = PAD + JX['LAMP'][0] / 2, PAD + w - JX['LAMP'][0] / 2
+    k = 4
+    out = np.zeros((Hh, W, 4))
+
+    def glow(draw, blur, strength, colour):
+        m = Image.new('L', (W * k, Hh * k), 0)
+        draw(ImageDraw.Draw(m))
+        m = m.resize((W, Hh), Image.BOX).filter(ImageFilter.GaussianBlur(blur))
+        a = np.array(m, float) / 255 * strength
+        out[..., :3] = out[..., :3] * (1 - a[..., None]) + np.array(colour, float) * a[..., None]
+        out[..., 3] = out[..., 3] * (1 - a) + a
+
+    warm, red, hot_f, hot_r = (255, 236, 186), (255, 60, 52), (255, 248, 225), (255, 150, 140)
+    glow(lambda d: d.polygon([(fx * k, (cy - 2) * k), (fx * k, (cy + 2) * k), (0, (cy + 9) * k), (0, (cy - 6) * k)], fill=255), 3, .8, warm)
+    out[..., 3] *= (np.clip((np.arange(W) - 1) / (fx - 1), 0, 1) ** .7)[None, :]
+    glow(lambda d: d.ellipse([(fx - 7) * k, (cy - 8) * k, (fx + 7) * k, (cy + 8) * k], fill=255), 4, .95, warm)
+    glow(lambda d: d.ellipse([(fx - 3) * k, (cy - 4) * k, (fx + 3) * k, (cy + 4) * k], fill=255), 1.5, .9, hot_f)
+    glow(lambda d: d.ellipse([(rx - 7) * k, (cy - 8) * k, (rx + 7) * k, (cy + 8) * k], fill=255), 4, .95, red)
+    glow(lambda d: d.ellipse([(rx - 3) * k, (cy - 4) * k, (rx + 3) * k, (cy + 4) * k], fill=255), 1.5, .9, hot_r)
+    img = np.zeros((Hh, W, 4), np.uint8)
+    img[..., :3] = np.clip(np.round(out[..., :3]), 0, 255)
+    img[..., 3] = np.clip(np.round(out[..., 3] * 255), 0, 255)
+    return Image.fromarray(img, 'RGBA')
+
+
+def build_tokyo(out: Path, name='tram-tokyo', lamp_light=True, night=.3, signs=False):
+    set_night(night)
+    c, panes = tram_tokyo(signs)
+    bad = check_grid(c)
+    assert bad == 0, f'{bad} mixed 2×2 blocks outside curves'
+    full = reduce(c.img)
+    box = full.getbbox()
+    one = full.crop(box)
+    assert box[0] == 0 and box[3] == H2 // 2, box
+    assert check_haze(one) == 0, 'alpha haze'
+    out.mkdir(parents=True, exist_ok=True)
+    c.img.save(out / f'{name}@2x.png')
+    one.save(out / f'{name}.png')
+    G = window_glow(one.size, panes, dy=-box[1])
+    G.save(out / f'{name}-glow.png')
+    sb = [[x // 2, y // 2 - box[1], w // 2, h // 2] for x, y, w, h in jsign_boxes(c.w)] if signs else None
+    meta = {'file': f'{name}.png', 'w': one.width, 'h': one.height, 'ppm': 10, 'source': 'tram-tokyo',
+            'front': 'left', 'roof': (H2 - JX['T']) // 2, 'sign': sb[0] if sb else None,
+            'glow': {'file': f'{name}-glow.png', 'cell': list(G.size), 'padding': JGLOW_PAD}}
+    lp = out / f'{name}-light.png'
+    if lamp_light:
+        Lg = tokyo_lamp_light(one.width, one.height)
+        Lg.save(lp)
+        meta['light'] = {'file': lp.name, 'cell': list(Lg.size), 'padding': PAD}
+    elif lp.exists():
+        lp.unlink()
+    (out / f'{name}.json').write_text(json.dumps(meta) + '\n')
+    print(name, one.size, meta)
+    return c, one
+
 if __name__ == '__main__':
     out = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else \
         Path(__file__).resolve().parents[2] / 'assets' / 'vehicles' / 'pixel'
@@ -297,3 +532,4 @@ if __name__ == '__main__':
         build(v, out)
     if '--variant' not in sys.argv:
         build('A', out, neon=True)   # Neon Oslo recolour
+        build_tokyo(out)   # night-toned body, window glow, lamp light, no signs (Joakim, 29 Nov)

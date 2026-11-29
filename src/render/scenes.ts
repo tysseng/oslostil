@@ -36,6 +36,7 @@ import { HIRES_PPM, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadIm
 import { drawEnemy, drawPlatformMachine, drawTomatoTrain } from './sprites';
 import { createEnemy, enemyX, type Enemy } from '../state';
 import { TRAIN_WHEEL_OFFSET } from '../schedule';
+import { ENTRANCE_SPRITE_WIDTH, stationEntryX } from '../valkyrien';
 
 export const SKY: Record<SceneName, [string, string]> = {
   station: ['#0b1030', '#26305e'], glitch: ['#170a2e', '#3c1a5c'], neon: ['#12002b', '#5b0f6e'], map: ['#06222b', '#0f5c5a'],
@@ -106,12 +107,12 @@ const TRAIN_RUNS: TrainRun[] = [
 // game px, then its window glow (`screen`) right after it, behind the girls.
 const SUBWAY_IMG = loadImage(subwayUrl);
 const SUBWAY_GLOW = loadImage(subwayGlowUrl);
-function drawSubway(t: number, taggerStoppedAt?: number): void {
+function drawSubway(t: number, bx: number, taggerStoppedAt?: number): void {
   if (t < barT(42) - 0.5 || !ready(SUBWAY_IMG)) return;
   const nose = subwayNose(t);
   const w = subwayMeta.w;
   const left = Math.round(nose - w), top = Math.round(GROUND + TRAIN_WHEEL_OFFSET) - subwayMeta.h; // the ground strip covers the wheels
-  ctx.drawImage(SUBWAY_IMG, left, top);
+  drawShadedVehicle(() => ctx.drawImage(SUBWAY_IMG, left, top), bx, 100, subwayLamps(t, bx));
   if (ready(SUBWAY_GLOW)) {
     const pad = subwayMeta.glow.padding;
     ctx.save();
@@ -143,9 +144,9 @@ function drawSubway(t: number, taggerStoppedAt?: number): void {
 
 let vehicleLightLayers: { vehicle: HTMLCanvasElement; mask: HTMLCanvasElement } | undefined;
 
-function drawVehicleLighting(drawVehicleLayer: () => void, bx: number, brightness = 100): void {
-  const sections = [...platformRoofSections(bx)];
-  if (!sections.length) return;
+function drawVehicleLighting(drawVehicleLayer: () => void, lamps: Iterable<{ x: number; y: number }>, brightness = 100): void {
+  const lightPoints = [...lamps];
+  if (!lightPoints.length) return;
   if (!vehicleLightLayers) vehicleLightLayers = { vehicle: document.createElement('canvas'), mask: document.createElement('canvas') };
   const { vehicle, mask } = vehicleLightLayers;
   const { width, height } = ctx.canvas;
@@ -166,22 +167,19 @@ function drawVehicleLighting(drawVehicleLayer: () => void, bx: number, brightnes
   drawToContext(vehicleCtx, drawVehicleLayer);
   vehicleCtx.restore();
   const { left, right } = horizontalBounds();
-  for (const { kind, x } of sections) {
-    const start = Math.round(x), lampY = kind.y + 11;
-    for (let lx = start + 10; lx < start + kind.section - 6; lx += LAMP_EVERY) {
-      const center = lx + 2;
-      const coneLeft = Math.max(left, center - 29), coneRight = Math.min(right, center + 29);
-      if (coneLeft >= coneRight) continue;
-      const gradient = maskCtx.createConicGradient(0, center, lampY);
-      gradient.addColorStop(0, 'transparent');
-      gradient.addColorStop(0.19, 'transparent');
-      gradient.addColorStop(0.235, '#fff');
-      gradient.addColorStop(0.265, '#fff');
-      gradient.addColorStop(0.31, 'transparent');
-      gradient.addColorStop(1, 'transparent');
-      maskCtx.fillStyle = gradient;
-      maskCtx.fillRect(coneLeft, lampY, coneRight - coneLeft, GROUND + TRAIN_WHEEL_OFFSET - lampY);
-    }
+  for (const { x, y } of lightPoints) {
+    const center = x + 2, lampY = y + 1;
+    const coneLeft = Math.max(left, center - 29), coneRight = Math.min(right, center + 29);
+    if (coneLeft >= coneRight) continue;
+    const gradient = maskCtx.createConicGradient(0, center, lampY);
+    gradient.addColorStop(0, 'transparent');
+    gradient.addColorStop(0.19, 'transparent');
+    gradient.addColorStop(0.235, '#fff');
+    gradient.addColorStop(0.265, '#fff');
+    gradient.addColorStop(0.31, 'transparent');
+    gradient.addColorStop(1, 'transparent');
+    maskCtx.fillStyle = gradient;
+    maskCtx.fillRect(coneLeft, lampY, coneRight - coneLeft, GROUND + TRAIN_WHEEL_OFFSET - lampY);
   }
   vehicleCtx.save();
   vehicleCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -194,12 +192,12 @@ function drawVehicleLighting(drawVehicleLayer: () => void, bx: number, brightnes
   ctx.restore();
 }
 
-function drawShadedVehicle(draw: () => void, bx: number, brightness = 100): void {
+function drawShadedVehicle(draw: () => void, bx: number, brightness = 100, lamps = platformLamps(bx)): void {
   ctx.save();
   ctx.filter = `brightness(${brightness * 55 / 100}%)`;
   draw();
   ctx.restore();
-  drawVehicleLighting(draw, bx, brightness);
+  drawVehicleLighting(draw, lamps, brightness);
 }
 
 export function drawPlacedTrains(enemies: Enemy[], t: number, bx: number, station: boolean): void {
@@ -297,6 +295,7 @@ interface RoofKind { y: number; section: number; gap: number; boards: boolean }
 const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, boards: false }; // clears the buses (top ≈ 48 px up)
 const STATION: RoofKind = { y: 76, section: 250, gap: 70, boards: true };
 const ROOF_PARALLAX = STATION_ROOF_PARALLAX, PILLAR_EVERY = 62, BOARD_EVERY = 84, LAMP_EVERY = 48;
+const SUBWAY_ROOF_TOP = TERMINAL.y + 10, SUBWAY_ROOF_HEIGHT = 8;
 /** Roof-layer x where the station canopy starts. The intro scrolls at a constant speed, so it's exact. */
 const STATION_START = SECTIONS[0].speed * barT(10) * ROOF_PARALLAX + W;
 /** Number of terminal roof sections that fit before the station. */
@@ -321,6 +320,35 @@ function* platformRoofSections(bx: number): Generator<{ kind: RoofKind; x: numbe
     if (x > bounds.right + 30) break;
     if (x + STATION.section >= bounds.left - 30) yield { kind: STATION, x };
   }
+}
+
+function* platformLamps(bx: number): Generator<{ x: number; y: number }> {
+  for (const { kind, x } of platformRoofSections(bx)) {
+    const start = Math.round(x);
+    for (let lx = start + 10; lx < start + kind.section - 6; lx += LAMP_EVERY) {
+      yield { x: lx, y: kind.y + 10 };
+    }
+  }
+}
+
+const subwayRoofEnd = (t: number): number => Math.round(stationEntryX(t) - ENTRANCE_SPRITE_WIDTH / 2);
+
+function* subwayLamps(t: number, bx: number): Generator<{ x: number; y: number }> {
+  const x = Math.round(10 - (bx - bxAt(barT(42))) * 0.8);
+  for (const lx of repeatedX(x - 29, LAMP_EVERY, 62)) {
+    if (lx + 33 <= subwayRoofEnd(t)) yield { x: lx + 29, y: SUBWAY_ROOF_TOP + SUBWAY_ROOF_HEIGHT };
+  }
+}
+
+function drawSubwayRoof(t: number, bx: number): void {
+  const { left, right } = horizontalBounds();
+  const end = Math.min(right, subwayRoofEnd(t));
+  if (end > left) {
+    R(left, SUBWAY_ROOF_TOP, end - left, 2, '#4b5c55');
+    R(left, SUBWAY_ROOF_TOP + 2, end - left, 4, '#30443d');
+    R(left, SUBWAY_ROOF_TOP + 6, end - left, 2, '#1c302c');
+  }
+  for (const { x, y } of subwayLamps(t, bx)) R(x, y, 4, 1, '#ffe9a8');
 }
 
 function roofSection(k: RoofKind, x: number): void {
@@ -522,7 +550,9 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     if (name === 'glitch') {
       for (let i = 0; i < 6; i++) {
         const gy = (r() * GROUND + t * 90) % GROUND;
-        ctx.globalAlpha = 0.35; R(left, gy, right - left, 2 + r() * 4, r() < 0.5 ? '#ff2bd6' : '#2bf0ff'); ctx.globalAlpha = 1;
+        const fade = Math.max(0, Math.min(1, (gy - H / 2) / (GROUND - H / 2)));
+        ctx.globalAlpha = 0.35 - 0.30 * fade * fade * (3 - 2 * fade);
+        R(left, gy, right - left, 2 + r() * 4, r() < 0.5 ? '#ff2bd6' : '#2bf0ff'); ctx.globalAlpha = 1;
       }
     }
   } else if (name === 'neon' || name === 'boss') {
@@ -571,7 +601,8 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     ctx.beginPath();
     ctx.rect(left, 0, right - left, GROUND);
     ctx.clip();
-    drawSubway(t, taggerStoppedAt);
+    drawSubway(t, bx, taggerStoppedAt);
+    drawSubwayRoof(t, bx);
     ctx.restore();
   }
 }

@@ -1,5 +1,5 @@
 import { GROUND, H, W } from '../config';
-import { EXIT_HOUSE_LEFT, EXIT_HOUSE_RIGHT, STAIRS_WIDTH, VALKYRIEN_BOTTOM, VALKYRIEN_CEILING, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, VALKYRIEN_HEIGHT, exitX, platformStartX, stationEntryX, valkyrienTrainNose } from '../valkyrien';
+import { ENTRANCE_SPRITE_WIDTH, EXIT_HOUSE_LEFT, EXIT_HOUSE_RIGHT, STAIRS_WIDTH, VALKYRIEN_BOTTOM, VALKYRIEN_CEILING, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, VALKYRIEN_HEIGHT, exitX, platformStartX, stationEntryX, valkyrienTrainNose } from '../valkyrien';
 import { enemyHeight, enemyX, type Enemy } from '../state';
 import { HIRES_PPM, RES, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, ready } from './draw';
 import subwayOldUrl from '../../assets/vehicles/hires/subway-old.png';
@@ -402,7 +402,7 @@ export function drawValkyrien(t: number, minX = 0, maxX = W, drawWallItems?: () 
   if (entry > minX - 96 && entry < maxX + 96 && ready(ENTRANCE)) {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(ENTRANCE, Math.round(entry - 32), GROUND - 64, 64, 64);
+    ctx.drawImage(ENTRANCE, Math.round(entry - ENTRANCE_SPRITE_WIDTH / 2), GROUND - 64, ENTRANCE_SPRITE_WIDTH, 64);
     if (ready(ENTRANCE_LIGHT)) {
       ctx.imageSmoothingEnabled = true;
       ctx.globalCompositeOperation = 'screen';

@@ -7,6 +7,29 @@ after(() => server.close());
 const { Game } = await server.ssrLoadModule('/src/game.ts');
 const { createEnemy, eventArrival } = await server.ssrLoadModule('/src/state.ts');
 const { GROUND, PX } = await server.ssrLoadModule('/src/config.ts');
+const { TYPES } = await server.ssrLoadModule('/src/schedule.ts');
+
+test('stomping a suitcase crushes it and bounces the player without damage', () => {
+  const game = new Game({ sfx() {} });
+  game.mode = 'play';
+  game.s.ev = [];
+  game.s.lastT = 60;
+  const event = { type: 'suitcase', arr: 60 };
+  const enemy = createEnemy({ ...event, arr: eventArrival(event, 60, PX) });
+  game.s.enemies = [enemy];
+  game.s.p.y = GROUND - TYPES.suitcase.h - 2;
+  game.s.p.vy = 30;
+  const hp = game.s.hp;
+
+  game.update(60.05, 0.05);
+
+  assert.equal(enemy.dead, true);
+  assert.equal(game.s.hp, hp);
+  assert.equal(game.s.knocked.length, 1);
+  assert.equal(game.s.knocked[0].squash, 0.6);
+  assert.equal(game.s.p.vy, -300);
+  assert.ok(game.s.score > 0);
+});
 
 test('unarmed stomps damage the player without killing or scoring the enemy', () => {
   const game = new Game({ sfx() {} });
