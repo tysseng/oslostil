@@ -23,20 +23,20 @@ after(() => server.close());
 const { GROUND, H, W } = await server.ssrLoadModule('/src/config.ts');
 const { drawScene } = await server.ssrLoadModule('/src/render/scenes.ts');
 
-test('glitch lines smoothly weaken below mid-screen without changing their geometry', () => {
+test('glitch lines smoothly weaken below one-third screen height without changing their geometry', () => {
   for (let frame = 0; frame < 120; frame++) {
     drawScene('glitch', 60 + frame / 60, 0, 0);
     assert.equal(context.globalAlpha, 1);
   }
   assert.equal(lines.length, 120 * 6);
-  const upper = lines.filter(line => line.y < H / 2);
-  const lower = lines.filter(line => line.y >= H / 2);
+  const upper = lines.filter(line => line.y < H / 3);
+  const lower = lines.filter(line => line.y >= H / 3);
   assert.ok(upper.length > 0 && lower.length > 0);
   assert.ok(upper.every(line => line.alpha === 0.35));
   for (const line of lines) {
     // Rectangles snap to pixels, so the original position is within half a pixel.
     const alphaAt = y => {
-      const fade = Math.max(0, Math.min(1, (y - H / 2) / (GROUND - H / 2)));
+      const fade = Math.max(0, Math.min(1, (y - H / 3) / (GROUND - H / 3)));
       return 0.35 - 0.30 * fade * fade * (3 - 2 * fade);
     };
     assert.ok(line.alpha <= alphaAt(line.y - 0.5) + 1e-12);
@@ -45,6 +45,6 @@ test('glitch lines smoothly weaken below mid-screen without changing their geome
     assert.equal(line.w, W);
     assert.ok(line.h >= 2 && line.h < 6);
   }
-  assert.ok(lower.some(line => line.y === H / 2 && line.alpha > 0.349));
+  assert.ok(lower.some(line => line.y === H / 3 && line.alpha > 0.349));
   assert.ok(lower.some(line => line.y > GROUND - 2 && line.alpha < 0.051));
 });

@@ -93,7 +93,7 @@ const TRAIN_RUNS: TrainRun[] = [
   { img: TRAIN_TOMATO, path: stoppingTrain,                          // verse 1: arrives from the left, brakes, stops by the machines
     pixel: { w: trainTomatoMeta.w, h: trainTomatoMeta.h, light: TRAIN_TOMATO_LIGHT, glow: TRAIN_TOMATO_GLOW, pad: trainTomatoMeta.light.padding } },
   { img: AIRPORT_EXPRESS, path: passing(41.0, W + 10, -620) },       // after the machines: whisks past right to left
-  { img: TRAIN_GREEN, path: passing(barT(26) + 0.5, W + 10, -210),    // pre-chorus 1: arrives from the right
+  { img: TRAIN_GREEN, path: passing(barT(26) + 5.5, W + 10, -210),   // glitch: arrives five seconds later
     pixel: { w: trainGreenMeta.w, h: trainGreenMeta.h, light: TRAIN_GREEN_LIGHT, pad: trainGreenMeta.light.padding } },
 ];
 
@@ -550,7 +550,7 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     if (name === 'glitch') {
       for (let i = 0; i < 6; i++) {
         const gy = (r() * GROUND + t * 90) % GROUND;
-        const fade = Math.max(0, Math.min(1, (gy - H / 2) / (GROUND - H / 2)));
+        const fade = Math.max(0, Math.min(1, (gy - H / 3) / (GROUND - H / 3)));
         ctx.globalAlpha = 0.35 - 0.30 * fade * fade * (3 - 2 * fade);
         R(left, gy, right - left, 2 + r() * 4, r() < 0.5 ? '#ff2bd6' : '#2bf0ff'); ctx.globalAlpha = 1;
       }

@@ -65,7 +65,7 @@ test('all Sandvika trains use shaded sprites and a softly masked normal-color la
   for (const [file, scene, time] of [
     ['local-train-tomato-soup.png', 'station', 30],
     ['airport-express.png', 'station', 41.34],
-    ['local-train-green.png', 'glitch', barT(26) + 1],
+    ['local-train-green.png', 'glitch', barT(26) + 6],
   ]) {
     enable(file);
     calls.length = 0;
