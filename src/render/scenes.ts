@@ -1,12 +1,24 @@
 // Scrolling backgrounds, one per part of the story.
 import { BACKGROUND_BUILDING_LIFT, GROUND, H, W, barT, rng } from '../config';
-import { COLOR_T, MACHINES_T, SECTIONS, sectionAt, STATION_VX, VICTORIA_WAKE_T, machineCenter, platformMachines, subwayNose, subwayTaggerX, TAGGER_RUN, TAGGER_SPRAY, type SceneName } from '../timeline';
-import trainGreenUrl from '../../assets/vehicles/hires/local-train-green.png';
-import trainTomatoUrl from '../../assets/vehicles/hires/local-train-tomato-soup.png';
+import { COLOR_T, MACHINES_T, SECTIONS, sectionAt, STATION_ROOF_PARALLAX, STATION_VX, VICTORIA_WAKE_T, machineCenter, platformMachines, subwayNose, subwayTaggerX, TAGGER_RUN, TAGGER_SPRAY, type SceneName } from '../timeline';
+import trainGreenUrl from '../../assets/vehicles/pixel/local-train-green.png';
+import trainGreenLightUrl from '../../assets/vehicles/pixel/local-train-green-light.png';
+import trainGreenMeta from '../../assets/vehicles/pixel/local-train-green.json';
+import trainTomatoUrl from '../../assets/vehicles/pixel/local-train-tomato-soup.png';
+import trainTomatoLightUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-light.png';
+import trainTomatoGlowUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-glow.png';
+import trainTomatoMeta from '../../assets/vehicles/pixel/local-train-tomato-soup.json';
 import airportExpressUrl from '../../assets/vehicles/hires/airport-express.png';
-import subwayUrl from '../../assets/vehicles/hires/subway-new.png';
-import busGreenUrl from '../../assets/vehicles/hires/bus-green.png';
-import busRedUrl from '../../assets/vehicles/hires/bus-red.png';
+import subwayUrl from '../../assets/vehicles/pixel/subway-new.png';
+import subwayGlowUrl from '../../assets/vehicles/pixel/subway-new-glow.png';
+import subwayMeta from '../../assets/vehicles/pixel/subway-new.json';
+import busGreenUrl from '../../assets/vehicles/pixel/bus-green.png';
+import busGreenMeta from '../../assets/vehicles/pixel/bus-green.json';
+import busRedUrl from '../../assets/vehicles/pixel/bus-red.png';
+import busRedMeta from '../../assets/vehicles/pixel/bus-red.json';
+import busRedLeftUrl from '../../assets/vehicles/pixel/bus-red-left.png';
+import busRedLeftLightUrl from '../../assets/vehicles/pixel/bus-red-left-light.png';
+import busRedLeftMeta from '../../assets/vehicles/pixel/bus-red-left.json';
 import tokyoStreetUrl from '../../assets/backgrounds/tokyoslo-buildings.png';
 import tokyoFarUrl from '../../assets/backgrounds/tokyoslo-far.png';
 import classicStreetUrl from '../../assets/backgrounds/oslo-classic-buildings.png';
@@ -20,9 +32,10 @@ import sunLightUrl from '../../assets/backgrounds/sun-light.png';
 import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
 import sunBossLightUrl from '../../assets/backgrounds/sun-boss-light.png';
 import sunMeta from '../../assets/backgrounds/sun.json';
-import { HIRES_PPM, R, ctx, drawVehicle, horizontalBounds, loadImage, meta, ready, text } from './draw';
-import { drawEnemy, drawPlatformMachine } from './sprites';
-import { createEnemy } from '../state';
+import { HIRES_PPM, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, ready, text } from './draw';
+import { drawEnemy, drawPlatformMachine, drawTomatoTrain } from './sprites';
+import { createEnemy, enemyX, type Enemy } from '../state';
+import { TRAIN_WHEEL_OFFSET } from '../schedule';
 
 export const SKY: Record<SceneName, [string, string]> = {
   station: ['#0b1030', '#26305e'], glitch: ['#170a2e', '#3c1a5c'], neon: ['#12002b', '#5b0f6e'], map: ['#06222b', '#0f5c5a'],
@@ -33,19 +46,25 @@ const GROUND_COLOR: Record<SceneName, string> = {
 };
 // Temporarily hidden while composing the placeable Barcode silhouette.
 const SHOW_GENERATED_NEON_SKYLINE = false;
-// Trains passing through Sandvika stasjon: the hi-res masters (100 px per metre), trimmed and drawn smoothly at
-// TRAIN_PPM. Pixel-art versions (pixel_trains.py) are parked until new sprites are made.
+// Trains passing through Sandvika stasjon. The green and the tomato soup local trains are pixel sprites
+// (tools/vehicles/pixel_trains.py, 1 image px = 1 game px at TRAIN_PPM), drawn unsmoothed at whole game px with
+// their lamp light layer (`screen`); the tomato soup train also has a window glow layer (`screen`, drawn first).
+// The airport express is still the hi-res master (100 px per metre), trimmed and drawn smoothly at TRAIN_PPM.
 const TRAIN_GREEN = loadImage(trainGreenUrl);
+const TRAIN_GREEN_LIGHT = loadImage(trainGreenLightUrl);
 const TRAIN_TOMATO = loadImage(trainTomatoUrl);
+const TRAIN_TOMATO_LIGHT = loadImage(trainTomatoLightUrl);
+const TRAIN_TOMATO_GLOW = loadImage(trainTomatoGlowUrl);
 const AIRPORT_EXPRESS = loadImage(airportExpressUrl);
 /** game px per metre for the trains: a bit taller than before (8) but lower than the buses (BUS_PPM) */
 const TRAIN_PPM = 10;
-/** The trains run alongside the platform the girls walk on: the tops of the wheels are level with the
- * walking surface (GROUND), and the wheels themselves are hidden behind the platform edge. */
-const WHEEL_M = 0.875; // metres from the wheel bottoms (the image's bottom row) up to the wheel tops
+/** The wheel tops are level with the platform surface; the platform edge hides the wheels. */
 /** Screen x of the train's left end at time t, or null when it isn't running. */
 type TrainPath = (t: number, width: number) => number | null;
-interface TrainRun { img: HTMLImageElement; path: TrainPath }
+/** A pixel train: its size in game px (from its json), its light layer and an optional window glow layer,
+ * each padded `pad` px on every side. */
+interface PixelTrain { w: number; h: number; light: HTMLImageElement; glow?: HTMLImageElement; pad: number }
+interface TrainRun { img: HTMLImageElement; path: TrainPath; pixel?: PixelTrain }
 
 /** Constant screen speed: at x0 at time t0, moving vx px/s (negative = towards the left). */
 const passing = (t0: number, x0: number, vx: number): TrainPath => (t) => (t < t0 ? null : x0 + vx * (t - t0));
@@ -70,9 +89,11 @@ const stoppingTrain: TrainPath = (t, width) => {
 };
 
 const TRAIN_RUNS: TrainRun[] = [
-  { img: TRAIN_TOMATO, path: stoppingTrain },                        // verse 1: arrives from the left, brakes, stops by the machines
+  { img: TRAIN_TOMATO, path: stoppingTrain,                          // verse 1: arrives from the left, brakes, stops by the machines
+    pixel: { w: trainTomatoMeta.w, h: trainTomatoMeta.h, light: TRAIN_TOMATO_LIGHT, glow: TRAIN_TOMATO_GLOW, pad: trainTomatoMeta.light.padding } },
   { img: AIRPORT_EXPRESS, path: passing(41.0, W + 10, -620) },       // after the machines: whisks past right to left
-  { img: TRAIN_GREEN, path: passing(barT(26) + 0.5, W + 10, -210) }, // pre-chorus 1: arrives from the right
+  { img: TRAIN_GREEN, path: passing(barT(26) + 0.5, W + 10, -210),    // pre-chorus 1: arrives from the right
+    pixel: { w: trainGreenMeta.w, h: trainGreenMeta.h, light: TRAIN_GREEN_LIGHT, pad: trainGreenMeta.light.padding } },
 ];
 
 /**
@@ -81,12 +102,23 @@ const TRAIN_RUNS: TrainRun[] = [
  * it comes in at `approach` px/s, brakes evenly for `brake` s and then stands still, drifting off with the city.
  * The nose peaks just inside the right edge.
  */
+// Pixel sprite (tools/vehicles/pixel_subways.py, 1 image px = 1 game px at TRAIN_PPM), drawn unsmoothed at whole
+// game px, then its window glow (`screen`) right after it, behind the girls.
 const SUBWAY_IMG = loadImage(subwayUrl);
+const SUBWAY_GLOW = loadImage(subwayGlowUrl);
 function drawSubway(t: number, taggerStoppedAt?: number): void {
   if (t < barT(42) - 0.5 || !ready(SUBWAY_IMG)) return;
   const nose = subwayNose(t);
-  const w = (meta(SUBWAY_IMG).box[2] * TRAIN_PPM) / HIRES_PPM;
-  drawVehicle(SUBWAY_IMG, nose - w, GROUND + WHEEL_M * TRAIN_PPM, TRAIN_PPM); // the ground strip covers the wheels
+  const w = subwayMeta.w;
+  const left = Math.round(nose - w), top = Math.round(GROUND + TRAIN_WHEEL_OFFSET) - subwayMeta.h; // the ground strip covers the wheels
+  ctx.drawImage(SUBWAY_IMG, left, top);
+  if (ready(SUBWAY_GLOW)) {
+    const pad = subwayMeta.glow.padding;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(SUBWAY_GLOW, left - pad, top - pad);
+    ctx.restore();
+  }
   const paintTime = Math.min(t, taggerStoppedAt ?? t) - TAGGER_SPRAY, target = nose - 70;
   if (paintTime >= 0) {
     ctx.save();
@@ -109,37 +141,149 @@ function drawSubway(t: number, taggerStoppedAt?: number): void {
   }
 }
 
-function drawTrains(t: number): void {
+let vehicleLightLayers: { vehicle: HTMLCanvasElement; mask: HTMLCanvasElement } | undefined;
+
+function drawVehicleLighting(drawVehicleLayer: () => void, bx: number, brightness = 100): void {
+  const sections = [...platformRoofSections(bx)];
+  if (!sections.length) return;
+  if (!vehicleLightLayers) vehicleLightLayers = { vehicle: document.createElement('canvas'), mask: document.createElement('canvas') };
+  const { vehicle, mask } = vehicleLightLayers;
+  const { width, height } = ctx.canvas;
+  for (const layer of [vehicle, mask]) {
+    if (layer.width !== width) layer.width = width;
+    if (layer.height !== height) layer.height = height;
+  }
+  const vehicleCtx = vehicle.getContext('2d')!, maskCtx = mask.getContext('2d')!;
+  const transform = ctx.getTransform();
+  for (const layer of [vehicleCtx, maskCtx]) {
+    layer.setTransform(1, 0, 0, 1, 0, 0);
+    layer.clearRect(0, 0, width, height);
+    layer.setTransform(transform);
+  }
+  vehicleCtx.imageSmoothingEnabled = false;
+  vehicleCtx.save();
+  vehicleCtx.filter = `brightness(${brightness}%)`;
+  drawToContext(vehicleCtx, drawVehicleLayer);
+  vehicleCtx.restore();
+  const { left, right } = horizontalBounds();
+  for (const { kind, x } of sections) {
+    const start = Math.round(x), lampY = kind.y + 11;
+    for (let lx = start + 10; lx < start + kind.section - 6; lx += LAMP_EVERY) {
+      const center = lx + 2;
+      const coneLeft = Math.max(left, center - 29), coneRight = Math.min(right, center + 29);
+      if (coneLeft >= coneRight) continue;
+      const gradient = maskCtx.createConicGradient(0, center, lampY);
+      gradient.addColorStop(0, 'transparent');
+      gradient.addColorStop(0.19, 'transparent');
+      gradient.addColorStop(0.235, '#fff');
+      gradient.addColorStop(0.265, '#fff');
+      gradient.addColorStop(0.31, 'transparent');
+      gradient.addColorStop(1, 'transparent');
+      maskCtx.fillStyle = gradient;
+      maskCtx.fillRect(coneLeft, lampY, coneRight - coneLeft, GROUND + TRAIN_WHEEL_OFFSET - lampY);
+    }
+  }
+  vehicleCtx.save();
+  vehicleCtx.setTransform(1, 0, 0, 1, 0, 0);
+  vehicleCtx.globalCompositeOperation = 'destination-in';
+  vehicleCtx.drawImage(mask, 0, 0);
+  vehicleCtx.restore();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(vehicle, 0, 0);
+  ctx.restore();
+}
+
+function drawShadedVehicle(draw: () => void, bx: number, brightness = 100): void {
+  ctx.save();
+  ctx.filter = `brightness(${brightness * 55 / 100}%)`;
+  draw();
+  ctx.restore();
+  drawVehicleLighting(draw, bx, brightness);
+}
+
+export function drawPlacedTrains(enemies: Enemy[], t: number, bx: number, station: boolean): void {
+  for (const e of enemies) {
+    if (e.type !== 'tomato_train' || e.dead) continue;
+    const x = enemyX(e, t, bx);
+    if (station) drawShadedVehicle(() => drawTomatoTrain(e, x, t), bx);
+    else drawTomatoTrain(e, x, t);
+    drawTomatoTrain(e, x, t, true);
+  }
+}
+
+function drawTrains(t: number, bx: number): void {
   for (const run of TRAIN_RUNS) {
     if (!ready(run.img)) continue;
-    const x = run.path(t, (meta(run.img).box[2] * TRAIN_PPM) / HIRES_PPM); // width in game px
-    if (x !== null) drawVehicle(run.img, x, GROUND + WHEEL_M * TRAIN_PPM, TRAIN_PPM); // the ground strip, drawn later, covers the wheels
+    const px = run.pixel;
+    const x = run.path(t, px ? px.w : (meta(run.img).box[2] * TRAIN_PPM) / HIRES_PPM); // width in game px
+    if (x === null) continue;
+    const y = GROUND + TRAIN_WHEEL_OFFSET; // wheel bottoms: the ground strip, drawn later, covers the wheels
+    const left = Math.round(x), top = px ? Math.round(y) - px.h : 0;
+    const drawTrain = () => {
+      if (px) ctx.drawImage(run.img, left, top);
+      else drawVehicle(run.img, x, y, TRAIN_PPM);
+    };
+    drawShadedVehicle(drawTrain, bx);
+    if (!px) continue;
+    // window glow, then head and tail lamp glow, right after the train (behind the platform roof and the girls)
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    if (px.glow && ready(px.glow)) ctx.drawImage(px.glow, left - px.pad, top - px.pad);
+    if (ready(px.light)) ctx.drawImage(px.light, left - px.pad, top - px.pad);
+    ctx.restore();
   }
 }
 
 /**
- * Intro: a bus terminal before Sandvika stasjon. Three buses wait at the stops (they move with the terminal
- * roof), and a red bus drives through behind them the other way, from the right edge out at the left.
- * They use the hi-res masters (100 px per metre, front on the right), trimmed to the bus and drawn smoothly.
+ * Intro: a bus terminal before Sandvika stasjon. Three buses wait at the stops (they scroll slightly slower than
+ * the terminal roof), and a red bus drives through behind them the other way, from the right edge out at the left.
+ * All are pixel sprites (tools/vehicles/pixel_buses.py, 1 image px = 1 game px), drawn unsmoothed at whole game px:
+ * `bus-green` and `bus-red` wait (front on the right), and `bus-red-left` is the red bus's other, door-less side drawn at 0.8 × BUS_PPM with
+ * the front on the left, for the bus driving through. Its lamp light (`screen`) is drawn right after it, so it
+ * stays behind the waiting buses and the girls.
  * The buses are drawn bigger than the trains (BUS_PPM) so the doors are taller than the girls; their wheel
  * bottoms are on the walking surface (GROUND).
  */
 const BUS_GREEN = loadImage(busGreenUrl);
 const BUS_RED = loadImage(busRedUrl);
-/** game px per metre for the buses: a 2.7 m door becomes about 36 px, a bit taller than a girl */
-const BUS_PPM = 13.2;
-/** Buses waiting at the terminal stops: roof-layer x of the left end. The first is on screen at the start. */
-const WAITING_BUSES: [HTMLImageElement, number][] = [[BUS_GREEN, 120], [BUS_RED, 560], [BUS_GREEN, 950]];
+const BUS_RED_LEFT = loadImage(busRedLeftUrl);
+const BUS_RED_LEFT_LIGHT = loadImage(busRedLeftLightUrl);
+// BUS_PPM (13.2 game px per metre: a 2.7 m door becomes about 36 px, a bit taller than a girl) is baked into the
+// pixel sprites; see tools/vehicles/pixel_buses.py.
+/** Buses waiting at the terminal stops: initial x of the left end. The first is on screen at the start. */
+const WAITING_BUSES: [HTMLImageElement, { w: number; h: number }, number][] = [[BUS_GREEN, busGreenMeta, 120], [BUS_RED, busRedMeta, 560], [BUS_GREEN, busGreenMeta, 950]];
+const WAITING_BUS_PARALLAX = 0.55;
 /** The red bus driving through behind them, right to left: start time and screen speed. */
-const DRIVING_BUS = { t0: 1.5, vx: -170, ppm: BUS_PPM * 0.8 }; // a bit smaller: it's further away
+const DRIVING_BUS = { t0: 1.5, vx: -170 }; // bus-red-left is drawn a bit smaller (0.8 × BUS_PPM): it's further away
+/** Draw a pixel bus sprite with its left end at x and its wheel bottoms on y, at whole game px. */
+function drawPixelBus(img: HTMLImageElement, x: number, y: number, w: number, h: number): void {
+  if (!ready(img)) return;
+  const left = Math.round(x), bounds = horizontalBounds();
+  if (left > bounds.right || left + w < bounds.left) return;
+  ctx.drawImage(img, left, Math.round(y) - h);
+}
 function drawBuses(t: number, bx: number): void {
   if (t > barT(10) + 8) return;
   const bounce = Math.sin((t - DRIVING_BUS.t0) * 18) * 0.35;
-  ctx.save();
-  ctx.filter = 'brightness(80%)';
-  drawVehicle(BUS_RED, W + (t - DRIVING_BUS.t0) * DRIVING_BUS.vx, GROUND + bounce, DRIVING_BUS.ppm, true); // behind the waiting ones
-  ctx.restore();
-  for (const [img, x] of WAITING_BUSES) drawVehicle(img, x - bx * ROOF_PARALLAX, GROUND, BUS_PPM);
+  const dx = W + (t - DRIVING_BUS.t0) * DRIVING_BUS.vx, dy = GROUND + bounce;
+  const bounds = horizontalBounds();
+  if (ready(BUS_RED_LEFT) && dx <= bounds.right && dx + busRedLeftMeta.w >= bounds.left) {
+    drawShadedVehicle(() => drawPixelBus(BUS_RED_LEFT, dx, dy, busRedLeftMeta.w, busRedLeftMeta.h), bx, 80);
+  }
+  if (ready(BUS_RED_LEFT_LIGHT)) { // head-lamp cone and tail glow, behind the waiting buses and the girls
+    const pad = busRedLeftMeta.light.padding;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(BUS_RED_LEFT_LIGHT, Math.round(dx) - pad, Math.round(dy) - busRedLeftMeta.h - pad);
+    ctx.restore();
+  }
+  for (const [img, m, x] of WAITING_BUSES) {
+    const left = x - bx * WAITING_BUS_PARALLAX;
+    if (ready(img) && left <= bounds.right && left + m.w >= bounds.left) {
+      drawShadedVehicle(() => drawPixelBus(img, left, GROUND, m.w, m.h), bx);
+    }
+  }
 }
 
 /**
@@ -152,23 +296,30 @@ function drawBuses(t: number, bx: number): void {
 interface RoofKind { y: number; section: number; gap: number; boards: boolean }
 const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, boards: false }; // clears the buses (top ≈ 48 px up)
 const STATION: RoofKind = { y: 76, section: 250, gap: 70, boards: true };
-const ROOF_PARALLAX = 0.6, PILLAR_EVERY = 62, BOARD_EVERY = 84;
+const ROOF_PARALLAX = STATION_ROOF_PARALLAX, PILLAR_EVERY = 62, BOARD_EVERY = 84, LAMP_EVERY = 48;
 /** Roof-layer x where the station canopy starts. The intro scrolls at a constant speed, so it's exact. */
 const STATION_START = SECTIONS[0].speed * barT(10) * ROOF_PARALLAX + W;
 /** Number of terminal roof sections that fit before the station. */
 const TERMINAL_COUNT = Math.floor((STATION_START - 30 + TERMINAL.gap) / (TERMINAL.section + TERMINAL.gap));
 
 function drawPlatformRoof(bx: number): void {
+  for (const { kind, x } of platformRoofSections(bx)) roofSection(kind, x);
+}
+
+function* platformRoofSections(bx: number): Generator<{ kind: RoofKind; x: number }> {
   const bounds = horizontalBounds();
   const scroll = bx * ROOF_PARALLAX - 30; // the first terminal section starts 30 px left of the screen
-  for (let i = 0; i < TERMINAL_COUNT; i++) { // the last one is as high as the station, to make room for the train
-    roofSection(i < TERMINAL_COUNT - 1 ? TERMINAL : { ...TERMINAL, y: STATION.y }, i * (TERMINAL.section + TERMINAL.gap) - scroll);
+  for (let i = 0; i < TERMINAL_COUNT; i++) {
+    const x = i * (TERMINAL.section + TERMINAL.gap) - scroll;
+    if (x <= bounds.right + 30 && x + TERMINAL.section >= bounds.left - 30) {
+      yield { kind: i < TERMINAL_COUNT - 1 ? TERMINAL : { ...TERMINAL, y: STATION.y }, x };
+    }
   }
   const period = STATION.section + STATION.gap;
   for (let i = Math.max(0, Math.floor((scroll + 30 - STATION_START + bounds.left) / period) - 1); ; i++) {
     const x = STATION_START - 30 + i * period - scroll;
-    if (x > bounds.right) break;
-    roofSection(STATION, x);
+    if (x > bounds.right + 30) break;
+    if (x + STATION.section >= bounds.left - 30) yield { kind: STATION, x };
   }
 }
 
@@ -186,7 +337,7 @@ function roofSection(k: RoofKind, x: number): void {
   R(x, y - 3, L, 2, '#6f7ab0');
   R(x, y - 1, L, 8, '#3a4377');
   R(x, y + 7, L, 3, '#1f2547');
-  for (let lx = x + 10; lx < x + L - 6; lx += 24) R(lx, y + 10, 4, 1, '#ffe9a8');
+  for (let lx = x + 10; lx < x + L - 6; lx += LAMP_EVERY) R(lx, y + 10, 4, 1, '#ffe9a8');
   R(x - 2, y - 3, 2, 13, '#2a3160'); R(x + L, y - 3, 2, 13, '#2a3160'); // end caps
   if (k.boards) { // «OSLO S» departure boards hanging under the roof
     for (let b = x + 20; b + 44 < x + L - 4; b += BOARD_EVERY) {
@@ -341,7 +492,7 @@ function drawNeonBackgroundShade(left: number, right: number, top: number, botto
   ctx.restore();
 }
 
-export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void): void {
+export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void, drawRearTrains?: (station: boolean) => void): void {
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
   sky(SKY[name]);
@@ -360,7 +511,8 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
       }
     }
     drawBuses(t, bx);
-    drawTrains(t);
+    drawTrains(t, bx);
+    drawRearTrains?.(true);
     drawPlatformRoof(bx);
     if (t > MACHINES_T && t < barT(20)) { // «tre blå maskiner» – the left one is Victoria until she wakes up
       for (const k of platformMachines(t)) drawPlatformMachine(machineCenter(t, k), GROUND);
@@ -406,6 +558,7 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
       for (const copy of repeatedX(x, W, 1)) R(copy, y, 1, 1, '#ffb347'); // embers
     }
   }
+  if (name !== 'station' && name !== 'glitch') drawRearTrains?.(false);
   if (name === 'neon') R(left, GROUND - BACKGROUND_BUILDING_LIFT, right - left, BACKGROUND_BUILDING_LIFT, '#000');
   R(left, GROUND, right - left, H - GROUND, GROUND_COLOR[name]);
   R(left, GROUND, right - left, 2, beatFlash > 0.5 ? '#ffffff' : '#ffcc33');

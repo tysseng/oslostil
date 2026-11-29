@@ -85,51 +85,51 @@ def tram_shelter():
     d = ImageDraw.Draw(im)
     # Flat cantilever roof: no 3D ribs or stepped fascia.
     rect(d, (5, 65, 107, 67), CYAN_DARK)
-    rect(d, (8, 8, 104, 10), PINK)
-    rect(d, (8, 11, 104, 14), PINK_DARK)
-    rect(d, (12, 15, 100, 17), PURPLE)
-    rect(d, (13, 16, 99, 17), PINK_MID)
-    rect(d, (16, 18, 96, 18), CYAN)
+    rect(d, (8, 18, 104, 20), PINK)
+    rect(d, (8, 21, 104, 24), PINK_DARK)
+    rect(d, (12, 25, 100, 27), PURPLE)
+    rect(d, (13, 26, 99, 27), PINK_MID)
+    rect(d, (16, 28, 96, 28), CYAN)
 
     # Three tall glass bays and the rear posts.
-    rect(d, (8, 18, 12, 64), INK)
-    rect(d, (9, 20, 10, 63), CYAN)
-    rect(d, (27, 20, 31, 64), INK)
-    rect(d, (28, 21, 29, 63), CYAN_MID)
-    rect(d, (52, 20, 56, 64), INK)
-    rect(d, (53, 21, 54, 63), CYAN_MID)
-    rect(d, (79, 20, 83, 64), INK)
-    rect(d, (80, 21, 81, 63), CYAN)
+    rect(d, (8, 28, 12, 64), INK)
+    rect(d, (9, 30, 10, 63), CYAN)
+    rect(d, (27, 30, 31, 64), INK)
+    rect(d, (28, 31, 29, 63), CYAN_MID)
+    rect(d, (52, 30, 56, 64), INK)
+    rect(d, (53, 31, 54, 63), CYAN_MID)
+    rect(d, (79, 30, 83, 64), INK)
+    rect(d, (80, 31, 81, 63), CYAN)
 
     for x0, x1 in ((13, 26), (32, 51), (57, 78), (84, 103)):
-        rect(d, (x0, 23, x1, 61), INK)
-        rect(d, (x0 + 2, 25, x1 - 2, 59), CYAN_DARK)
-        rect(d, (x0 + 3, 26, x1 - 3, 58), (23, 67, 82, 255))
-        rect(d, (x0 + 2, 26, x0 + 2, 58), CYAN)
-        rect(d, (x1 - 2, 26, x1 - 2, 58), CYAN_MID)
+        rect(d, (x0, 33, x1, 61), INK)
+        rect(d, (x0 + 2, 35, x1 - 2, 59), CYAN_DARK)
+        rect(d, (x0 + 3, 36, x1 - 3, 58), (23, 67, 82, 255))
+        rect(d, (x0 + 2, 36, x0 + 2, 58), CYAN)
+        rect(d, (x1 - 2, 36, x1 - 2, 58), CYAN_MID)
         rect(d, (x0 + 4, 35, x1 - 4, 36), PINK_DARK)
     # Hand-set transparent highlights and diagonal reflections.
-    d.line([(15, 28), (24, 22)], fill=(104, 196, 205, 255))
-    d.line([(35, 56), (47, 31)], fill=(74, 145, 166, 255))
-    d.line([(61, 55), (74, 28)], fill=(96, 177, 186, 255))
-    d.line([(87, 57), (100, 29)], fill=(78, 150, 170, 255))
+    d.line([(15, 38), (24, 32)], fill=(104, 196, 205, 255))
+    d.line([(35, 56), (47, 41)], fill=(74, 145, 166, 255))
+    d.line([(61, 55), (74, 38)], fill=(96, 177, 186, 255))
+    d.line([(87, 57), (100, 39)], fill=(78, 150, 170, 255))
     for x, y in ((17, 24), (24, 51), (38, 29), (49, 53), (59, 24), (76, 49), (91, 31), (101, 54)):
         im.putpixel((x, y), CYAN)
 
     # Lit route panel, offset to the right like the Norwegian glass shelters.
-    rect(d, (84, 20, 103, 44), INK)
-    rect(d, (86, 22, 101, 42), PURPLE_DARK)
-    rect(d, (88, 24, 99, 29), INK)
-    rect(d, (89, 25, 98, 27), PINK_DARK)
-    rect(d, (90, 25, 97, 26), PINK)
-    rect(d, (88, 31, 99, 33), CYAN_DARK)
-    rect(d, (89, 31, 98, 32), CYAN)
-    rect(d, (88, 36, 99, 38), PINK_DARK)
-    rect(d, (89, 36, 98, 37), CYAN)
-    rect(d, (86, 43, 101, 44), PINK_MID)
+    rect(d, (84, 30, 103, 54), INK)
+    rect(d, (86, 32, 101, 52), PURPLE_DARK)
+    rect(d, (88, 34, 99, 39), INK)
+    rect(d, (89, 35, 98, 37), PINK_DARK)
+    rect(d, (90, 35, 97, 36), PINK)
+    rect(d, (88, 41, 99, 43), CYAN_DARK)
+    rect(d, (89, 41, 98, 42), CYAN)
+    rect(d, (88, 46, 99, 48), PINK_DARK)
+    rect(d, (89, 46, 98, 47), CYAN)
+    rect(d, (86, 53, 101, 54), PINK_MID)
 
     # Bjørvika stop sign hangs inside the shelter, immediately under the ceiling.
-    rect(d, (31, 20, 65, 28), PURPLE_DARK)
+    rect(d, (31, 30, 65, 38), PURPLE_DARK)
     letters = Image.new("RGBA", im.size)
 
     bjørvika = {
@@ -147,10 +147,10 @@ def tram_shelter():
         for py, row in enumerate(bjørvika[letter]):
             for px, pixel in enumerate(row):
                 if pixel == "1":
-                    letters.putpixel((sign_x + px, 22 + py), PINK)
+                    letters.putpixel((sign_x + px, 32 + py), PINK)
         sign_x += 4
     im.alpha_composite(letters)
-    d.rectangle((31, 20, 65, 28), outline=PINK, width=1)
+    d.rectangle((31, 30, 65, 38), outline=PINK, width=1)
 
     # Bench inside the shelter.
     rect(d, (23, 57, 69, 59), INK)
@@ -166,8 +166,8 @@ def tram_shelter():
     rect(d, (14, 62, 102, 62), CYAN_DARK)
     rect(d, (5, 64, 108, 65), INK)
     rect(d, (9, 64, 104, 64), CYAN)
-    im.putpixel((7, 15), PINK)
-    im.putpixel((105, 15), PINK)
+    im.putpixel((7, 25), PINK)
+    im.putpixel((105, 25), PINK)
     im.putpixel((9, 63), CYAN)
     im.putpixel((106, 63), PINK)
     return im
@@ -276,13 +276,13 @@ def lamp_post_glow(im):
 
 def shelter_glow(im):
     exterior = im.copy()
-    ImageDraw.Draw(exterior).rectangle((31, 20, 65, 28), fill=(0, 0, 0, 0))
+    ImageDraw.Draw(exterior).rectangle((31, 30, 65, 38), fill=(0, 0, 0, 0))
     return glow_layer(exterior)
 
 
 def shelter_sign_light(im):
     mask = Image.new("L", (im.width + 2 * GLOW_PAD, im.height + 2 * GLOW_PAD))
-    for y in range(20, 29):
+    for y in range(30, 39):
         for x in range(31, 66):
             if im.getpixel((x, y)) == PINK:
                 mask.putpixel((x + GLOW_PAD, y + GLOW_PAD), 255)

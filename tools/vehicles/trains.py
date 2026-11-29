@@ -13,6 +13,64 @@ FL = dict(green='#0f6153', green_hi='#1f7d6b', green_lo='#0a4339', roof='#c6cbd0
           door='#17725f', door_frame='#2b3a3e', skirt='#1f2a2e')
 
 
+def flirt_cab_window(svg, xn, sgn):
+    """Cab: a dark grey mask that follows the nose at a constant perpendicular distance, with flat top and
+    bottom and rounded corners on the nose side, and the single cab window sitting on top of it.
+    xn = the car's nose end (x0 for the cab, xe for the tail); sgn = +1 nose left, -1 nose right."""
+    top, bot = 69, 145                 # the side windows' frame band (glass 74–140)
+    inset, rc = 36, 12                 # perpendicular distance to the nose outline (3× the old ~12), nose-side corner radius
+
+    # nose outline relative to the nose end, bottom → top: straight lower part, then the quadratic curve
+    p0, c, p1 = (14, 144), (52, 48), (170, 26)
+    pts = [(4 + 10 * k / 20, 196 - 52 * k / 20) for k in range(20)]
+    pts += [tuple((1 - t) ** 2 * p0[i] + 2 * (1 - t) * t * c[i] + t * t * p1[i] for i in (0, 1))
+            for t in (k / 400 for k in range(401))]
+    pts += [(170 + 4 * k, 26) for k in range(1, 40)]     # then the flat roof
+    off = []                                              # offset inwards along the normal
+    for i in range(1, len(pts) - 1):
+        (xa, ya), (xb, yb) = pts[i - 1], pts[i + 1]
+        dx, dy = xb - xa, yb - ya
+        n = (dx * dx + dy * dy) ** .5
+        if n == 0:
+            continue
+        off.append((pts[i][0] - dy / n * inset, pts[i][1] + dx / n * inset))   # (−dy, dx) points into the body
+
+    def x_at(y):
+        for (xa, ya), (xb, yb) in zip(off, off[1:]):
+            if (ya - y) * (yb - y) <= 0 and ya != yb:
+                return xa + (xb - xa) * (y - ya) / (ya - yb) * -1
+        raise ValueError(y)
+
+    edge = [(x, y) for x, y in off if top + rc < y < bot - rc]
+    edge = [(x_at(bot - rc), bot - rc)] + edge[::-1][::-1] + [(x_at(top + rc), top + rc)]
+    edge.sort(key=lambda p: -p[1])                        # bottom → top
+    xb_, xt_ = x_at(bot), x_at(top)
+    wx0 = round(xt_ + rc)                                 # window starts where the curve ends (top corner)
+    wx1 = wx0 + round(.6 * 82)                           # 60 % of the earlier 82-unit width
+    back = wx1 + 8                                        # the mask runs on 8 units behind the window
+    X = lambda u: xn + sgn * u
+    d = ' '.join([f'M{X(xb_ + rc):.1f},{bot}', f'Q{X(xb_):.1f},{bot} {X(edge[0][0]):.1f},{edge[0][1]:.1f}']
+                 + [f'L{X(x):.1f},{y:.1f}' for x, y in edge[1::6]] + [f'L{X(edge[-1][0]):.1f},{edge[-1][1]:.1f}',
+                 f'Q{X(xt_):.1f},{top} {X(xt_ + rc):.1f},{top}', f'L{X(back - 6)},{top}', f'Q{X(back)},{top} {X(back)},{top + 6}',
+                 f'L{X(back)},{bot - 6}', f'Q{X(back)},{bot} {X(back - 6)},{bot}', 'Z'])
+    l, r = (X(wx0), X(wx1)) if sgn > 0 else (X(wx1), X(wx0))
+    return (f'<path d="{d}" fill="#2b3237" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+            + window_fixed_shine(svg, l, 74, r - l, 66))
+
+
+def window_fixed_shine(svg, x, y, w, h, ref_w=78, glass='#1d2a33', shine='#4b6b78', rx=7):
+    """Like common.window, but the reflections are laid out for a ref_w-wide side window and clipped, so a
+    narrower window keeps the same reflection angle as the side windows."""
+    k, r = 1.5, rx - 1.5                                  # clip to the glass inside the rounded frame
+    cid = svg.clip(f'M{x + k + r},{y + k} H{x + w - k - r} A{r},{r} 0 0 1 {x + w - k},{y + k + r} V{y + h - k - r} '
+                   f'A{r},{r} 0 0 1 {x + w - k - r},{y + h - k} H{x + k + r} A{r},{r} 0 0 1 {x + k},{y + h - k - r} '
+                   f'V{y + k + r} A{r},{r} 0 0 1 {x + k + r},{y + k} Z')
+    W = ref_w
+    return (rect(x, y, w, h, glass, rx, sw=3) + f'<g clip-path="url(#{cid})">'
+            f'<path d="M{x + W * .18:.1f},{y + 3} L{x + W * .42:.1f},{y + 3} L{x + W * .12:.1f},{y + h - 3} L{x + 3:.1f},{y + h - 3} L{x + 3:.1f},{y + h * .55:.1f} Z" fill="{shine}" opacity=".75"/>'
+            f'<path d="M{x + W * .55:.1f},{y + 3} L{x + W * .64:.1f},{y + 3} L{x + W * .34:.1f},{y + h - 3} L{x + W * .25:.1f},{y + h - 3} Z" fill="{shine}" opacity=".45"/></g>')
+
+
 def flirt_car(svg, x0, L, kind):
     """kind: 'cab' (nose on the left), 'mid', or 'tail' (nose on the right)."""
     top, bot = 26, 226
@@ -56,17 +114,11 @@ def flirt_car(svg, x0, L, kind):
     # cab: side window along the sloping nose
     if kind in ('cab', 'tail'):
         if kind == 'cab':
-            g.append(f'<path d="M{x0 + 40},{150} L{x0 + 86},{78} Q{x0 + 120},{56} {x0 + 178},{54} L{x0 + 186},{54} L{x0 + 186},{150} Z" fill="#1d2a33" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
-            g.append(f'<path d="M{x0 + 120},{60} L{x0 + 150},{58} L{x0 + 96},{146} L{x0 + 70},{146} Z" fill="#4b6b78" opacity=".7"/>')
-            g.append(rect(x0 + 200, 74, 54, 66, '#1d2a33', 7, sw=3))                     # cab door window
-            g.append(f'<line x1="{x0 + 194}" y1="{top + 40}" x2="{x0 + 194}" y2="{bot - 6}" stroke="{FL["green_lo"]}" stroke-width="4"/>')
+            g.append(flirt_cab_window(svg, x0, 1))
             g.append(f'<line x1="{x0 + 262}" y1="{top + 40}" x2="{x0 + 262}" y2="{bot - 6}" stroke="{FL["green_lo"]}" stroke-width="4"/>')
         else:
             xe = x0 + L
-            g.append(f'<path d="M{xe - 40},{150} L{xe - 86},{78} Q{xe - 120},{56} {xe - 178},{54} L{xe - 186},{54} L{xe - 186},{150} Z" fill="#1d2a33" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
-            g.append(f'<path d="M{xe - 128},{58} L{xe - 104},{58} L{xe - 154},{146} L{xe - 178},{146} Z" fill="#4b6b78" opacity=".7"/>')
-            g.append(rect(xe - 254, 74, 54, 66, '#1d2a33', 7, sw=3))
-            g.append(f'<line x1="{xe - 194}" y1="{top + 40}" x2="{xe - 194}" y2="{bot - 6}" stroke="{FL["green_lo"]}" stroke-width="4"/>')
+            g.append(flirt_cab_window(svg, xe, -1))
             g.append(f'<line x1="{xe - 262}" y1="{top + 40}" x2="{xe - 262}" y2="{bot - 6}" stroke="{FL["green_lo"]}" stroke-width="4"/>')
     g.append('</g>')
     g.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{SW + 1}" stroke-linejoin="round"/>')
@@ -106,19 +158,81 @@ TS = dict(red='#e2392b', red_lo='#b52a20', red_hi='#f0604e', grey='#b8bdc2', gre
           door='#f47b29', door_lo='#c95e18', stripe='#e9e6e2')
 
 
+# Cab nose (Joakim, 29 Nov, from the type 69 side-view drawing), in units from the nose end:
+# a vertical lower front, a short slant back to the roof curve, a big rounded roof corner,
+# two small slanted cab-side windows, and a square lamp box at the top of the front.
+T69_NOSE = dict(foot=4, slant_y=130, curve_x=18, curve_y=76, roof_x=100, seam=108)
+T69_CABWIN = [(22, 26, False), (58, 28, True)]   # (bottom-left x, width, rear edge vertical) of the two small cab windows
+T69_CABWIN_Y = (76, 124)                   # their top / bottom
+
+
+def t69_front_x(y):
+    """x of the front outline (units from the nose end) on the slanted part."""
+    n = T69_NOSE
+    return n['foot'] + (n['curve_x'] - n['foot']) * (n['slant_y'] - y) / (n['slant_y'] - n['curve_y'])
+
+
+def rounded_poly(pts, r):
+    """Closed path through pts with each corner rounded by a quadratic of size r."""
+    out, n = [], len(pts)
+    for i in range(n):
+        (xa, ya), (xb, yb), (xc, yc) = pts[i - 1], pts[i], pts[(i + 1) % n]
+        def toward(x0_, y0_, x1, y1):
+            dx, dy = x1 - x0_, y1 - y0_
+            l = (dx * dx + dy * dy) ** .5
+            k = min(r, l / 2) / l
+            return x0_ + dx * k, y0_ + dy * k
+        p, q = toward(xb, yb, xa, ya), toward(xb, yb, xc, yc)
+        out.append(f'{"M" if i == 0 else "L"}{p[0]:.1f},{p[1]:.1f} Q{xb:.1f},{yb:.1f} {q[0]:.1f},{q[1]:.1f}')
+    return ' '.join(out) + ' Z'
+
+
+def t69_cab_window(svg, xn, sgn, bx, w, upright_rear=False, glass='#262b33', shine='#59656f', frame='#9da3a9'):
+    """A small cab-side window leaning like the front. xn = nose end, sgn = +1 nose left, -1 nose right.
+    The reflections always lean the same way as on the side windows, whichever end the cab is at."""
+    y0, y1 = T69_CABWIN_Y
+    k = (T69_NOSE['curve_x'] - T69_NOSE['foot']) / (T69_NOSE['slant_y'] - T69_NOSE['curve_y'])
+    lean = k * (y1 - y0)
+    X = lambda u: xn + sgn * u
+    xr = bx + w + lean / 2                  # a vertical rear edge sits where the slanted one crosses mid-height
+    pts = [(X(bx + lean), y0), (X(xr if upright_rear else bx + w + lean), y0), (X(xr if upright_rear else bx + w), y1), (X(bx), y1)]
+    d = rounded_poly(pts, 6)
+    cid = svg.clip(d)
+    xl = min(p[0] for p in pts)
+    W, h = 74, y1 - y0                      # reflections laid out like on a 74-unit side window
+    s = f'<path d="{d}" fill="none" stroke="{frame}" stroke-width="10" stroke-linejoin="round"/>'
+    s += f'<path d="{d}" fill="{glass}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+    x, y = xl, y0
+    s += (f'<g clip-path="url(#{cid})">'
+          f'<path d="M{x + W * .18:.1f},{y + 3} L{x + W * .42:.1f},{y + 3} L{x + W * .12:.1f},{y + h - 3} L{x - 4:.1f},{y + h - 3} L{x - 4:.1f},{y + h * .55:.1f} Z" fill="{shine}" opacity=".75"/>'
+          f'<path d="M{x + W * .55:.1f},{y + 3} L{x + W * .64:.1f},{y + 3} L{x + W * .34:.1f},{y + h - 3} L{x + W * .25:.1f},{y + h - 3} Z" fill="{shine}" opacity=".45"/></g>')
+    return s
+
+
+def t69_outline(x0, L, kind, top, bot):
+    if kind == 'mid':
+        return f'M{x0 + 12},{top} L{x0 + L - 12},{top} Q{x0 + L},{top} {x0 + L},{top + 12} L{x0 + L},{bot} L{x0},{bot} L{x0},{top + 12} Q{x0},{top} {x0 + 12},{top} Z'
+    n = T69_NOSE
+    xn, sgn = (x0, 1) if kind == 'cab' else (x0 + L, -1)
+    xf = x0 + L if kind == 'cab' else x0                   # the flat (coupled) end
+    X = lambda u: xn + sgn * u
+    F = lambda u: xf - sgn * u
+    return (f'M{X(n["roof_x"])},{top} L{F(12)},{top} Q{xf},{top} {xf},{top + 12} L{xf},{bot} '
+            f'L{X(14)},{bot} Q{X(n["foot"])},{bot} {X(n["foot"])},{bot - 10} L{X(n["foot"])},{n["slant_y"]} '
+            f'L{X(n["curve_x"])},{n["curve_y"]} Q{X(n["curve_x"] + 8)},{top} {X(n["roof_x"])},{top} Z')
+
+
 def t69_car(svg, x0, L, kind):
     top, bot = 30, 226
-    if kind == 'cab':
-        d = (f'M{x0 + 46},{top} L{x0 + L - 12},{top} Q{x0 + L},{top} {x0 + L},{top + 12} L{x0 + L},{bot} '
-             f'L{x0 + 18},{bot} Q{x0 + 4},{bot} {x0 + 4},{bot - 14} L{x0 + 8},{top + 60} Q{x0 + 12},{top} {x0 + 46},{top} Z')
-    elif kind == 'tail':
-        xe = x0 + L
-        d = (f'M{xe - 46},{top} L{x0 + 12},{top} Q{x0},{top} {x0},{top + 12} L{x0},{bot} '
-             f'L{xe - 18},{bot} Q{xe - 4},{bot} {xe - 4},{bot - 14} L{xe - 8},{top + 60} Q{xe - 12},{top} {xe - 46},{top} Z')
-    else:
-        d = f'M{x0 + 12},{top} L{x0 + L - 12},{top} Q{x0 + L},{top} {x0 + L},{top + 12} L{x0 + L},{bot} L{x0},{bot} L{x0},{top + 12} Q{x0},{top} {x0 + 12},{top} Z'
+    d = t69_outline(x0, L, kind, top, bot)
     cid = svg.clip(d)
-    g = [f'<path d="{d}" fill="{TS["red"]}"/>', f'<g clip-path="url(#{cid})">']
+    lamp = []
+    if kind != 'mid':                                   # square lamp box behind the body (no lens: the light layer shines from it)
+        xn, sgn = (x0, 1) if kind == 'cab' else (x0 + L, -1)
+        lx0, lx1 = xn + sgn * 10, xn + sgn * 60
+        lx, lw = min(lx0, lx1), abs(lx1 - lx0)
+        lamp.append(rect(lx, 38, lw, 26, TS['roof'], 4, sw=4))   # bottom on the red band's bottom (y 64)
+    g = lamp + [f'<path d="{d}" fill="{TS["red"]}"/>', f'<g clip-path="url(#{cid})">']
     g.append(rect(x0 - 20, top - 10, L + 40, 30, TS['roof'], stroke=False))          # light grey roof edge
     g.append(rect(x0 - 20, top + 20, L + 40, 14, TS['red'], stroke=False))           # red band under the roof
     g.append(rect(x0 - 20, top + 34, L + 40, 98, TS['grey'], stroke=False))          # grey window band
@@ -127,36 +241,44 @@ def t69_car(svg, x0, L, kind):
     for y in (182, 196):                                                              # thin pinstripes
         g.append(rect(x0 - 20, y, L + 40, 3, TS['stripe'], stroke=False, extra=' opacity=".85"'))
     g.append(rect(x0 - 20, bot - 14, L + 40, 20, TS['red_lo'], stroke=False))
-    # doors near both ends of every car (double-leaf, orange)
-    if kind == 'cab':
-        doors = [L * .17, L * .84]
-        wins = [L * (.30 + .1 * i) for i in range(5)]
-    elif kind == 'tail':
-        doors = [L * .05, L * .72]
-        wins = [L * (.18 + .1 * i) for i in range(5)]
+    # doors and windows. Cab: the door sits behind two side windows (as on the real train); tail = cab mirrored.
+    DW, WW = 84, 74
+    if kind == 'mid':
+        doors = [L * .05, L - L * .05 - DW]              # symmetric doors, six windows evenly spaced between them
+        n = 6
+        gap = (doors[1] - doors[0] - DW - n * WW) / (n + 1)
+        wins = [doors[0] + DW + gap + i * (WW + gap) for i in range(n)]
     else:
-        doors = [L * .05, L * .86]
-        wins = [L * (.17 + .1 * i) for i in range(6)]
-    check_clear('type69 ' + kind, L, doors, 84, wins, 74)
+        # Joakim 29 Nov: rear door as on the middle car (same distance from the car end), four windows between
+        # the doors with the middle car's gap, and one window centred between the cab windows and the front door.
+        d2 = L - L * .05 - DW
+        gap = (L - 2 * L * .05 - 2 * DW - 6 * WW) / 7      # the middle car's window gap
+        d1 = d2 - 4 * WW - 5 * gap - DW
+        cab_end = max(bx + w + 14 for bx, w, _ in T69_CABWIN) + 5   # rear of the last cab window incl. its frame
+        cdoors = [d1, d2]
+        cwins = [(cab_end + d1 - WW) / 2] + [d1 + DW + gap + i * (WW + gap) for i in range(4)]
+        if kind == 'cab':
+            doors, wins = cdoors, cwins
+        else:
+            doors, wins = [L - x - DW for x in cdoors], [L - x - WW for x in cwins]
+    cab_extra = [] if kind == 'mid' else [(bx if kind == 'cab' else L - bx - w - 14) for bx, w, _ in T69_CABWIN]
+    check_clear('type69 ' + kind, L, doors, DW, wins, WW, extra=cab_extra)
+    if kind != 'mid':                                   # small windows and the cab seam must clear the first side window
+        seam = T69_NOSE['seam']
+        assert T69_CABWIN[-1][0] + T69_CABWIN[-1][1] + 14 <= seam - 4 and seam + 4 <= min(min(cwins), min(cdoors)), 'type69 cab crowding'
     for wx in wins:
-        g.append(window(x0 + wx, 74, 74, 60, glass='#262b33', shine='#59656f', rx=6, frame='#9da3a9'))
+        g.append(window(x0 + wx, 74, WW, 60, glass='#262b33', shine='#59656f', rx=6, frame='#9da3a9'))
     for dx in doors:
         x = x0 + dx
-        g.append(rect(x, top + 22, 84, bot - top - 18, TS['door'], 5))
+        g.append(rect(x, top + 22, DW, bot - top - 18, TS['door'], 5))
         g.append(f'<line x1="{x + 42}" y1="{top + 24}" x2="{x + 42}" y2="{bot - 2}" stroke="{INK}" stroke-width="3"/>')
         g.append(rect(x + 2, bot - 18, 80, 12, TS['door_lo'], 3, stroke=False))
         g.append(window(x + 9, 76, 25, 66, glass='#262b33', shine='#59656f', rx=5))
         g.append(window(x + 50, 76, 25, 66, glass='#262b33', shine='#59656f', rx=5))
-    if kind in ('cab', 'tail'):  # cab side window + grey cab end
-        if kind == 'cab':
-            g.append(rect(x0 - 10, top - 10, 40, bot - top + 20, TS['grey'], stroke=False))
-            g.append(rect(x0 + 26, top + 34, 8, 140, TS['grey_lo'], stroke=False, extra=' opacity=".6"'))
-            g.append(window(x0 + 54, 72, 72, 64, glass='#262b33', shine='#59656f', rx=8, frame='#9da3a9'))
-        else:
-            xe = x0 + L
-            g.append(rect(xe - 30, top - 10, 40, bot - top + 20, TS['grey'], stroke=False))
-            g.append(rect(xe - 34, top + 34, 8, 140, TS['grey_lo'], stroke=False, extra=' opacity=".6"'))
-            g.append(window(xe - 126, 72, 72, 64, glass='#262b33', shine='#59656f', rx=8, frame='#9da3a9'))
+    if kind != 'mid':                                   # cab: two small slanted windows (no panel seam, Joakim 29 Nov)
+        xn, sgn = (x0, 1) if kind == 'cab' else (x0 + L, -1)
+        for bx, w, up in T69_CABWIN:
+            g.append(t69_cab_window(svg, xn, sgn, bx, w, up))
     g.append('</g>')
     g.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{SW + 1}" stroke-linejoin="round"/>')
     # roof ventilators

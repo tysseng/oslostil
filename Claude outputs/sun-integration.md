@@ -4,8 +4,8 @@ Replace the procedural sun in Neon Oslo and the boss fight with the pixel-art su
 
 ## Assets (already in the repo; don't regenerate)
 
-- `assets/backgrounds/sun.png` (70 × 70): pink disc. Its stripes are transparent, so the sky shows through.
-- `assets/backgrounds/sun-light.png` (102 × 102): smooth glow, padded 16 px on every side. Draw it BEHIND the disc.
+- `assets/backgrounds/sun.png` (60 × 60): pink disc. Its stripes are transparent, so the sky shows through.
+- `assets/backgrounds/sun-light.png` (92 × 92): smooth glow, padded 16 px on every side. Draw it BEHIND the disc.
 - `assets/backgrounds/sun-boss.png` + `sun-boss-light.png`: the red version for the boss fight. Same sizes.
 - `assets/backgrounds/sun.json`: `w`, `h`, `light.padding` (16) and `centre` ([160, 62] in game px).
 - Generator: `python3 tools/landmarks/sun_pixel.py` (don't run it as part of the build).
@@ -44,7 +44,7 @@ Replace the procedural sun in Neon Oslo and the boss fight with the pixel-art su
 
 Rules:
 - Draw the sun right after the sky and before `drawFarBackgroundItems`, so it sits behind the filler skylines and the landmark skylines. Draw order: sky → sun glow → sun disc → far items / skylines.
-- The sun is fixed on screen (no parallax). The disc's top-left is (125, 27), the glow's is (109, 11).
+- The sun is fixed on screen (no parallax). The disc's top-left is (130, 32), the glow's is (114, 16).
 - Always draw at whole-pixel coordinates with smoothing off.
 - Draw nothing until the images have loaded (`ready`).
 
@@ -58,7 +58,7 @@ for (const img of Object.values(SUN_IMAGES.neon)) { img.complete = false; img.na
 const glow = calls.findIndex(c => c.kind === 'image' && c.image.src.includes('sun-light.png'));
 const sun = calls.findIndex(c => c.kind === 'image' && c.image.src.includes('sun.png') && !c.image.src.includes('light'));
 assert.ok(glow !== -1 && glow < sun);
-assert.deepEqual([calls[sun].x, calls[sun].y], [W / 2 - 35, 62 - 35]);
+assert.deepEqual([calls[sun].x, calls[sun].y], [W / 2 - 30, 62 - 30]);
 ```
 Also import `SUN_IMAGES` from `/src/render/scenes.ts`.
 

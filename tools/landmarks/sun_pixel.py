@@ -246,7 +246,7 @@ def sheet(path):
     from PIL import ImageDraw
     S = 3
     cells = [
-        [('neon', 70, '5', 'smooth'), ('boss', 70, '5', 'smooth')],
+        [('neon', 60, '5', 'smooth'), ('boss', 60, '5', 'smooth')],
     ]
     cw, ch, lab = 220 * S, 180 * S, 26
     out = Image.new('RGB', (len(cells[0]) * (cw + 8) + 8, len(cells) * (ch + lab + 8) + 8), '#050008')
@@ -260,7 +260,7 @@ def sheet(path):
     return path
 
 
-def write_assets(n=70, pattern='5', glow='smooth', centre=(160, 62), boss=True):
+def write_assets(n=60, pattern='5', glow='smooth', centre=(160, 62), boss=True):
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {}
     for name, stem in (('neon', 'sun'), ('boss', 'sun-boss')):

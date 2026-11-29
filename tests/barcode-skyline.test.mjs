@@ -169,7 +169,7 @@ test('far skyline draws after the sun and before ground and near assets, with ge
   const glow = calls.findIndex(c => c.kind === 'image' && c.image.src.includes('sun-light.png'));
   const sun = calls.findIndex(c => c.kind === 'image' && c.image.src.includes('sun.png') && !c.image.src.includes('light'));
   assert.ok(glow !== -1 && glow < sun);
-  assert.deepEqual([calls[sun].x, calls[sun].y], [W / 2 - 35, 62 - 35]);
+  assert.deepEqual([calls[sun].x, calls[sun].y], [W / 2 - 30, 62 - 30]);
   const skyline = calls.findIndex(c => c.kind === 'rect' && c.w === 26);
   const ground = calls.findIndex(c => c.kind === 'rect' && c.y === GROUND && c.h === 30);
   assert.equal(skyline, -1);

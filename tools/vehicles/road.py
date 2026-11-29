@@ -43,9 +43,17 @@ def city_body(svg, x0, L, front, rear, top=98, bot=244):
     return d
 
 
-def city_bus(articulated=False, pal=None, three_axle=False, sign='130 SKØYEN', title='Red city bus'):
-    """City/regional bus. articulated = 18 m bendy bus; three_axle = 15 m bus with a tag axle behind the rear axle."""
+def city_bus(articulated=False, pal=None, three_axle=False, sign='130 SKØYEN', title='Red city bus', left=False):
+    """City/regional bus. articulated = 18 m bendy bus; three_axle = 15 m bus with a tag axle behind the rear axle.
+
+    left=True: the bus's other (driver's) side, front on the LEFT. No doors (the glazing runs on where they were),
+    and the destination sign is a blank black box, to be filled in after pixelation. The shapes are drawn
+    nose-right and mirrored; the reflections are pre-flipped so they lean the same way as on every other vehicle.
+    sign=None: a blank black sign box (same as on the left side).
+    Returns (svg, L, sign_box) where sign_box = [x, y, w, h] of the sign box in SVG units, as seen in the output.
+    """
     RB = pal or globals()['RB']
+    lean = -1 if left else 1   # reflections: drawn mirrored before the flip, so they end up leaning like '/'
     svg = Svg()
     top, bot = 98, 244
     if three_axle:
@@ -79,7 +87,7 @@ def city_bus(articulated=False, pal=None, three_axle=False, sign='130 SKØYEN', 
         g.append(rect(sx - 10, top + 20, sl + 20, 74, RB['glass'], stroke=False))    # continuous dark glazing
         for k in range(int(sl / 90) + 1):                                              # pillars + reflections
             px = sx + 40 + k * 90
-            g.append(f'<path d="M{px},{top + 22} L{px + 26},{top + 22} L{px + 6},{top + 92} L{px - 20},{top + 92} Z" fill="{RB["shine"]}" opacity=".55"/>')
+            g.append(f'<path d="M{px},{top + 22} L{px + 26 * lean},{top + 22} L{px + 6 * lean},{top + 92} L{px - 20 * lean},{top + 92} Z" fill="{RB["shine"]}" opacity=".55"/>')
         g.append(rect(sx - 10, top + 94, sl + 20, 4, RB['red_lo'], stroke=False))
         g.append(rect(sx - 10, bot - 14, sl + 20, 20, RB['skirt'], stroke=False))
         for a in axles:
@@ -87,11 +95,15 @@ def city_bus(articulated=False, pal=None, three_axle=False, sign='130 SKØYEN', 
                 g.append(arch(a, 27))
         if front:  # deep windscreen seen from the side
             g.append(f'<path d="M{sx + sl - 30},{top + 4} L{sx + sl + 10},{top + 4} L{sx + sl + 10},{bot - 40} L{sx + sl - 18},{bot - 40} Z" fill="{RB["glass"]}"/>')
-            g.append(f'<path d="M{sx + sl - 14},{top + 24} L{sx + sl - 4},{top + 24} L{sx + sl - 12},{bot - 60} L{sx + sl - 22},{bot - 60} Z" fill="{RB["shine"]}" opacity=".7"/>')
+            c = sx + sl - 13   # centre of the windscreen reflection; flip its lean about it
+            g.append(f'<path d="M{c - 1 * lean},{top + 24} L{c + 9 * lean},{top + 24} L{c + 1 * lean},{bot - 60} L{c - 9 * lean},{bot - 60} Z" fill="{RB["shine"]}" opacity=".7"/>')
         g.append('</g>')
         g.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{SW + 1}" stroke-linejoin="round"/>')
         svg.add(''.join(g))
-    # doors: glazed double doors with a red frame
+    # doors: glazed double doors with a red frame (none on the left side)
+    door_xs = [d for d, _ in doors]
+    if left:
+        doors = []
     for dx, _ in doors:
         x = dx
         svg.add(rect(x, top + 14, 84, bot - top - 20, RB['red_lo'], 6, sw=4))
@@ -100,18 +112,25 @@ def city_bus(articulated=False, pal=None, three_axle=False, sign='130 SKØYEN', 
         svg.add(rect(x + 4, bot - 24, 76, 8, RB['skirt'], 2, stroke=False))
     # destination sign over the front door, roof pods
     fx = L - 118
-    ds = sorted(d for d, _ in doors)
-    sx_ = ds[-2] + 90                       # between the last two doors, over the glazing
+    ds = sorted(door_xs)
+    sx_ = ds[-2] + 90                       # between the last two doors, over the glazing (same place on the left side)
     sw_ = min(140, ds[-1] - 6 - sx_)
-    check_clear('city bus sign', L, [d for d, _ in doors], 84, [sx_], sw_)   # the sign must not sit on a door
-    svg.add(dest_sign(sx_, top + 26, sw_, 24, sign))
+    check_clear('city bus sign', L, door_xs, 84, [sx_], sw_)   # the sign must not sit on a door
+    if left or sign is None:
+        svg.add(rect(sx_, top + 26, sw_, 24, '#000000', 3, sw=3))   # blank: the text goes in after pixelation
+    else:
+        svg.add(dest_sign(sx_, top + 26, sw_, 24, sign))
     for rx_ in ([60, 520] if articulated else ([90, 430] if three_axle else [80, 330])):
         svg.add(rect(rx_, top - 16, 180, 18, RB['pod'], 8, sw=3))
     for a in axles:  # wheels in front of the dark arches
         svg.add(road_wheel(a))
     svg.add(rect(L - 10, bot - 30, 14, 12, '#ffe7a8', 3, sw=2))          # headlight edge
     svg.add(rect(-4, bot - 50, 10, 22, '#ff3030', 3, sw=2))              # tail light edge
-    return svg.doc(L, H, title + (' (articulated)' if articulated else '')), L
+    name = title + (' (articulated)' if articulated else '')
+    if not left:
+        return svg.doc(L, H, name), L, [sx_, top + 26, sw_, 24]
+    svg.body = [f'<g transform="translate({L},0) scale(-1,1)">'] + svg.body + ['</g>']
+    return svg.doc(L, H, name + ', left side (front on the left)'), L, [L - sx_ - sw_, top + 26, sw_, 24]
 
 
 # =====================================================================================
@@ -159,8 +178,22 @@ def old_bus():
 
 
 if __name__ == '__main__':
+    import json
+    HIRES.mkdir(parents=True, exist_ok=True)
+    red = {'bus-red': city_bus(False, sign=None), 'bus-red-left': city_bus(False, left=True)}
+    for name, (svg_, L_, sign_) in red.items():
+        # sidecar for the game: where the blank destination sign is, so its text can be drawn on top
+        (HIRES / f'{name}.json').write_text(json.dumps({
+            'svg': f'{name}.svg', 'png': f'{name}.png', 'front': 'left' if name.endswith('-left') else 'right',
+            'units_per_m': 50, 'width': L_, 'ground_y': H, 'sign': sign_,
+            'note': ('sign = [x, y, w, h] of the blank black destination box in SVG units (x from the rear/front '
+                     'body edge at 0, y down from the SVG origin; the body spans x 0..width, the wheel bottoms are '
+                     'at ground_y). The PNG is rendered at 2x with a 10-unit margin left and 40 units on top, so in '
+                     'PNG px: ((x + 10) * 2, (y + 40) * 2, w * 2, h * 2). The pixel sprites get their own sign rect '
+                     'in their json.')}, indent=2) + '\n')
     render(HIRES, {
-        'bus-red.svg': city_bus(False)[0],
+        'bus-red-left.svg': red['bus-red-left'][0],
+        'bus-red.svg': red['bus-red'][0],
         'bus-red-articulated.svg': city_bus(True)[0],
         'bus-green.svg': city_bus(pal=GB, three_axle=True, sign='230 ILA', title='Green regional bus')[0],
     })

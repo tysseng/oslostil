@@ -6,7 +6,7 @@ import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isTree,
 import { drawDealershipBeams } from './neon-dealership';
 import { BANNERS, BANNER_TIME, COLOR_T, NINJA_T, SECTIONS, VICTORIA_WAKE_T, WAKE_HOPS, WAKE_RISE, beatPhase, BOSS_AT, bossVisible, bossX, isNinja, lyricAt, sectionAt } from '../timeline';
 import { R, ctx, flash, loadImage, ready, resetTransform, text } from './draw';
-import { SKY, drawScene, neonBackgroundsVisible, sky } from './scenes';
+import { SKY, drawPlacedTrains, drawScene, neonBackgroundsVisible, sky } from './scenes';
 import { drawBlobPop, drawBoss, drawCelebrating, drawEnemy, drawEnemySprite, drawGirl, drawLampLights, drawMachine, drawRainbowMachine, type Mood } from './sprites';
 import titleLogoUrl from '../../assets/ui/title-logo-pixel.png';
 import titleLogoLightUrl from '../../assets/ui/title-logo-pixel-light.png';
@@ -31,6 +31,8 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
     for (const e of items) if (showNeonBackgrounds && !e.dead && isSkyline(e.type)) drawEnemy(e, enemyX(e, t), t, s.p);
   }, () => {
     for (const e of items) if (showNeonBackgrounds && !e.dead && isFillerSkyline(e.type)) drawEnemy(e, enemyX(e, t), t);
+  }, station => {
+    drawPlacedTrains(items, t, s.bgx, station);
   });
   drawValkyrien(t, 0, W, () => {
     for (const e of items) if (!e.dead && isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t);
@@ -40,7 +42,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   if (prev && prev.scene !== sec.scene) flash(t, barT(sec.a), 0.25, '#fff'); // scene cut on the downbeat
   flash(t, COLOR_T, 0.35, '#ff2b4a'); // «skjermen skifter farge»
   flash(t, NINJA_T, 0.4, '#fff'); // ninja transformation
-  for (const e of items) if (!e.dead && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t);
+  for (const e of items) if (!e.dead && e.type !== 'tomato_train' && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t);
   if (bossVisible(t)) {
     // walks in for a bar, then fires its coupler cannon on every beat and idles in between
     const walking = t - BOSS_AT < BAR, ph = beatPhase(t, BEAT);
@@ -142,7 +144,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   drawValkyrienBalustrade(t);
   if (s.valkyrien.ascendingAt !== undefined) drawValkyrienHouse(t, 0, W, true);
   drawValkyrienDarkness(t, () => {
-    for (const e of s.enemies) if (!e.dead && !isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t, s.p);
+    for (const e of s.enemies) if (!e.dead && !isWallPoster(e.type)) drawEnemy(e, enemyX(e, t, s.bgx), t, s.p);
     for (const q of s.knocked) {
       ctx.save();
       if (q.squash !== undefined) {

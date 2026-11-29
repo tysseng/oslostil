@@ -6,6 +6,18 @@
 .level-editor { width: min(100%, 1100px); font-size: 10px; line-height: 1.7; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .editor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .level-editor > .editor-row { flex-shrink: 0; }
+.editor-placement { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.editor-placement > .editor-row { flex-shrink: 0; }
+.editor-tabs { display: flex; gap: 4px; }
+.editor-navigation { flex-wrap: nowrap; }
+.editor-actions { display: flex; flex: 1; justify-content: center; }
+.editor-action-group, .editor-play-actions { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 760px) {
+  .editor-navigation { gap: 4px; overflow-x: auto; }
+  .editor-navigation > * { flex-shrink: 0; }
+  .editor-navigation button { white-space: nowrap; }
+}
+.editor-tabs button[aria-selected="true"] { border-color: var(--cyan); background: #193744; box-shadow: 0 0 0 1px var(--cyan); }
 .editor-row input { flex: 1; min-width: 100px; accent-color: var(--cyan); }
 .editor-status { color: var(--cyan); }
 .editor-time { min-width: 9ch; }
@@ -21,6 +33,17 @@
 .level-editor p { color: var(--muted); margin: 4px 0; font-size: 9px; }
 .editor-help { flex-shrink: 0; max-height: 20vh; overflow-y: auto; }
 .editor-help summary { color: var(--cyan); cursor: pointer; }
+.asset-dashboard { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px; }
+.asset-dashboard table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+.asset-dashboard caption { text-align: left; color: var(--cyan); font-size: 12px; padding: 8px 0; }
+.asset-dashboard th, .asset-dashboard td { text-align: left; padding: 6px; border-bottom: 1px solid var(--muted); }
+.asset-dashboard thead th { position: sticky; top: 0; z-index: 1; background: var(--frame); box-shadow: 0 1px 0 var(--muted); }
+.asset-name { display: flex; align-items: center; gap: 8px; }
+.asset-name canvas, .asset-name img { flex: 0 0 64px; width: 64px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.asset-dashboard input { width: 100%; min-width: 75px; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--frame); border: 1px solid var(--muted); padding: 6px; }
+.asset-dashboard input:invalid { border-color: #ff8080; }
+.asset-dashboard input:disabled { opacity: 0.5; }
+.asset-dashboard input:focus-visible { outline: 2px solid var(--cyan); }
 body.editing { overflow: hidden; justify-content: flex-start; }
 body.editing .screen { flex-shrink: 0; width: 100vw; max-width: none; }
 body.editing #game { border: 0; box-shadow: none; max-width: none; display: block; }

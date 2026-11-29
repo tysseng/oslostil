@@ -1,0 +1,7 @@
+{
+  "neon_lamp_post": { "w": 28, "h": 64, "padding": 16, "top": 61, "top_span": [0, 6] },
+  "neon_bench": { "w": 52, "h": 18, "padding": 16, "top": 13, "top_span": [-16, 16] },
+  "neon_tram_shelter": { "w": 112, "h": 68, "padding": 16, "top": 50, "top_span": [-48, 48] },
+  "neon_bollards": { "w": 36, "h": 20, "padding": 16, "top": 18, "top_span": [-18, 18] },
+  "neon_trashcan": { "w": 18, "h": 20, "padding": 16, "top": 19, "top_span": [-6, 6] }
+}

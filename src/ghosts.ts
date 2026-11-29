@@ -1,5 +1,6 @@
 import { GROUND } from './config';
 import { TYPES, isGhost } from './schedule';
+import { ASSET_STATS } from './asset-stats';
 import { enemyHeight, enemyX, type GameState } from './state';
 import { VALKYRIEN_CEILING, VALKYRIEN_FLOOR, exitX, stationEntryX } from './valkyrien';
 
@@ -15,7 +16,8 @@ export function updateGhosts(s: GameState, t: number, dt: number): void {
     if (!ghost) continue;
     const following = !ghost.gaveUp && ['underground', 'run-in'].includes(s.valkyrien.phase);
     ghost.following = following;
-    const targetVelocity = following ? Math.max(-65, Math.min(65, (s.p.x - ghost.x) * 2)) : -e.rel;
+    const speed = ASSET_STATS[e.type].speed;
+    const targetVelocity = following ? Math.max(-speed, Math.min(speed, (s.p.x - ghost.x) * 2)) : -e.rel;
     ghost.vx += (targetVelocity - ghost.vx) * (1 - Math.exp(-4 * dt));
     ghost.x += ghost.vx * dt;
     const targetBase = following ? s.p.y - 8 : GROUND - e.y;

@@ -1,15 +1,16 @@
 // Game rules: spawning, physics, combat, scoring and keyboard controls.
 import { AudioEngine } from './audio';
-import { BAR, BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
-import { BLOB_POP, LAMPS, POWERUPS, PROPS, isBackgroundBuilding, isGhost, isLamp, isNeonCar, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
+import { BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
+import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isGhost, isLamp, isNeonCar, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
+import { ASSET_STATS, defaultAssetStats } from './asset-stats';
 import { boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, hopPose, spawnTime, type Enemy, type GameState } from './state';
-import { isFighter, isNinjaKind, ninjaJump } from './ninjas';
-import { isPassenger } from './passengers';
+import { isFighter, ninjaJump } from './ninjas';
 import { RAINBOW_BOOST_LABEL_DURATION, machinePosition, ribbonContact, seekRainbow, updateRainbow } from './rainbow';
 import { EXIT_HOUSE_ROOF, VALKYRIEN_FLOOR, belowSurface, clampStationY, enterValkyrien, playerFloor, resolveValkyrien, routeControlsPlayer } from './valkyrien';
 import { updateGhosts } from './ghosts';
-import { MACHINE_HEIGHT, MACHINE_WIDTH, RAINBOW_T0, RAINBOW_T1, STATION_VX, VICTORIA_WAKE_T, WAKE_HOPS, bossVisible, bossX, isNinja, machineCenter, platformMachines, sectionAt, subwayTaggerX } from './timeline';
+import { updateVice } from './vice';
+import { MACHINE_HEIGHT, MACHINE_WIDTH, RAINBOW_T0, RAINBOW_T1, STATION_VX, VICTORIA_WAKE_T, WAKE_HOPS, bossVisible, bossX, isNinja, machineCenter, platformMachines, scrollAt, sectionAt, subwayTaggerX } from './timeline';
 
 /** seconds she is gone after losing her last heart */
 const DEATH_TIME = 0.85;
@@ -184,7 +185,7 @@ export class Game {
   private hitEnemy(e: Enemy, x: number, y: number, dmg: number): void {
     e.hp -= dmg;
     this.audio.sfx('hit');
-    if (e.hp <= 0) { this.killEnemy(e, x, y); this.award(x, y - 8, e.type === 'bot' || isPassenger(e.type) ? 200 : isNinjaKind(e.type) ? 150 : isFighter(e.type) ? 120 : 100); }
+    if (e.hp <= 0) { this.killEnemy(e, x, y); this.award(x, y - 8, ASSET_STATS[e.type].points); }
     else this.burst(x, y - 8, '#fff', 4);
   }
 
@@ -194,12 +195,20 @@ export class Game {
   }
 
   private collectHealth(kind: PowerupKind, x: number, y: number): void {
-    const s = this.s, previousHp = s.hp;
-    if (previousHp >= PLAYER_MAX_HP) s.score += 200;
+    const s = this.s, previousHp = s.hp, stats = ASSET_STATS[kind];
+    if (previousHp >= PLAYER_MAX_HP) s.score += stats.points;
     else s.hp = kind === 'neon_heart' && nearBeat(s.lastT) ? PLAYER_MAX_HP
-      : Math.min(PLAYER_MAX_HP, previousHp + POWERUPS[kind].hearts);
+      : Math.min(PLAYER_MAX_HP, previousHp + stats.healing);
     s.healFlash = 0.15;
-    s.pops.push({ x, y: y - 8, txt: previousHp >= PLAYER_MAX_HP ? '+200' : `+${Number((s.hp - previousHp).toFixed(2))} ♥`, life: 0.8, c: '#fff' });
+    s.pops.push({ x, y: y - 8, txt: previousHp >= PLAYER_MAX_HP ? `+${stats.points}` : `+${Number((s.hp - previousHp).toFixed(2))} ♥`, life: 0.8, c: '#fff' });
+  }
+
+  private contactReward(e: Enemy, x: number, y: number): void {
+    if (e.contactRewarded || ASSET_STATS[e.type].points <= 0) return;
+    e.contactRewarded = true;
+    const points = ASSET_STATS[e.type].points;
+    this.s.score += points;
+    this.s.pops.push({ x, y: y - 8, txt: `+${points}`, life: 0.8, c: '#fff2b0' });
   }
 
   private award(x: number, y: number, base: number, bounceMultiplier = 1): void {
@@ -219,6 +228,7 @@ export class Game {
   }
 
   private hurt(damage = 1): void {
+    if (damage <= 0) return;
     const { s } = this;
     s.bounceChain = 0;
     s.hp = Math.max(0, s.hp - damage);
@@ -269,7 +279,12 @@ export class Game {
       const x = enemyX(e, t), base = GROUND - e.y, roof = base - TRAM_ROOF;
       if (p.x + 4 < x || p.x - 4 > x + TRAM_LEN) continue;
       if (p.vy >= 0 && prevY <= roof + 0.5 && p.y >= roof) ride = e; // feet came down on (or stayed on) the roof
-      else if (p.y > roof + 2 && p.y - (p.slide > 0 ? 10 : 24) < base && s.inv <= 0) { this.die(true); return; } // hit by the side
+      else if (p.y > roof + 2 && p.y - (p.slide > 0 ? 10 : 24) < base && s.inv <= 0) {
+        const damage = ASSET_STATS.tram.damage;
+        if (damage > 0 && damage >= s.hp) this.die(true);
+        else this.hurt(damage);
+        return;
+      }
     }
     if (ride) { p.y = GROUND - ride.y - TRAM_ROOF; p.vy = 0; p.jumps = 0; s.bounceChain = 0; }
     p.ride = ride;
@@ -293,13 +308,13 @@ export class Game {
     if (s.down > 0 || p.ride || p.vy < 0) return;
     let highest = Infinity;
     for (const e of s.enemies) {
-      if (e.dead || (e.y < 0) !== belowSurface(s) || (!isProp(e.type) && !isLamp(e.type) && e.type !== 'board_broken')) continue;
-      const height = e.type === 'board_broken' ? boardTop(e, t) : isLamp(e.type) ? LAMPS[e.type].top : PROPS[e.type].top;
+      if (e.dead || (e.y < 0) !== belowSurface(s) || (!isProp(e.type) && !isLamp(e.type) && !isNeonStreetProp(e.type) && e.type !== 'board_broken')) continue;
+      const height = e.type === 'board_broken' ? boardTop(e, t) : isLamp(e.type) ? LAMPS[e.type].top : isNeonStreetProp(e.type) ? NEON_STREET_PROPS[e.type].top : PROPS[e.type].top;
       if (!height) continue; // lantern strings, neon signs: nothing to stand on
       const top = GROUND - e.y - height, x = enemyX(e, t);
       const previousTop = e.type === 'board_broken' ? GROUND - e.y - boardTop(e, prevT) : top;
       const riding = e === previousRide && Math.abs(prevY - previousTop) < 0.5;
-      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
+      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : isNeonStreetProp(e.type) ? NEON_STREET_PROPS[e.type].top_span : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
       if (p.x + 4 <= x + left || p.x - 4 >= x + right
         || (!riding && (prevY > previousTop + 0.5 || p.y < top)) || top >= highest) continue;
       highest = top; p.propRide = e;
@@ -307,6 +322,7 @@ export class Game {
     if (p.propRide) {
       if (p.propRide.type === 'board_broken') p.propRide.crumbledAt ??= t;
       p.y = highest; p.vy = 0; p.jumps = 0; p.machineRide = undefined; s.bounceChain = 0;
+      this.contactReward(p.propRide, enemyX(p.propRide, t), highest);
     }
   }
 
@@ -349,7 +365,7 @@ export class Game {
       if (spawnTime(e) > t) break;
       s.ei++;
       const enemy = createEnemy(e);
-      if (enemyX(enemy, t) + TYPES[e.type].w < 0) continue;
+      if (e.type !== 'tomato_train' && enemyX(enemy, t) + TYPES[e.type].w < 0) continue;
       s.enemies.push(enemy);
     }
 
@@ -501,11 +517,13 @@ export class Game {
     s.droppings = s.droppings.filter(drop => drop.life > 0 && drop.x > -12);
 
     updateGhosts(s, t, dt);
+    updateVice(s, t);
     // enemies
     for (const e of s.enemies) {
       if (e.dead) continue;
       if (isFighter(e.type)) { e.y0 ??= e.y; e.y = e.y0 + ninjaJump(e.type, t - e.arr).lift; }
       const ty = TYPES[e.type], x = enemyX(e, t), ey = GROUND - enemyHeight(e, t);
+      if (e.type === 'tomato_train') continue;
       if (e.type === 'gull' && x >= 0 && x <= W) {
         e.dropIn = (e.dropIn ?? (0.2 + Math.random() * 0.4)) - dt;
         if (e.dropIn <= 0) {
@@ -527,30 +545,27 @@ export class Game {
             this.audio.sfx('ding');
             if (!e.weighed) {
               e.weighed = true;
-              s.score += 200;
-              s.pops.push({ x, y: top - 8, txt: '+200', life: 0.8, c: '#fff2b0' });
+              this.contactReward(e, x, top);
             }
           }
         }
       }
-      if (e.type === 'tram' || e.type === 'board_broken' || isProp(e.type) || isLamp(e.type) || isTree(e.type) || isStationAsset(e.type) || isNeonCar(e.type) || isBackgroundBuilding(e.type)) continue; // scenery has no side damage
+      if (e.type === 'tram') continue;
+      if (e.type === 'board_broken' || isProp(e.type) || isLamp(e.type) || isTree(e.type) || isStationAsset(e.type) || isNeonCar(e.type) || isNeonStreetProp(e.type) || isBackgroundBuilding(e.type)) {
+        if (s.down <= 0 && Math.abs(x - p.x) < ty.w / 2 + 4 && ey > p.y - ph && ey - ty.h < p.y) {
+          if (e.type !== 'vintage_scale') this.contactReward(e, x, ey);
+          if (s.inv <= 0) this.hurt(ASSET_STATS[e.type].damage);
+        }
+        continue;
+      }
       const h = enemyBodyHeight(e, t), top = ey - h;
       const previousTop = GROUND - enemyHeight(e, prevT) - enemyBodyHeight(e, prevT);
-      if ((e.type === 'pigeon' || e.type === 'drone' || e.type === 'gull' || e.type === 'suitcase' || e.type === 'blob_hop') && s.down <= 0 && p.vy > 0 && prevY <= previousTop && p.y >= top) {
+      if ((e.type === 'pigeon' || e.type === 'drone' || e.type === 'gull' || e.type === 'suitcase' || e.type === 'suitcase_fly' || e.type === 'blob_hop') && s.down <= 0 && p.vy > 0 && prevY <= previousTop && p.y >= top) {
         const crossing = (previousTop - prevY) / ((p.y - prevY) - (top - previousTop));
         const playerX = prevX + (p.x - prevX) * crossing;
         const ex = enemyX(e, prevT) + (x - enemyX(e, prevT)) * crossing;
         if (Math.abs(ex - playerX) < ty.w / 2 + 4) {
-          this.killEnemy(e, x, ey);
-          if (e.type === 'suitcase') {
-            s.knocked.push({ enemy: e, x, y: ey, vx: -e.rel, vy: 0, splash: false, squash: 0.6 });
-          } else if (e.type !== 'blob_hop') {
-            s.knocked.push({ enemy: e, x, y: ey, vx: -e.rel, vy: 90, splash: true });
-          }
-          p.y = top; p.vy = -300; p.jumps = 1; p.slide = 0; p.ride = undefined; p.propRide = undefined; p.machineRide = undefined;
-          this.audio.sfx('jump');
-          this.award(x, top, 100, ++s.bounceChain);
-          continue;
+          if (s.inv <= 0) this.hurt(ASSET_STATS[e.type].damage);
         }
       }
       if (e.type === 'suitcase' && p.slide > 0 && s.down <= 0
@@ -558,7 +573,7 @@ export class Game {
         e.dead = true;
         s.knocked.push({ enemy: e, x, y: ey, vx: p.slideDirection * 260, vy: -240, splash: false });
         this.audio.sfx('hit');
-        this.award(x, top, 100);
+        this.award(x, top, ASSET_STATS[e.type].points);
         continue;
       }
       for (const st of s.stars) {
@@ -568,19 +583,30 @@ export class Game {
       }
       if (e.dead) continue;
       if (!s.deathFlight?.friend && t > barT(34) && f.cd <= 0 && !ty.pickup && !ty.solid && x > s.fx - 8 && x < s.fx + 16 && e.y === 0) {
-        f.cd = 1.1; f.atk = 0.18; this.killEnemy(e, x, ey); this.award(x, ey - 8, 75);
+        f.cd = 1.1; f.atk = 0.18; this.killEnemy(e, x, ey);
+        this.award(x, ey - 8, Math.round(ASSET_STATS[e.type].points * 75 / defaultAssetStats(e.type).points));
       }
       if (e.dead) continue;
       const overlapX = Math.abs(x - p.x) < ty.w / 2 + 4, overlapY = ey > p.y - ph && ey - h < p.y;
       if (overlapX && overlapY && s.down <= 0) {
         if (ty.pickup) {
           e.dead = true; this.audio.sfx('coin');
+          const stats = ASSET_STATS[e.type];
+          s.ammo += stats.ammo;
+          if (stats.powerSeconds > 0) {
+            s.power = t + stats.powerSeconds;
+            s.pops.push({ x, y: ey - 20, txt: 'PIP! ★★★', life: 1.2, c: '#7cf' });
+          }
           if (isPowerup(e.type)) this.collectHealth(e.type, x, ey);
-          else if (e.type === 'terminal') { s.power = t + 8 * BAR; s.pops.push({ x, y: ey - 20, txt: 'PIP! ★★★', life: 1.2, c: '#7cf' }); }
-          else { s.tickets++; s.ammo++; s.score += 50; s.pops.push({ x, y: ey - 8, txt: '+1', life: 0.5, c: '#ffd84a' }); }
+          else {
+            if (e.type !== 'terminal') s.tickets++;
+            s.score += stats.points;
+            s.hp = Math.min(PLAYER_MAX_HP, s.hp + stats.healing);
+            if (stats.ammo || stats.points || stats.healing) s.pops.push({ x, y: ey - 8, txt: stats.ammo ? `+${stats.ammo}` : `+${stats.points}`, life: 0.5, c: '#ffd84a' });
+          }
         } else if (s.inv <= 0 && !e.ghost?.gaveUp && !(e.type === 'blob_hop' && hopPose(e, t).frame < 2)) {
-          this.hurt();
-          if (isGhost(e.type)) {
+          this.hurt(ASSET_STATS[e.type].damage);
+          if (isGhost(e.type) && ASSET_STATS[e.type].damage > 0) {
             e.ghost ??= { x, base: ey, vx: -e.rel, following: false };
             e.ghost.gaveUp = true;
             e.ghost.following = false;
@@ -647,11 +673,4 @@ export class Game {
 function nearBeat(t: number): boolean {
   const ph = ((((t - PH) / BEAT) % 1) + 1) % 1;
   return Math.min(ph, 1 - ph) * BEAT < 0.09;
-}
-
-/** Background scroll distance at time t (integrates the section speeds). */
-function scrollAt(t: number): number {
-  let x = 0;
-  for (let u = 0; u < t; u += 0.05) x += sectionAt(u).speed * Math.min(0.05, t - u);
-  return x;
 }

@@ -3,11 +3,13 @@ import { after, test } from 'node:test';
 import { createServer } from 'vite';
 
 const calls = [];
+const images = [];
 const gradient = { addColorStop() {} };
 const context = new Proxy({
   getTransform: () => ({ a: 4, d: 4, e: 0, f: 0 }),
   createLinearGradient: () => gradient,
   createRadialGradient: () => gradient,
+  createConicGradient: () => gradient,
   drawImage(image) { calls.push(image); },
 }, {
   get(target, key) { return key in target ? target[key] : () => {}; },
@@ -28,15 +30,22 @@ globalThis.document = {
   getElementById: () => canvas,
   createElement: () => ({ getContext: () => context }),
 };
-globalThis.Image = class { complete = false; naturalWidth = 0; };
+globalThis.Image = class { complete = false; naturalWidth = 0; constructor() { images.push(this); } };
 globalThis.localStorage = { setItem() {} };
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
 
 const { LevelEditor } = await server.ssrLoadModule('/src/ui/editor.ts');
-const { createEnemy, enemyX, eventArrival } = await server.ssrLoadModule('/src/state.ts');
+const { createEnemy, enemyHeight, enemyX, eventArrival } = await server.ssrLoadModule('/src/state.ts');
 const { FILLER_SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/filler-skyline.ts');
 const { SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/barcode.ts');
+const { ASSET_STATS, applyAssetStats, loadDefaultAssetStats } = await server.ssrLoadModule('/src/asset-stats.ts');
+const { parseLevel } = await server.ssrLoadModule('/src/level.ts');
+const { Game } = await server.ssrLoadModule('/src/game.ts');
+const { createState, spawnTime } = await server.ssrLoadModule('/src/state.ts');
+const { TOMATO_TRAIN, TOMATO_TRAIN_WAIT } = await server.ssrLoadModule('/src/schedule.ts');
+const { GROUND } = await server.ssrLoadModule('/src/config.ts');
+const { scrollAt, STATION_ROOF_PARALLAX } = await server.ssrLoadModule('/src/timeline.ts');
 
 function pointer(x, y, pointerId = 1) {
   return { clientX: x, clientY: y, pointerId, button: 0, preventDefault() {} };
@@ -55,6 +64,7 @@ test('dragging across a higher-layer item keeps the original item visible and mo
     hopInput: { value: '' }, status: { textContent: '' },
     cameraY: 0, drag: null, hovered: null, selected: null, showOutlines: true,
   });
+
   const fillerImage = FILLER_SKYLINE_IMAGES.filler_skyline_1;
   const landmarkImage = SKYLINE_IMAGES.plaza_skyline.silhouette;
   for (const image of [fillerImage, landmarkImage]) {
@@ -90,4 +100,118 @@ test('dragging across a higher-layer item keeps the original item visible and mo
   editor.finishDrag(pointer(260, 120), true);
   assert.deepEqual(filler, before);
   assert.equal(editor.position({ type: 'filler_skyline_1', arr: t }, 100, 160), false);
+});
+
+test('dashboard speed tuning survives repeated drags without compounding or changing parallax', () => {
+  const t = 60;
+  const editor = Object.create(LevelEditor.prototype);
+  Object.assign(editor, { game: { s: { lastT: t } }, status: { textContent: '' } });
+  try {
+    for (const kind of ['thug', 'filler_skyline_1', 'neon_highrise_1', 'tram']) {
+      const event = { type: kind, arr: t };
+      ASSET_STATS[kind].speed += 60;
+      const initialSpeed = createEnemy(event).rel;
+      for (const x of [110, 180, 220, 140]) {
+        assert.equal(editor.position(event, x, 150), true);
+        assert.ok(Math.abs(enemyX(createEnemy(event), t) - x) < 1e-8, kind);
+        assert.equal(createEnemy(event).rel, initialSpeed, kind);
+      }
+    }
+  } finally { applyAssetStats(loadDefaultAssetStats()); }
+});
+
+test('placed tomato train follows canopy scroll when played, dragged and saved', () => {
+  const t = 60;
+  const editor = Object.create(LevelEditor.prototype);
+  Object.assign(editor, {
+    game: { mode: 'editor', level: [], s: { lastT: t, bgx: scrollAt(t), p: {} } },
+    panel: { querySelector: () => ({ hidden: false }) },
+    hopInput: { value: '' }, status: { textContent: '' },
+    cameraY: 0, drag: null, hovered: null, selected: 'tomato_train', showOutlines: true,
+  });
+  editor.pointerDown(pointer(160, 110));
+  const event = editor.game.level[0];
+  assert.equal(event.trainX, 160);
+  const x = time => enemyX(createEnemy(event), time);
+  for (const time of [0, t - 10, t, t + 2, t + 4, t + 100])
+    assert.ok(Math.abs(x(time) - (160 - (scrollAt(time) - scrollAt(t)) * STATION_ROOF_PARALLAX)) < 1e-8);
+  assert.ok(spawnTime(event) < t);
+  assert.deepEqual(parseLevel(JSON.parse(JSON.stringify([event])))[0], parseLevel([event])[0]);
+  assert.throws(() => parseLevel([{ type: 'tomato_train', arr: 60 }]));
+  assert.throws(() => parseLevel([{ ...event, y: -1 }]));
+  const legacy = { ...event, departAt: t + 3 };
+  delete legacy.trainWait;
+  delete legacy.trainX;
+  delete legacy.trainScroll;
+  const migrated = parseLevel([legacy])[0];
+  assert.equal(migrated.departAt, t + 2);
+  assert.equal(migrated.trainWait, 2);
+  assert.ok(Math.abs(enemyX(createEnemy(migrated), t) - 160) < 1e-8);
+  assert.equal(parseLevel([migrated])[0].departAt, t + 2);
+
+  editor.game.s.lastT = t + TOMATO_TRAIN_WAIT + 0.5;
+  editor.game.s.bgx = scrollAt(editor.game.s.lastT);
+  assert.equal(editor.position(event, 200, 150), true);
+  assert.ok(Math.abs(x(editor.game.s.lastT) - 200) < 1e-8);
+  assert.equal(event.departAt, t + TOMATO_TRAIN_WAIT);
+  assert.ok(Math.abs(x(editor.game.s.lastT + 1) - (200 - (scrollAt(editor.game.s.lastT + 1) - editor.game.s.bgx) * STATION_ROOF_PARALLAX)) < 1e-8);
+
+  for (const image of images.filter(image => image.src?.includes('local-train-tomato-soup'))) {
+    image.complete = true;
+    image.naturalWidth = 1;
+  }
+  calls.length = 0;
+  editor.draw();
+  const trainImages = calls.filter(image => image.src?.includes('local-train-tomato-soup')).map(image => image.src.split('/').pop());
+  assert.ok(trainImages.includes('local-train-tomato-soup.png'));
+  assert.ok(trainImages.includes('local-train-tomato-soup-glow.png'));
+  assert.ok(trainImages.includes('local-train-tomato-soup-light.png'));
+});
+
+test('tomato train follows the canopy without damaging the player or despawning', () => {
+  const t = 60;
+  const event = { type: 'tomato_train', arr: t, departAt: t + TOMATO_TRAIN_WAIT, rel: 165, y: 0 };
+  event.arr = eventArrival(event, t, 80);
+  const game = new Game({ sfx() {} });
+  game.mode = 'play';
+  game.s = createState([event]);
+  game.s.lastT = t;
+  const hp = game.s.hp;
+  game.update(t, 0);
+  assert.equal(game.s.enemies.length, 1);
+  assert.equal(game.s.hp, hp);
+  assert.equal(game.s.score, 0);
+  game.update(t + 30, 0);
+  assert.equal(game.s.enemies.length, 1);
+  assert.ok(Math.abs(enemyX(game.s.enemies[0], t + 30, scrollAt(t)) - 80) < 1e-8);
+
+  event.arr = eventArrival(event, t, 1000);
+  assert.ok(spawnTime(event) <= t);
+  game.s = createState([event]);
+  game.s.lastT = t;
+  game.update(t, 0);
+  assert.equal(game.s.enemies.length, 1);
+  game.update(t + 30, 0);
+  assert.ok(Math.abs(enemyX(game.s.enemies[0], t + 30, scrollAt(t)) - 1000) < 1e-8);
+});
+
+test('placed tomato train aligns with the station train and remains draggable at its visible height', () => {
+  const editor = Object.create(LevelEditor.prototype);
+  Object.assign(editor, {
+    game: { mode: 'editor', level: [], s: { lastT: 60, bgx: scrollAt(60), p: {} } },
+    panel: { querySelector: () => ({ hidden: false }) },
+    hopInput: { value: '' }, status: { textContent: '' },
+    cameraY: 0, drag: null, hovered: null, selected: 'tomato_train', showOutlines: true,
+  });
+  const top = Math.round(GROUND + 8.75) - TOMATO_TRAIN.h;
+  editor.pointerDown(pointer(160, GROUND + 8.75 - TOMATO_TRAIN.h / 2));
+  const event = editor.game.level[0];
+  assert.equal(event.y, 0);
+  assert.equal(Math.round(GROUND - enemyHeight(createEnemy(event), 60)) - TOMATO_TRAIN.h, top);
+  assert.equal(editor.hit(160, top + 1), event);
+  editor.pointerDown(pointer(160, top + 1));
+  editor.pointerMove(pointer(180, top + 1));
+  editor.finishDrag(pointer(180, top + 1), false);
+  assert.equal(event.y, 0);
+  assert.ok(Math.abs(enemyX(createEnemy(event), 60) - 180) < 1e-8);
 });

@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { createServer } from 'vite';
+
+const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+after(() => server.close());
+const { Game } = await server.ssrLoadModule('/src/game.ts');
+const { createEnemy, eventArrival } = await server.ssrLoadModule('/src/state.ts');
+const { GROUND, PX } = await server.ssrLoadModule('/src/config.ts');
+
+test('unarmed stomps damage the player without killing or scoring the enemy', () => {
+  const game = new Game({ sfx() {} });
+  game.mode = 'play';
+  game.s.ev = [];
+  game.s.lastT = 60;
+  const enemy = createEnemy({ type: 'suitcase_fly', arr: eventArrival({ type: 'suitcase_fly', arr: 60 }, 60, PX + 8), y: 20 });
+  enemy.flight = { x: PX + 8, y: GROUND - 20, vx: -100, vy: 0, at: 60, floor: GROUND };
+  game.s.enemies = [enemy];
+  game.s.p.y = GROUND - 35;
+  game.s.p.vy = 160;
+  const hp = game.s.hp;
+
+  game.update(60.05, 0.05);
+
+  assert.ok(game.s.hp < hp);
+  assert.notEqual(enemy.dead, true);
+  assert.equal(game.s.score, 0);
+  assert.ok(game.s.pops.every(({ txt }) => txt !== 'PERFECT!'));
+});
+
+test('attacks still score when they defeat an enemy', () => {
+  const game = new Game({ sfx() {} });
+  game.s.lastT = 60;
+  game.s.p.x = PX;
+  game.s.p.y = GROUND;
+  const enemy = createEnemy({ type: 'thug', arr: eventArrival({ type: 'thug', arr: 60 }, 60, PX + 10) });
+  game.s.enemies = [enemy];
+
+  game.attack();
+
+  assert.equal(enemy.dead, true);
+  assert.ok(game.s.score > 0);
+});

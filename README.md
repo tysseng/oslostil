@@ -87,17 +87,22 @@ Moving backward uses the current scroll speed plus 80 px/s, so you can move left
 
 At Sandvika you can land on the ticket-machine tops, walk across them, and jump off. They carry you with the platform scroll. Victoria stops being a platform when she wakes and joins the group.
 
+Buses and trains at Sandvika are shaded, with their normal colors showing through cones of light from the terminal and station canopy lamps.
+
 Consecutive airborne stomps multiply the stomp award by ×1, ×2, ×3, and so on, including mixed suitcase/pigeon/drone chains. This stacks with combo and PERFECT bonuses. Landing on the ground or a tram roof, or taking damage, resets the bounce multiplier; sliding and ordinary attacks do not receive it.
 
 ## Level editor
 
 Click **Level editor** on the title screen to edit the bundled layout. Scrub **Song position** to reach any part of the level; the scene stays frozen while editing.
 
+Use the **Asset placement** and **Asset dashboard** tabs to switch tools. The centered **Download**, **Import** and **Use default** action group applies to the selected tab, between the tabs and **Play level** / **Exit**. **Valkyrien** is in the placement tab's **Levels** row.
+
 The timeline's **LEVELS** row and the editor's **Levels** buttons jump to exact scene transitions (Sandvika, Glitch, Neon Oslo, British Oslo, Tokyoslo, Kollektivkaos and Boss). The original music jump buttons keep their lead-in timings.
 
 - Drag an existing item to move it, or right-click it to delete it.
 - Select a sprite in the visual palette, then click empty space to place copies. The selected tool stays active; **Move** or **Esc** stops placing. Existing items remain draggable with any tool selected.
 - The **Vehicles** palette includes the neon Countach and Testarossa as harmless, non-standable scenery, with their glow rendered behind them.
+- The tomato soup train is harmless scenery fixed relative to the station canopy. It scrolls with the canopy and receives its ceiling lighting.
 - The **Backgrounds** palette includes the SHORTSH/FT dealership and the Knowit, Entur and Bekk buildings. The dealership has a walkable roof and spotlights that shine over the players; the other buildings scroll more slowly and sit behind it.
 - **Play level** starts the edited level from the beginning. **Back to editor** returns to the editing position.
 - Changes save automatically in this browser and are used for subsequent games, including after reload. They do not change the repository or other browsers.
@@ -105,7 +110,13 @@ The timeline's **LEVELS** row and the editor's **Levels** buttons jump to exact 
 - To make a downloaded layout the default for everyone, replace **`src/level.json`** with that file, then rebuild/deploy. The file contains all 350 original items with their exact timings and ships bundled with both builds (no server needed). The layout is a JSON array; `[]` means an empty level.
 - **Use default level** discards your browser-local draft and loads the bundled default. Use this after publishing a new default if your browser still has an older draft; existing drafts otherwise take precedence.
 
-The editor covers enemies, pickups, hazards and rideable trams, not background scenery, companions or the scripted boss.
+**Asset dashboard** switches the palette to editable tables for enemies/hazards, pickable assets and stationary assets. Enemy walking speed, base kill points and contact damage apply immediately to all instances. Own speed is added to world scrolling and speed changes also affect manually positioned items; zero own speed still scrolls with the world. Ghost speed controls their pursuit limit and drift adjustment. Combo/PERFECT bonuses remain, and friend assists retain their reduced awards. Pickups expose points, healing, ammo and triple-throw duration; health-pickup points are awarded at full health, and PERFECT neon hearts retain full healing. Stationary assets expose own speed, contact damage and a once-per-item contact reward (the vintage scale awards on landing).
+
+Each dashboard row shows the matching sprite preview beside its name, using the same artwork as the editor palette. Assets with no damage or reward (points, healing, ammo or power-up duration) are hidden, including decorative backgrounds and harmless platforms. This only filters the dashboard; the level palette and saved stats remain unchanged.
+
+Stats automatically save in this browser independently of the level layout. **Download asset stats** / **Import asset stats** export and validate `asset-stats.json`; **Use default asset stats** discards only the stats draft. To publish stats, replace **`src/asset-stats.json`** and rebuild/deploy. Its format is `{ "version": 1, "assets": { "thug": { "speed": 30, "points": 120, "damage": 1 } } }`; omitted assets/fields inherit the existing gameplay defaults. Scripted boss rewards and seagull-dropping damage are unchanged.
+
+The editor covers enemies, pickups, hazards, vehicles and selected scenery, but not companions or the scripted boss.
 
 ## Layout
 
@@ -117,6 +128,8 @@ src/timeline.ts            song sections, lyric timings, banners, ninja/colour-c
 src/schedule.ts            enemy types and sprite metadata
 src/level.ts               shared level validation and bundled-default loading
 src/level.json             complete published level layout
+src/asset-stats.ts          shared asset tuning, defaults and JSON validation
+src/asset-stats.json        published asset-stat overrides
 src/state.ts               game state types
 src/game.ts                rules: physics, combat, scoring, keyboard
 src/audio.ts               song playback (the master clock) and sound effects
@@ -127,6 +140,7 @@ src/render/screens.ts      game frame + HUD, title, pause and win screens
 src/ui/subtitles.ts        HTML lyric layer over the canvas
 src/ui/devpanel.ts         dev mode panel
 src/ui/editor.ts           level editor, item palette and browser-local layout saving
+src/ui/asset-dashboard.ts  runtime asset tables and browser-local stats saving
 src/ui/highscores.ts       three-letter initials entry and browser-local top ten scores
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)

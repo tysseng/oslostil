@@ -1,7 +1,8 @@
 import { BACKGROUND_BUILDING_LIFT, BEAT, GROUND, PH, PLAYER_MAX_HP, PX, W, rng } from './config';
-import { SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
+import { VICE, SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TOMATO_TRAIN_WAIT, TRAIN_WHEEL_OFFSET, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
 import { loadDefaultLevel } from './level';
-import { sectionAt } from './timeline';
+import { ASSET_STATS, speedAdjustment } from './asset-stats';
+import { scrollAt, sectionAt, STATION_ROOF_PARALLAX } from './timeline';
 import type { ValkyrienState } from './valkyrien';
 import { VALKYRIEN_CEILING, VALKYRIEN_FLOOR } from './valkyrien';
 
@@ -20,9 +21,12 @@ export interface Enemy extends ScheduledEvent {
   dropIn?: number;
   crumbledAt?: number;
   weighed?: boolean;
+  contactRewarded?: boolean;
   dead?: boolean;
   gone?: boolean;
   ghost?: { x: number; base: number; vx: number; following: boolean; gaveUp?: boolean };
+  vice?: { x: number; throwAt: number; released: boolean };
+  flight?: { x: number; y: number; vx: number; vy: number; at: number; floor: number };
 }
 
 export interface Star { x: number; y: number; vx: number; vy: number; a: number; ninja: boolean; gone?: boolean }
@@ -127,16 +131,23 @@ export interface GameState {
   best?: number;
 }
 
-export const eventSpeed = (e: ScheduledEvent): number => {
+const speedFactor = (e: ScheduledEvent): number =>
+  e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : 1;
+export const authoredEventSpeed = (e: ScheduledEvent): number => {
   const speed = sectionAt(e.arr).speed + TYPES[e.type].own;
   if ((isHighrise(e.type) && e.rel === speed * 0.6) || (isDealership(e.type) && e.rel === speed * 0.75)) return speed * 0.35;
-  return e.rel ?? speed * (e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : 1);
+  return e.rel ?? speed * speedFactor(e);
+};
+export const eventSpeed = (e: ScheduledEvent): number => {
+  const speed = authoredEventSpeed(e) + speedAdjustment(e.type) * speedFactor(e);
+  return speed > 0 ? speed : 1;
 };
 const movementSpeed = (e: ScheduledEvent): number =>
-  (e.y ?? 0) < 0 ? (isWallPoster(e.type) ? 145 * 0.85 : 145)
+  (e.y ?? 0) < 0 ? Math.max(1, 145 + speedAdjustment(e.type)) * (isWallPoster(e.type) ? 0.85 : 1)
   : eventSpeed(e) * (isTree(e.type) ? 0.5 + treeDepth(e) * 0.25 : 1);
 export const spawnTime = (e: ScheduledEvent): number =>
-  e.arr - (W + (isSkyline(e.type) ? SKYLINES[e.type].w / 2 + SKYLINES[e.type].windows.light.padding : isFillerSkyline(e.type) ? FILLER_SKYLINES[e.type].w / 2 : isDealership(e.type) ? DEALERSHIP.w / 2 + DEALERSHIP.light.padding : isHighrise(e.type) ? HIGHRISES[e.type].w / 2 + HIGHRISES[e.type].light.padding : 100) - PX + (e.type === 'blob_hop' ? 40 * BEAT : 0)) / movementSpeed(e) - (e.type === 'tram' ? TRAM_WARN : 0);
+  e.type === 'tomato_train' ? -Infinity
+    : e.arr - (W + (isSkyline(e.type) ? SKYLINES[e.type].w / 2 + SKYLINES[e.type].windows.light.padding : isFillerSkyline(e.type) ? FILLER_SKYLINES[e.type].w / 2 : isDealership(e.type) ? DEALERSHIP.w / 2 + DEALERSHIP.light.padding : isHighrise(e.type) ? HIGHRISES[e.type].w / 2 + HIGHRISES[e.type].light.padding : 100) - PX + (e.type === 'blob_hop' ? ASSET_STATS.blob_hop.speed / (5 / 8) * BEAT : 0)) / movementSpeed(e) - (e.type === 'tram' ? TRAM_WARN : 0);
 
 export const enemyExitX = (e: ScheduledEvent): number =>
   e.type === 'tram' ? -TYPES.tram.w - 20 : isSkyline(e.type) ? -SKYLINES[e.type].w / 2 - SKYLINES[e.type].windows.light.padding : isFillerSkyline(e.type) ? -FILLER_SKYLINES[e.type].w / 2 : -120;
@@ -163,9 +174,18 @@ export function createState(events: ScheduledEvent[] = loadDefaultLevel()): Game
   };
 }
 
+function tomatoTrainX(e: Enemy, t: number, bgx?: number): number {
+  const stop = (e.departAt ?? e.arr + TOMATO_TRAIN_WAIT) - TOMATO_TRAIN_WAIT;
+  const anchor = e.trainX ?? PX + (e.arr - stop) * e.rel;
+  return anchor - ((bgx ?? scrollAt(t)) - (e.trainScroll ?? scrollAt(stop))) * STATION_ROOF_PARALLAX;
+}
+
 /** Where an enemy is on screen at song time t. */
-export const enemyX = (e: Enemy, t: number): number => e.ghost?.x ?? PX + (e.arr - t) * e.rel
-  + (e.type === 'blob_hop' && e.y >= 0 ? 40 * (hopTravel(e, e.arr) - hopTravel(e, t) - 5 / 8 * (e.arr - t)) : 0);
+export const enemyX = (e: Enemy, t: number, bgx?: number): number => e.flight ? e.flight.x + e.flight.vx * Math.max(0, t - e.flight.at)
+  : e.vice ? e.vice.x - e.rel * Math.max(0, t - e.vice.throwAt - VICE.vice_thrower.anims.throw.length / VICE.vice_thrower.fps.throw)
+  : e.type === 'tomato_train' ? tomatoTrainX(e, t, bgx)
+  : e.ghost?.x ?? PX + (e.arr - t) * e.rel
+  + (e.type === 'blob_hop' && e.y >= 0 ? ASSET_STATS.blob_hop.speed / (5 / 8) * (hopTravel(e, e.arr) - hopTravel(e, t) - 5 / 8 * (e.arr - t)) : 0);
 
 function hopTravel(e: ScheduledEvent, t: number): number {
   const period = BEAT / (e.hop === 'double' ? 2 : 1), cycles = (t - PH) / period;
@@ -194,7 +214,12 @@ export const enemyBodyHeight = (e: Enemy, t: number): number =>
   e.type === 'blob_hop' ? hopPose(e, t).h : e.type === 'board_broken' ? boardTop(e, t) : TYPES[e.type].h;
 
 export function eventArrival(e: ScheduledEvent, t: number, x: number): number {
-  const base = t + (x - PX) / createEnemy(e).rel;
+  const rel = createEnemy(e).rel;
+  if (e.type === 'tomato_train') {
+    const stop = (e.departAt ?? e.arr + TOMATO_TRAIN_WAIT) - TOMATO_TRAIN_WAIT;
+    return stop + (x - PX) / rel;
+  }
+  const base = t + (x - PX) / rel;
   if (e.type !== 'blob_hop') return base;
   let low = base - BEAT, high = base + BEAT;
   for (let i = 0; i < 40; i++) {
@@ -207,6 +232,11 @@ export function eventArrival(e: ScheduledEvent, t: number, x: number): number {
 
 /** Song-time flight, seeded from the authored position rather than frame/update order. */
 export function enemyHeight(e: Enemy, t: number): number {
+  if (e.flight) {
+    const age = Math.max(0, t - e.flight.at);
+    return GROUND - (e.flight.y + e.flight.vy * age + 450 * age * age);
+  }
+  if (e.type === 'tomato_train') return e.y - TRAIN_WHEEL_OFFSET;
   if (isBackgroundBuilding(e.type)) return e.y + BACKGROUND_BUILDING_LIFT - (isHighrise(e.type) || isDealership(e.type) ? 8 : 0);
   if (isGhost(e.type)) {
     if (e.ghost) return GROUND - e.ghost.base;

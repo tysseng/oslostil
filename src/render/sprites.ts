@@ -1,6 +1,6 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TRAM_PPM, type SheetKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, TRAM_PPM, type SheetKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
 import { drawSkyline } from './barcode';
@@ -9,7 +9,7 @@ import { boardFrame, enemyHeight, enemyX, hopPose, type BlobPop, type Enemy, typ
 import { ribbonLength, ribbonPoints } from '../rainbow';
 import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn } from '../ninjas';
 import { PASSENGER_CELL_W, PASSENGER_CELL_H, PASSENGERS, isPassenger, passengerColumn } from '../passengers';
-import { R, canvas, ctx, drawVehicle, horizontalBounds, loadImage, ready, text, meta, HIRES_PPM } from './draw';
+import { R, canvas, ctx, drawVehicle, horizontalBounds, loadImage, ready, text } from './draw';
 
 import friendUrl from '../../assets/sprites/friend.png';
 import victoriaUrl from '../../assets/sprites/victoria.png';
@@ -19,6 +19,9 @@ import { drawGhost } from './ghost';
 import { isStationAsset } from '../schedule';
 import { drawStationAsset } from './station-assets';
 import { drawNeonCar } from './neon-cars';
+import { drawNeonStreetProp } from './neon-street-props';
+import { isVice } from '../schedule';
+import { drawVice } from './vice';
 import propsUrl from '../../assets/sprites/props.png';
 import lampsUrl from '../../assets/sprites/lamps.png';
 import lightsUrl from '../../assets/sprites/lamps-light.png';
@@ -31,9 +34,15 @@ import boardUrl from '../../assets/sprites/board-broken.png';
 import boardLightUrl from '../../assets/sprites/board-broken-light.png';
 import powerupsUrl from '../../assets/sprites/powerups.png';
 import powerupLightsUrl from '../../assets/sprites/powerups-light.png';
-import tramUrl from '../../assets/vehicles/hires/tram-new.png';
-import neonTramUrl from '../../assets/vehicles/hires/tram-neon.png';
+import tramUrl from '../../assets/vehicles/pixel/tram-new.png';
+import tramLightUrl from '../../assets/vehicles/pixel/tram-new-light.png';
+import tramMeta from '../../assets/vehicles/pixel/tram-new.json';
+import neonTramUrl from '../../assets/vehicles/pixel/tram-neon.png';
+import neonTramLightUrl from '../../assets/vehicles/pixel/tram-neon-light.png';
 import tokyoTramUrl from '../../assets/vehicles/hires/tram-tokyo.png';
+import tomatoTrainUrl from '../../assets/vehicles/pixel/local-train-tomato-soup.png';
+import tomatoTrainGlowUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-glow.png';
+import tomatoTrainLightUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-light.png';
 import { COLOR_T, sectionAt } from '../timeline';
 import bossUrl from '../../assets/sprites/kaostrikken.png';
 import bossMeta from '../../assets/sprites/kaostrikken.json';
@@ -215,17 +224,47 @@ export function drawRainbowMachine(r: RainbowState, t: number, mood: Mood): void
 }
 
 /**
- * The bidirectional light-blue tram (hi-res master tram-new.png) at TRAM_PPM, without mirroring.
- * x = leading end (left end), wheels on y.
+ * The light-blue tram as a pixel sprite (tools/vehicles/pixel_trams.py, assets/vehicles/pixel/): 1 image px =
+ * 1 game px, drawn unsmoothed at whole game px, front (head lamp, «13» sign) on the left.
+ * x = leading end (left end), wheels on y. Neon Oslo uses the cyan/pink recolour of the same sprite.
+ * Each has a light layer (head and tail lamps), padded tramMeta.light.padding px, drawn with `screen`.
  */
-const TRAM_IMG = loadImage(tramUrl);
-const NEON_TRAM_IMG = loadImage(neonTramUrl);
-/** Tokyoslo's two-car green-and-cream tram (tools/vehicles/trams.py): same size, so the same physics. */
+const TRAM_IMG = loadImage(tramUrl), TRAM_LIGHT = loadImage(tramLightUrl);
+const NEON_TRAM_IMG = loadImage(neonTramUrl), NEON_TRAM_LIGHT = loadImage(neonTramLightUrl);
+/** Tokyoslo's two-car green-and-cream tram (tools/vehicles/trams.py, hi-res, drawn smoothly): same size, so the same physics. */
 const TOKYO_TRAM_IMG = loadImage(tokyoTramUrl);
+const TOMATO_TRAIN_IMG = loadImage(tomatoTrainUrl), TOMATO_TRAIN_GLOW = loadImage(tomatoTrainGlowUrl), TOMATO_TRAIN_LIGHT = loadImage(tomatoTrainLightUrl);
+
+export function drawTomatoTrain(e: Enemy, x: number, t: number, lights = false): void {
+  const left = Math.round(x - TOMATO_TRAIN.w / 2), top = Math.round(GROUND - enemyHeight(e, t)) - TOMATO_TRAIN.h;
+  ctx.save();
+  ctx.translate(2 * left + TOMATO_TRAIN.w, 0);
+  ctx.scale(-1, 1);
+  if (lights) {
+    ctx.globalCompositeOperation = 'screen';
+    if (ready(TOMATO_TRAIN_GLOW)) ctx.drawImage(TOMATO_TRAIN_GLOW, left - TOMATO_TRAIN.glow.padding, top - TOMATO_TRAIN.glow.padding);
+    if (ready(TOMATO_TRAIN_LIGHT)) ctx.drawImage(TOMATO_TRAIN_LIGHT, left - TOMATO_TRAIN.light.padding, top - TOMATO_TRAIN.light.padding);
+  } else if (ready(TOMATO_TRAIN_IMG)) ctx.drawImage(TOMATO_TRAIN_IMG, left, top);
+  ctx.restore();
+}
+const isTokyoTram = (e: Enemy): boolean => e.arr >= COLOR_T; // trams due after 1:42 are Tokyoslo trams
 
 function drawTram(x: number, y: number, t: number, tokyo = false): void {
   if (x > W && Math.floor(t * 8) % 2) text('!', W - 12, GROUND - 52, '#ff4040', 16); // warning before it rolls in
-  drawVehicle(sectionAt(t).scene === 'neon' ? NEON_TRAM_IMG : tokyo ? TOKYO_TRAM_IMG : TRAM_IMG, x, y, TRAM_PPM);
+  if (tokyo) { drawVehicle(TOKYO_TRAM_IMG, x, y, TRAM_PPM); return; }
+  const img = sectionAt(t).scene === 'neon' ? NEON_TRAM_IMG : TRAM_IMG;
+  if (ready(img)) ctx.drawImage(img, Math.round(x), Math.round(y) - img.naturalHeight);
+}
+
+/** The pixel tram's lamp light, in front of the characters (screen blend). */
+function drawTramLight(e: Enemy, x: number, t: number): void {
+  if (isTokyoTram(e)) return;
+  const img = sectionAt(t).scene === 'neon' ? NEON_TRAM_LIGHT : TRAM_LIGHT, pad = tramMeta.light.padding;
+  if (!ready(img)) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(img, Math.round(x) - pad, Math.round(GROUND - enemyHeight(e, t)) - tramMeta.h - pad);
+  ctx.restore();
 }
 
 /** Enemies, obstacles, pickups and boss shots: one sheet row per kind (tools/sprites/enemies.py). */
@@ -238,24 +277,26 @@ const LAMP_IMAGE = loadImage(lampsUrl), LIGHT_IMAGE = loadImage(lightsUrl);
 export function drawLampLights(enemies: Enemy[], t: number): void {
   ctx.save();
   const bounds = horizontalBounds(), transform = ctx.getTransform(), top = -transform.f / transform.d;
-  if (ready(TRAM_IMG)) {
-    const [, , width, height] = meta(TRAM_IMG).box, scale = TRAM_PPM / HIRES_PPM;
-    for (const e of enemies) {
-      if (e.dead || e.type !== 'tram') continue;
-      ctx.beginPath();
-      ctx.rect(bounds.left, top, bounds.right - bounds.left, canvas.height / transform.d);
-      ctx.rect(enemyX(e, t), GROUND - e.y - height * scale, width * scale, height * scale);
-      ctx.clip('evenodd');
-    }
+  for (const e of enemies) { // street-lamp light doesn't fall on the tram's side (pixel and Tokyoslo trams are the same size)
+    if (e.dead || e.type !== 'tram') continue;
+    ctx.beginPath();
+    ctx.rect(bounds.left, top, bounds.right - bounds.left, canvas.height / transform.d);
+    ctx.rect(Math.round(enemyX(e, t)), Math.round(GROUND - e.y) - tramMeta.h, tramMeta.w, tramMeta.h);
+    ctx.clip('evenodd');
   }
   for (const e of enemies) if (!e.dead) drawLampLight(e, enemyX(e, t), t);
   ctx.restore();
+  for (const e of enemies) if (!e.dead && e.type === 'tram') drawTramLight(e, enemyX(e, t), t);
 }
 const NINJA_IMAGE = loadImage(ninjasUrl), THUG_IMAGE = loadImage(thugsUrl), PASSENGER_IMAGE = loadImage(passengersUrl);
 const PROP_LIGHT_IMAGE = loadImage(propLightsUrl), TREE_IMAGE = loadImage(treesUrl);
 
 /** Light from lamps and lit props (the dusk kiosk), drawn in front of the characters. */
 export function drawLampLight(e: Enemy, x: number, t = 0): void {
+  if (e.type === 'vice_scooter') {
+    drawVice(e.type, e, x, GROUND - enemyHeight(e, t), t, true);
+    return;
+  }
   if (isPowerup(e.type)) {
     if (!ready(POWERUP_LIGHT)) return;
     const sp = POWERUPS[e.type], C = SHEET_CELL, frame = Math.floor(t * sp.fps) % sp.frames;
@@ -305,6 +346,15 @@ export function drawBlobPop(pop: BlobPop): void {
 
 export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; y: number }): void {
   const y = GROUND - enemyHeight(e, t);
+  if (e.type === 'tomato_train') {
+    drawTomatoTrain(e, x, t);
+    drawTomatoTrain(e, x, t, true);
+    return;
+  }
+  if (isVice(e.type)) {
+    drawVice(e.type, e, x, y, t);
+    return;
+  }
   if (isDealership(e.type)) {
     drawDealership(x, y);
     return;
@@ -325,6 +375,10 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
     drawNeonCar(e.type, x, y);
     return;
   }
+  if (isNeonStreetProp(e.type)) {
+    drawNeonStreetProp(e.type, x, y);
+    return;
+  }
   if (isStationAsset(e.type)) {
     drawStationAsset(e.type, x, y);
     return;
@@ -341,7 +395,7 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
     if (ready(POWERUP_IMAGE)) ctx.drawImage(POWERUP_IMAGE, frame * C, sp.row * C, C, C, Math.round(x - C / 2), Math.round(y) - C, C, C);
     return;
   }
-  if (e.type === 'tram') { drawTram(x, y, t, e.arr >= COLOR_T); return; } // trams due after 1:42 are Tokyoslo trams
+  if (e.type === 'tram') { drawTram(x, y, t, isTokyoTram(e)); return; }
   if (e.type === 'board_broken') {
     const [w, h] = BROKEN_BOARD.cell;
     if (ready(BOARD_IMAGE)) ctx.drawImage(BOARD_IMAGE, boardFrame(e, t) * w, 0, w, h, Math.round(x - w / 2), Math.round(y - h), w, h);

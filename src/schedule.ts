@@ -11,6 +11,8 @@ import conductorGhostJson from '../assets/sprites/ghost-slime.json';
 import stationAssetsJson from '../assets/sprites/station-assets.json';
 import countachJson from '../assets/sprites/neon-countach.json';
 import testarossaJson from '../assets/sprites/neon-testarossa.json';
+import neonStreetPropsJson from '../assets/sprites/neon-street-props.json';
+import viceJson from '../assets/sprites/vice.json';
 import dealershipJson from '../assets/backgrounds/neon-dealership.json';
 import highriseJson from '../assets/backgrounds/neon-highrise-1.json';
 import enturHighriseJson from '../assets/backgrounds/neon-highrise-2.json';
@@ -22,6 +24,7 @@ import postgiroJson from '../assets/backgrounds/postgiro-skyline.json';
 import fillerSkyline1Json from '../assets/backgrounds/filler-skyline-1.json';
 import fillerSkyline2Json from '../assets/backgrounds/filler-skyline-2.json';
 import fillerSkyline3Json from '../assets/backgrounds/filler-skyline-3.json';
+import tomatoTrainJson from '../assets/vehicles/pixel/local-train-tomato-soup.json';
 import { NINJAS, THUGS, type NinjaKind, type ThugKind } from './ninjas';
 import { PASSENGERS, type PassengerKind } from './passengers';
 
@@ -33,7 +36,7 @@ export const STATION_ASSETS = stationAssetsJson;
 export type StationAssetKind = keyof typeof STATION_ASSETS;
 export const isStationAsset = (kind: EnemyKind): kind is StationAssetKind => Object.hasOwn(STATION_ASSETS, kind);
 export const isWallPoster = (kind: EnemyKind): boolean => isStationAsset(kind) && STATION_ASSETS[kind].wall;
-export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' ? 1 : isStationAsset(kind) || isNeonCar(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' ? 0 : 2;
+export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
 export const BROKEN_BOARD = boardJson;
 export const BLOB_HOP = sheetJson.blob_hop;
 export const GHOST = ghostJson;
@@ -56,9 +59,16 @@ export const PROPS = propsJson;
 export const PROP_CELL_W = 112, PROP_CELL_H = 64;
 export const isProp = (kind: EnemyKind): kind is PropKind => Object.hasOwn(PROPS, kind);
 
+export const NEON_STREET_PROPS = neonStreetPropsJson;
+export type NeonStreetPropKind = keyof typeof NEON_STREET_PROPS;
+export const isNeonStreetProp = (kind: EnemyKind): kind is NeonStreetPropKind => Object.hasOwn(NEON_STREET_PROPS, kind);
+
 export const NEON_CARS = { neon_countach: countachJson, neon_testarossa: testarossaJson };
 export type NeonCarKind = keyof typeof NEON_CARS;
 export const isNeonCar = (kind: EnemyKind): kind is NeonCarKind => Object.hasOwn(NEON_CARS, kind);
+export const VICE = viceJson;
+export type ViceKind = keyof typeof VICE;
+export const isVice = (kind: EnemyKind): kind is ViceKind => Object.hasOwn(VICE, kind);
 export const DEALERSHIP = dealershipJson;
 export const isDealership = (kind: EnemyKind): kind is 'neon_dealership' => kind === 'neon_dealership';
 export const HIGHRISES = { neon_highrise_1: highriseJson, neon_highrise_2: enturHighriseJson, neon_highrise_3: bekkHighriseJson };
@@ -79,8 +89,9 @@ export const isBackgroundBuilding = (kind: EnemyKind): kind is 'neon_dealership'
   isDealership(kind) || isHighrise(kind) || isSkyline(kind) || isFillerSkyline(kind);
 
 export type EnemyKind =
+  | ViceKind
   | 'suitcase' | 'snow' | 'pigeon' | 'ticket' | 'blob' | 'blob_hop' | 'board_broken' | 'ninja' | 'drone' | 'gull' | 'ghost'
-  | 'tram' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
+  | 'tram' | 'tomato_train' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
 
 /** One row of the enemy sprite sheet (assets/sprites/enemies.png, 32 × 32 bottom-centred cells). */
 export interface SheetRow {
@@ -94,7 +105,7 @@ export interface SheetRow {
   dy?: number;
 }
 /** Enemies and pickups use this sheet; trams and props have separate artwork. */
-export type SheetKind = Exclude<EnemyKind, GhostKind | 'tram' | 'board_broken' | PowerupKind | PropKind | LampKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
+export type SheetKind = Exclude<EnemyKind, ViceKind | GhostKind | 'tram' | 'tomato_train' | 'board_broken' | PowerupKind | PropKind | LampKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
 export const SHEET: Record<SheetKind, SheetRow> = sheetJson;
 export const SHEET_CELL = 32;
 
@@ -128,6 +139,10 @@ export const TRAM_OWN = 40;
 export const TRAM_EDGE = 8;
 /** seconds of «!» warning before the nose enters the screen */
 export const TRAM_WARN = 1.2;
+export const TOMATO_TRAIN = tomatoTrainJson;
+/** Distance from the train's wheel bottoms to the platform surface. */
+export const TRAIN_WHEEL_OFFSET = TOMATO_TRAIN.ppm * 0.875;
+export const TOMATO_TRAIN_WAIT = 2;
 
 /** Solid, harmless scenery types for every entry of a props/lamps/trees JSON table. */
 function scenery<K extends string>(table: Record<K, { w: number; h: number }>): Record<K, EnemyType> {
@@ -139,6 +154,9 @@ function scenery<K extends string>(table: Record<K, { w: number; h: number }>): 
 const fromSheet = (k: SheetKind, rest: Omit<EnemyType, 'w' | 'h'>): EnemyType => ({ w: SHEET[k].w, h: SHEET[k].h, ...rest });
 
 export const TYPES: Record<EnemyKind, EnemyType> = {
+  vice_thrower: { w: VICE.vice_thrower.w, h: VICE.vice_thrower.h, y: 0, hp: 2, own: 25 },
+  vice_scooter: { w: VICE.vice_scooter.w, h: VICE.vice_scooter.h, y: 0, hp: 2, own: 80 },
+  suitcase_fly: { w: VICE.suitcase_fly.w, h: VICE.suitcase_fly.h, y: 40, hp: 1, own: 90 },
   suitcase: fromSheet('suitcase', { y: 0, hp: 1, own: 0 }),
   snow: fromSheet('snow', { y: 0, hp: 1, own: 0 }),
   pigeon: fromSheet('pigeon', { y: 26, hp: 1, own: 40 }),
@@ -149,21 +167,22 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   ghost_conductor: { w: GHOSTS.ghost_conductor.w, h: GHOSTS.ghost_conductor.h, y: 30, hp: 2, own: 0 },
   blob_hop: fromSheet('blob_hop', { y: 0, hp: 1, own: 40 * 5 / 8 }),
   board_broken: { w: BROKEN_BOARD.w, h: Math.max(...BROKEN_BOARD.top), y: 0, hp: 0, own: 0, solid: true },
-  ninja: { ...NINJAS.kinds.ninja, y: 0, hp: 1, own: 50 },
-  ninja_oni: { ...NINJAS.kinds.ninja_oni, y: 0, hp: 2, own: 45 },
-  ninja_kasa: { ...NINJAS.kinds.ninja_kasa, y: 0, hp: 1, own: 60 },
-  thug: { ...THUGS.kinds.thug, y: 0, hp: 2, own: 40 },
-  punk: { ...THUGS.kinds.punk, y: 0, hp: 1, own: 55 },
-  tagger: { ...THUGS.kinds.tagger, y: 0, hp: 1, own: 50 },
+  ninja: { ...NINJAS.kinds.ninja, y: 0, hp: 1, own: 35 },
+  ninja_oni: { ...NINJAS.kinds.ninja_oni, y: 0, hp: 2, own: 30 },
+  ninja_kasa: { ...NINJAS.kinds.ninja_kasa, y: 0, hp: 1, own: 40 },
+  thug: { ...THUGS.kinds.thug, y: 0, hp: 2, own: 30 },
+  punk: { ...THUGS.kinds.punk, y: 0, hp: 1, own: 40 },
+  tagger: { ...THUGS.kinds.tagger, y: 0, hp: 1, own: 35 },
   /** the tagger in spray mode, painting the subway: stands still */
   tagger_spray: { w: THUGS.kinds.tagger.w, h: THUGS.kinds.tagger.h, y: 0, hp: 1, own: 0 },
-  adult: { ...PASSENGERS.kinds.adult, y: 0, hp: 2, own: 25 },
-  child: { ...PASSENGERS.kinds.child, y: 0, hp: 1, own: 35 },
-  senior: { ...PASSENGERS.kinds.senior, y: 0, hp: 2, own: 15 },
-  student: { ...PASSENGERS.kinds.student, y: 0, hp: 2, own: 25 },
+  adult: { ...PASSENGERS.kinds.adult, y: 0, hp: 2, own: 20 },
+  child: { ...PASSENGERS.kinds.child, y: 0, hp: 1, own: 5 },
+  senior: { ...PASSENGERS.kinds.senior, y: 0, hp: 2, own: 10 },
+  student: { ...PASSENGERS.kinds.student, y: 0, hp: 2, own: 15 },
   drone: fromSheet('drone', { y: 30, hp: 1, own: 30 }),
   gull: fromSheet('gull', { y: 30, hp: 1, own: 30 }),
   tram: { w: TRAM_LEN, h: TRAM_ROOF, y: 0, hp: 99, own: TRAM_OWN, solid: true },
+  tomato_train: { w: TOMATO_TRAIN.w, h: TOMATO_TRAIN.h, y: 0, hp: 0, own: 0, solid: true },
   bot: fromSheet('bot', { y: 0, hp: 2, own: 25 }),
   terminal: fromSheet('terminal', { y: 30, hp: 0, own: 0, pickup: true }),
   fire: fromSheet('fire', { y: 0, hp: 99, own: 0, solid: true }),
@@ -171,7 +190,7 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   shot: fromSheet('shot', { y: 6, hp: 1, own: 120 }),
   fireball: fromSheet('fireball', { y: 28, hp: 1, own: 120 }),
   // every prop, lamp and tree in its JSON becomes solid scenery (new art needs no code change)
-  ...scenery(PROPS), ...scenery(LAMPS), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS),
+  ...scenery(PROPS), ...scenery(LAMPS), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS), ...scenery(NEON_STREET_PROPS),
   ...scenery({ neon_dealership: DEALERSHIP }), ...scenery(HIGHRISES),
   ...scenery(SKYLINES),
   ...scenery(FILLER_SKYLINES),
@@ -191,6 +210,13 @@ export interface ScheduledEvent {
   /** Tree depth: 0 is farthest away, 1 is nearest. */
   depth?: number;
   hop?: 'low' | 'high' | 'double';
+  /** Song time at which a placed tomato train starts departing. */
+  departAt?: number;
+  /** Duration of the stop used to anchor the placed train. */
+  trainWait?: number;
+  /** Screen position and background scroll at placement. */
+  trainX?: number;
+  trainScroll?: number;
 }
 
 export function treeDepth(e: ScheduledEvent): number {

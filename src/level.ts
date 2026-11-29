@@ -1,7 +1,7 @@
 import { GROUND, PX } from './config';
 import { VALKYRIEN_DEPTH, stationPlacement } from './valkyrien';
 import defaultLevel from './level.json';
-import { isBackgroundBuilding, isGhost, isStationAsset, isTree, treeDepth, TYPES, type EnemyKind, type ScheduledEvent } from './schedule';
+import { isBackgroundBuilding, isGhost, isStationAsset, isTree, treeDepth, TOMATO_TRAIN_WAIT, TYPES, type EnemyKind, type ScheduledEvent } from './schedule';
 
 function isKind(value: unknown): value is EnemyKind {
   return typeof value === 'string' && Object.hasOwn(TYPES, value);
@@ -12,6 +12,11 @@ function isEvent(value: unknown): value is ScheduledEvent {
   const e = value as Record<string, unknown>;
   if (!isKind(e.type) || typeof e.arr !== 'number' || !Number.isFinite(e.arr)) return false;
   if ((isGhost(e.type) || isStationAsset(e.type)) && (typeof e.y !== 'number' || e.y >= 0)) return false;
+  if (e.type === 'tomato_train' && (typeof e.departAt !== 'number' || !Number.isFinite(e.departAt) || (typeof e.y === 'number' && e.y < 0))) return false;
+  if (e.departAt !== undefined && (typeof e.departAt !== 'number' || !Number.isFinite(e.departAt))) return false;
+  if (e.trainWait !== undefined && (e.type !== 'tomato_train' || e.trainWait !== TOMATO_TRAIN_WAIT)) return false;
+  if (e.trainX !== undefined && (e.type !== 'tomato_train' || typeof e.trainX !== 'number' || !Number.isFinite(e.trainX))) return false;
+  if (e.trainScroll !== undefined && (e.type !== 'tomato_train' || typeof e.trainScroll !== 'number' || !Number.isFinite(e.trainScroll) || e.trainX === undefined)) return false;
   if (isBackgroundBuilding(e.type) && typeof e.y === 'number' && e.y < 0) return false;
   return (e.y === undefined || (typeof e.y === 'number' && Number.isFinite(e.y) && e.y >= -VALKYRIEN_DEPTH && e.y <= GROUND
       && (e.y >= 0 || stationPlacement(PX, GROUND - e.y, TYPES[e.type].w, TYPES[e.type].h, e.arr))))
@@ -27,8 +32,13 @@ export function parseLevel(value: unknown): ScheduledEvent[] {
   if (!Array.isArray(value) || !value.every(isEvent)) {
     throw new Error('Expected a JSON array of level items with a valid type, arrival time and optional height/speed.');
   }
-  return value.map(({ type, arr, y, rel, label, fromBoss, depth, hop }) => {
-    const e: ScheduledEvent = { type, arr, y, rel, label, fromBoss, hop };
+  return value.map(({ type, arr, y, rel, label, fromBoss, depth, hop, departAt, trainWait, trainX, trainScroll }) => {
+    const e: ScheduledEvent = { type, arr, y, rel, label, fromBoss, hop, departAt, trainX, trainScroll };
+    if (type === 'tomato_train') {
+      // Older drafts used a three-second stop and did not store its duration.
+      e.departAt = departAt! - (trainWait === undefined ? 3 - TOMATO_TRAIN_WAIT : 0);
+      e.trainWait = TOMATO_TRAIN_WAIT;
+    }
     if (isTree(type)) e.depth = treeDepth({ ...e, depth });
     return e;
   });

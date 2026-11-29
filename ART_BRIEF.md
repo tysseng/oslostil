@@ -27,6 +27,67 @@ The two sides meet in `ASSETS.md`:
 
 When a PNG in `assets/` changes, the running dev server reloads it straight away, with no code change.
 
+## How to make sprites for this game
+
+This chapter is the quick guide for anyone (human or AI) starting on new art. The rules below it give the details and the history.
+
+### Scale and pixels
+
+- **Screen:** 320 × 180 game px; the ground (walking surface) is at y = 150. The canvas is 4× bigger, but pixel sprites are drawn unscaled with no smoothing: 1 sprite pixel = 1 game pixel.
+- **Never scale a sprite to make it.** Draw on the pixel grid. To trace something from a photo, take the majority coverage per game pixel (hard edges) and pick tones from the photo's own shading.
+- **Girl scale:** the girls are 24 × 32 frames, the visible figure 30 px tall and 16–18 px wide, at about 19 px per metre. Everything that stands next to them is made at that scale.
+- **Heights so far:** bins 13–17, benches 17–18, recycling bin 36, phone booth 44, vending machines 43, kiosks/konbini 59–61, lamps 46–74, trees 63–97 px.
+- **Vehicles** are at other scales on purpose (hi-res SVG masters at 50 units/m, drawn smoothly at 10 px/m). Don't use them as the scale reference for sprites.
+
+### Jumping and standing
+
+- **Jump heights:** a single jump reaches about 50 px and a double jump about 85 px. Keep one-jump tops at 45 px or lower.
+- **`top`:** every prop has `top` in its JSON, the height of its walkable surface above the base. `top` 0 means not standable (lantern strings, neon signs, railings, bike racks).
+- **`top_span`:** lamps also have `top_span`, where on the lamp you can stand, relative to the pole.
+
+### Style
+
+- **Look:** cartoon pixel art like the girls: a 1 px outline tinted per material (a dark version of the colour it surrounds, not flat black), 3–4 tone shading lit from the top left, rich colour.
+- **Hand anti-aliasing:** in-between tones placed by hand on curves and corners, all opaque. Semi-transparent pixels only for water, spray, steam and smoke.
+- **Views:** props are seen from the front, vehicles from the side; statues and bikes may be in profile.
+- **Classic Oslo (level 4) is at night:** dark, low-contrast stone and iron, dim colours. Only lit things (lamps, windows, signs) are bright, and their light goes on the light sheet.
+- **Tokyoslo (after 1:42):** red lacquer, black, gold, paper lanterns, wood, and pink/cyan neon with invented glyph shapes (no real words).
+- **No real marks:** no company names or logos (Narvesen, Ruter, Vy, 7-Eleven, Red Cross …); invent a name drawn in pixels. The only exceptions are ones Joakim allows, such as the Entur logo.
+- **No font text:** any text is drawn in the pixels (3 × 5 pixel font) or as dots that read as writing.
+- **Characters:**
+  - enemies face left (they come towards the girls);
+  - enemy ninjas must look clearly different from the girls in ninja mode (navy, pink or purple scarf, ponytail).
+- **Animals and organic shapes:** ask Joakim for a reference photo and trace it; free-hand horses failed. Reference photos go in `tools/sprites/ref/`.
+
+### Light
+
+- **Separate sheet:** anything that glows gets its light on a separate sheet with the same grid (`lamps-light.png`, `props-light.png`). The game draws it in front of the characters with `screen` blending.
+- **Smooth, never dithered:** a gradient with softly blurred edges (Gaussian blur, no dither, no bands). The kinds so far: cones down from lamps, a radial glow round lanterns and globes, light rising from water, a pool on the ground.
+- **Room for the glow:** make the sprite's canvas wide enough that the glow isn't cut off at the edges.
+
+### Sheets and JSON
+
+- **Layout:** one kind per row and one column per animation frame, in fixed cells:
+  - enemies 32 × 32;
+  - ninjas, thugs and passengers 40 × 32;
+  - props 112 × 64;
+  - lamps 96 × 80, with the pole centred on x = 48;
+  - trees 100 × 100.
+- **Alignment:** sprites are bottom-aligned (base or feet on the bottom row) and horizontally centred.
+- **JSON fields:** per kind: `row`, `frames`, `fps`, and `w`, `h` (the visible size, used as the hitbox). Some kinds add `top`, `top_span`, `heads`, `dy`, `label` or `anims` (named lists of columns).
+- **No code needed:** a new prop, lamp or tree added to its JSON shows up in the game and the level editor automatically, and animated props play their frames. Anything else needs a code change.
+- **Colours:** transparent background; only the design's own colours, plus semi-transparent pixels for water and spray.
+
+### Workflow
+
+1. **Preview:** build and look at the result yourself before showing anyone.
+2. **Contact sheet:** send one per batch: the sprites ×3–4 with nearest-neighbour scaling and a girl for scale. Use a light background, plus a dark night strip with the light sheet composited for anything lit or night-coloured.
+3. **Copying from the cloud workspace to the Mac (AI sessions):**
+   - stage the outputs under a new, unique folder every time; re-using a staged path can silently write an old copy;
+   - after copying, verify on the Mac by comparing an MD5 of the pixel data (`Image.convert('RGBA').tobytes()`);
+   - don't run a generator on the Mac right after a copy, because the transfer may not have finished.
+4. **Paperwork:** update the status rows in `ASSETS.md` and add any new rules from Joakim to this file.
+
 ## Style rules (from Joakim's feedback)
 
 ### Everywhere
@@ -34,8 +95,13 @@ When a PNG in `assets/` changes, the running dev server reloads it straight away
 1. **No real company marks.** No Vy, Ruter, Flytoget, Sporveien or similar logos, and no «#» Ruter mark. Our own «VT» mark was also dropped because it doesn't scale. Vehicles carry **no logos at all**.
 2. **Side views only.** The front of a vehicle is never seen head-on, though a sloping or slanted nose is fine in profile.
 3. **Cartoon look:** clean shapes, a dark outline (`#151a22`) and simple two- or three-tone shading. Every detail should survive shrinking.
-4. **Trains and buses in the game use the hi-res masters for now** (`tools/vehicles/game_hd.py`), because Joakim found the pixel versions not good enough. When pixel versions are made later, they are **redrawn, never just scaled**. Shapes are re-rasterised on the pixel grid with no blending, details get fixed pixel sizes, and outlines are exactly 1 px. See `tools/vehicles/pixel_trains.py`. The approved Neon Oslo cars are separate, hand-drawn pixel sprites; see their style below.
-   - `tools/vehicles/pixelate.py` is a plain downscale. Use it for quick previews only, never for game sprites.
+4. **Pixel vehicles are drawn at 2× and delivered at 1×** (Joakim, 28 Nov; replaces the old «1 px outlines, no blending» rule and the parked `pixel_trains.py`). The first one is the new tram (`tools/vehicles/pixel_trams.py`); vehicles without a pixel version still use their hi-res masters, drawn smoothly.
+   - **Reinterpret, don't render:** take proportions, colours and features from the vector master and the photos, then redraw on the grid. Every detail (windows, doors, wheels, lamps, sign) gets a deliberate pixel size. `tools/vehicles/pixelate.py` is a plain downscale, for quick comparisons only.
+   - **2× master on a 2 px grid** (`tools/vehicles/pixel2x.py`): twice the in-game width and height; every horizontal and vertical edge on an even coordinate; outlines, panel lines and frames 2 px wide (one solid 1 px line after the reduction); smallest detail 2 × 2. Only curves and diagonals (wheels, noses, rounded corners, reflections) may cut a 2 × 2 block; `check_grid` enforces it.
+   - **Reduction:** 2 × 2 box average with premultiplied alpha, which gives the slight antialiasing on curves. No pixel may have alpha 1–63 (`check_haze`). Outline colour `INK` `#151a22`.
+   - **Files:** `assets/vehicles/pixel/<name>@2x.png` (master), `<name>.png` (1× game sprite, trimmed, wheel bottoms on the last row), `<name>.json` (`file`, `w`, `h`, `ppm`, `source`, `front`, `sign` [x, y, w, h], `roof`, `light`), and `<name>-light.png` when it has lamps.
+   - **Previews:** `tools/vehicles/pixel_preview.py` puts the 1× sprite (and its light layer) on a game snapshot of its scene at 3×, beside the hi-res master and the 2× master.
+   - The approved Neon Oslo cars are separate, hand-drawn pixel sprites; see their style below.
 
 ### Vehicles
 
@@ -44,15 +110,24 @@ When a PNG in `assets/` changes, the running dev server reloads it straight away
    - **Trains, subways and trams:** wheel sets (bogies) are drawn **behind** the body.
 6. **Doors** must never overlap a wheel or wheel arch, and **windows** must never sit behind a door or overlap each other. The generators check this with `check_clear`; keep using it.
 7. **No pantographs** on trains or trams for now, because they didn't look good.
-8. **Destination signs** use amber text: green buses display «230 ILA», red buses «130 SKØYEN» and the new tram «13 LILLEAKER».
+8. **Destination signs** use amber text: green buses display «230 ILA», red buses «130 SKØYEN». The new tram's pixel version shows **only «13»**, one line, on a small sign hung from the underside of the blue roof stripe (the vector master still says «13 LILLEAKER»). Sign text is hand-placed in the 3 × 5 pixel font, each stroke 1 game px.
+
+**Pixel vehicle details (Joakim, 28 Nov, from the new tram):**
+
+- **Front leads:** a vehicle that drives left has its front (head lamp, sign) on the left.
+- **Lamps** (from the photos): round-ish lamps low on each nose, **oval, taller than wide**, close to the ends: warm white at the front, red at the rear. They glow on a separate light layer (padded 16 px, `screen` blending), and the **rear glow is as strong as the front**; only the front gets a short beam ahead.
+- **Window reflections all lean the same way** along the whole vehicle (mirrored modules get their reflections flipped back).
+- **Neon Oslo recolour** (like `tools/vehicles/neon_tram.py`): blues become cyan `#2bf0ff`, yellow/amber accents (door rails, sign text) become pink `#ff2bd6`; the **front lamp is cyan and the rear lamp pink**, with matching light.
 
 ### Vehicle-specific fixes
 
 | Vehicle | Rule |
 |---|---|
-| New subway | **Steeply** slanted front and back in **body colour**, with no black cab end (see `inspiration/vehicles/subway new/tbane7.JPG`). The dark window band stops before the cab. All windows, cab windows included, are lit warm yellow from inside (`lit_window`). |
+| New subway | **Steeply** slanted front and back in **body colour**, with no black cab end (see `inspiration/vehicles/subway new/tbane7.JPG`). The dark window band stops before the cab. All windows, cab windows included, are lit warm yellow from inside (`lit_window`). **Pixel (29 Nov):** every lit pane glows (`subway-new-glow.png`, `screen`, drawn right after the train); window and door panes have all corners rounded, doors rounded top corners; the black outline runs down the vertical lower nose at both ends. No lamps or sign (the master has none). |
 | Old subway | Square ends, not a curved roof start or end. Window frames are black, not white. Blue window panels fill the space right up to the doors, and the single cab-end windows have blue panels too. These are **single-carriage units**: no gangways or connections between the cars. Windows, including those in the doors, are lit warm yellow like the new subway. |
+| Green local train | **Cab ends** (29 Nov): a dark grey area that keeps a constant distance from the nose outline (measured at right angles), flat top and bottom on the side-window band, rounded on the nose side; one small cab window, as tall as the side windows, starting where the curve ends, with reflections at the side windows' angle. **Doors** (pixel): the dark surround, the leaves and the panes have rounded top corners, and the panes are rounded at the bottom too. Oval lamps low on the noses (from the photos) with a light layer. Full recipe: `assets/vehicles/hires/local-train-green-pixel.md`. |
 | Articulated bus | The body extends about 2.5 m behind the rear wheel. |
+| Red and green buses (pixel, 29 Nov) | Continuous dark glazing with the vector's slanted reflections (no separate panes), **no destination sign**, and roof pods and doors (frame and each pane) with **rounded top corners**. The bus driving left is its own drawing of the **other side**: no doors, the window band runs on where they were, front on the left, at 0.8 × `BUS_PPM`. It has a head-lamp **light cone** ahead (down onto the road) and a red tail glow; its light layer is drawn right after the bus, **behind the other buses and all sprites**. |
 | Old bus | Dropped. |
 
 ### Enemies and pickups
@@ -72,6 +147,10 @@ When a PNG in `assets/` changes, the running dev server reloads it straight away
 - **Before ninja mode** the enemies are street thugs, not ninjas: a classic thug, a punk and a tagger. The tagger has a spray mode for the subway: pink spray, slightly transparent.
 - **The passengers** (they replace the ticket bot and its label) are ordinary people in normal clothes with **red glowing eyes**, like zombies or robots: an adult woman with yellow hair, a small child in a red cap, an old man with a rolled-up newspaper, and a teenager smoking a joint.
 - All are drawn by `tools/sprites/people.py` on the ninjas' skeleton (40 × 32 cells, facing left).
+
+### Miami-Vice enemies (Joakim, 28 Nov)
+
+Two enemies in white suits, Miami Vice style: pastel tee under an open white jacket, pale trousers (a shade darker than the jacket so the legs read), loafers with no socks, aviators. One rides a pink neon electric scooter (black body, pink neon tubes, glow on the light sheet); the other walks carrying a cyan hard-shell suitcase in his left (near) hand, in front of him, swinging it back and forth with the stride; he throws it with the same hand, throws it overhead, and the case flies spinning (8 frames, shading fixed to the screen). Sleeves stop near the wrist: pushed-up sleeves with long bare forearms read as stains at this scale. `tools/sprites/vice.py`.
 
 ### Tokyoslo tram (Joakim, 23 Nov)
 
@@ -144,7 +223,7 @@ Automat Victoria and the platform machines are seen from the front. They have **
 
 ### Neon Oslo sun (Joakim, 28 Nov)
 
-- Pixel art, 70 px across, centre at (160, 62); the landmark skylines overlap its lower part.
+- Pixel art, 60 px across (the original placeholder size), centre at (160, 62); the landmark skylines overlap its lower part.
 - Strong neon pink (no yellow or orange top) with a smooth vertical gradient, not posterised bands. The boss level gets a red version.
 - Five transparent stripes, starting above the centre, getting thicker going down; the lowest one runs all the way to the bottom of the disc. The sky gradient shows through the stripes untinted (no glow inside the circle).
 - Pronounced glow on a separate 16 px padded layer behind the disc, smooth (no rings, no dither).
@@ -161,6 +240,7 @@ Automat Victoria and the platform machines are seen from the front. They have **
 ### Files
 
 - **Hi-res vehicles:** `assets/vehicles/hires/<name>.svg` plus `.png`, with transparent backgrounds.
+- **Pixel vehicles:** `assets/vehicles/pixel/<name>@2x.png`, `<name>.png`, `<name>.json`, `<name>-light.png` (see rule 4).
 - **Hi-res landmarks:** `assets/landmarks/hires/<name>.svg` plus `.png` (approved: `<name>.v1.*`), drawn in metres, 10 SVG px/m, PNG 20 px/m, ground at the bottom, transparent background. Made by `python3 tools/landmarks/landmarks.py`.
 - **Game sprites:** `assets/sprites/<name>.png` with transparent backgrounds, using only the design's own colours (no blended edge pixels).
 
@@ -216,6 +296,7 @@ pip install pillow playwright && python -m playwright install chromium
 | `python3 tools/sprites/lamps.py` | street lamps + separate light sheet: roadside (1 and 2 arms), round globe, vintage lantern, subway |
 | `python3 tools/sprites/ninjas.py` | enemy ninjas sheet + JSON (three kinds, 14 frames each) |
 | `python3 tools/sprites/people.py` | thugs (+ tagger spray row) and zombie passengers, sheets + JSON |
+| `python3 tools/sprites/vice.py` | Miami-Vice enemies: suitcase thrower, scooter rider (+ light sheet), flying suitcase, `vice.json` |
 | `python3 tools/sprites/trees.py` | trees: three night trees for classic Oslo, two cherry trees for Tokyoslo |
 | `python3 tools/sprites/celebrate.py` | celebration sheets for the ending (girls in ninja outfits + Automat), from the girls' and Automat's own parts and palettes; never touches victoria.png/friend.png/automat.png |
 | `python3 tools/sprites/girls.py` | the girls' sheets (**overwrites** any hand edits to the PNGs) |
@@ -236,7 +317,7 @@ All generators run from the repo root and write into `assets/`.
 1. **Look at the photos** in `inspiration/…`. `.avif`, `.webp` and `.HEIC` can be converted with ffmpeg; make a contact sheet to see them.
 2. **Build the hi-res master,** render it, and look at the PNG yourself before showing anyone.
 3. **Show Joakim a preview image** on a light background. Expect concrete feedback, apply it, and add any new rule to this file.
-4. **Only when the code side asks for a sprite,** redraw it as pixel art at the requested scale. Use `pixel_trains.py` as the model, and put the pixel tool next to it, for example `pixel_buses.py`.
+4. **Pixel versions:** redraw at 2× on the 2 px grid with the helpers in `pixel2x.py` (rule 4), one script per family (`pixel_trams.py`, then `pixel_trains.py`, `pixel_buses.py`, `pixel_subways.py`), and show a `pixel_preview.py` contact sheet.
 5. **Update `ASSETS.md`:** set the status and fill in the file name and size.
 
 ## Where things stand (22 Nov 2026)

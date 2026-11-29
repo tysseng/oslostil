@@ -1,0 +1,15 @@
+{
+  "svg": "bus-red.svg",
+  "png": "bus-red.png",
+  "front": "right",
+  "units_per_m": 50,
+  "width": 600,
+  "ground_y": 262,
+  "sign": [
+    340,
+    124,
+    140,
+    24
+  ],
+  "note": "sign = [x, y, w, h] of the blank black destination box in SVG units (x from the rear/front body edge at 0, y down from the SVG origin; the body spans x 0..width, the wheel bottoms are at ground_y). The PNG is rendered at 2x with a 10-unit margin left and 40 units on top, so in PNG px: ((x + 10) * 2, (y + 40) * 2, w * 2, h * 2). The pixel sprites get their own sign rect in their json."
+}

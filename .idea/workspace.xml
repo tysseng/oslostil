@@ -7,126 +7,138 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Almost finished backgrounds for Neon oslo">
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-b9-windows-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-b9-windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-contact-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-skyline-glow-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-skyline-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-skyline-preview-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-skyline-preview.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-windows-contact-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/barcode-windows-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/eyes.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/filler-skylines-preview-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/filler-skylines-preview.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/landmark-silhouettes-instructions.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/landmark-skylines-preview-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/landmark-skylines-preview.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/next-chat-sun-prompt.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/sun-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Claude outputs/sun-preview.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/DEALERSHIP_DOWNSIZE_HANDOVER.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/NEON_ART_INSTRUCTIONS.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/barcode-skyline-windows-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/barcode-skyline-windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/barcode-skyline.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/barcode-skyline.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-1.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-2.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-2.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-3.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/filler-skyline-3.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/plaza-skyline-windows-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/plaza-skyline-windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/plaza-skyline.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/plaza-skyline.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/postgiro-skyline-pupil.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/postgiro-skyline-windows-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/postgiro-skyline-windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/postgiro-skyline.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/postgiro-skyline.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/radhuset-skyline-windows-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/radhuset-skyline-windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/radhuset-skyline.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/radhuset-skyline.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/sun-boss-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/sun-boss.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/sun-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/sun.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/sun.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/barcode.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/barcode.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/barcode.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/barcode.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/comparison-4x.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/dealership-beams.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/dealership-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/dealership.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/dealership.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/original-dealership-beams.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/original-dealership-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-dealership-small/original-dealership.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-bench-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-bench.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-bollards-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-bollards.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-lamp-post-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-lamp-post.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-street-props-contact-4x.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-street-props.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-sign-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/render/barcode.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/render/filler-skyline.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/background-building-lift.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/barcode-skyline.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/editor-drag.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/level-jumps.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/neon-background-depth.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/SKYLINES.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/barcode_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/filler_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/plaza_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/postgiro_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/radhuset_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/skyline_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/sun_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/neon_street_props_preview.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/references/neon-dealership-original-beams.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/references/neon-dealership-original-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/references/neon-dealership-original.png" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added asset dashboard">
+      <change afterPath="$PROJECT_DIR$/Claude outputs/green-train-cab-mask.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/green-train-cab-narrow-window.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/green-train-cab-window-moved.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/green-train-cab-windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/next-chat-pixel-vehicle-prompt.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/next-chat-pixel-vehicles-prompt.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b01-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b01-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b02-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b02-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b02-doors.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b03-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-b03-doors.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-handover.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-ingame-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-local-train-green-ingame.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b01-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b02-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b02-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b03-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b03-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b04-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b04-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b05-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b05-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b06-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b06-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b07-contact-1.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-b07-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-handover.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Claude outputs/pixel-tram-neon-b08-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/_build-src.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/_stage-green-train/proj.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/_stage_ts_b01/ts.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/old-pixel-trains/pixel_trains.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/stage-pixel-vehicles-b01/proj.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/_to_delete/stage-pixel-vehicles-b08/code.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-bench-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-bench.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-bollards-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-bollards.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-lamp-post-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-lamp-post.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-street-props.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-tram-shelter-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-tram-shelter-sign-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-tram-shelter.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trashcan-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trashcan.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/suitcase-fly.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/vice-scooter-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/vice-scooter.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/vice-thrower.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/vice.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green-pixel.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/local-train-green-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/local-train-green.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/local-train-green.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/local-train-green@2x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-neon-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-neon.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-neon.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-neon@2x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-new-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-new.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-new.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/vehicles/pixel/tram-new@2x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/vice-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/asset-stats.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/asset-stats.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/render/neon-street-props.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/render/vice.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/vice.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/asset-stats.test.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/neon-street-props.test.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/unarmed-contact.test.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/vice.test.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/vice.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/vehicles/pixel2x.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/vehicles/pixel_preview.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/vehicles/pixel_trams.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Claude outputs/sun-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/Claude outputs/sun-integration.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Claude outputs/sun-preview.png" beforeDir="false" afterPath="$PROJECT_DIR$/Claude outputs/sun-preview.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-dealership-beams.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-dealership-beams.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-dealership-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-dealership-light.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-dealership.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-dealership.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-dealership.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-dealership.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-1.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-1.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-2.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-2.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-3-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-3-light.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-3.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/neon-highrise-3.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/sun-boss-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/sun-boss-light.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/sun-boss.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/sun-boss.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/sun-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/sun-light.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/sun.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/sun.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/sun.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/sun.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/bus-red.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/bus-red.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/bus-red.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/bus-red.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green-cab.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green-cab.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green-cab.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green-cab.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-green.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup-cab.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup-cab.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup-cab.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup-cab.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/hires/local-train-tomato-soup.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-lamp-post.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-lamp-post.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-street-props-contact-4x.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-street-props-contact-4x.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-glow.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-glow.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-sign-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter-sign-light.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-tram-shelter.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan-glow.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan-glow.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/neon-street-props/neon-trashcan.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ghosts.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ghosts.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/level.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/sprites.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sprites.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/schedule.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/schedule.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/devpanel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/devpanel.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/editor.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/landmarks/landmarks.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/landmarks/landmarks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/neon_dealership_preview.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/neon_dealership_preview.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/barcode-skyline.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/barcode-skyline.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/editor-drag.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/editor-drag.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/landmarks/sun_pixel.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/landmarks/sun_pixel.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/sprites/neon_street_props_preview.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/neon_street_props_preview.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_trains.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_trains.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/road.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/road.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/trains.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/trains.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -143,23 +155,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0109762077499174" />
-      <entry key="MS500" value="1.5637896860546279" />
-      <entry key="S2" value="4.058136316199911" />
-      <entry key="S5" value="6.577559715112364" />
-      <entry key="S10" value="8.027766145609208" />
-      <entry key="S30" value="9.272639512936205" />
-      <entry key="S60" value="9.626692939297525" />
-      <entry key="M2" value="9.810867587628083" />
-      <entry key="M5" value="9.923742595991751" />
-      <entry key="M10" value="9.961769754389797" />
-      <entry key="M15" value="9.974490544394744" />
-      <entry key="M30" value="9.987233944570375" />
-      <entry key="H1" value="9.993621052275186" />
-      <entry key="H2" value="10.022628321617294" />
-      <entry key="H4" value="11.662255734487546" />
-      <entry key="D1" value="130.2043181659964" />
-      <entry key="W1" value="976.5939620725717" />
+      <entry key="MS100" value="1.0756988349622962" />
+      <entry key="MS500" value="1.8379570216095433" />
+      <entry key="S2" value="3.2844845330398766" />
+      <entry key="S5" value="4.139785611526352" />
+      <entry key="S10" value="4.532981726503424" />
+      <entry key="S30" value="4.83546403940412" />
+      <entry key="S60" value="4.976441708589884" />
+      <entry key="M2" value="5.874536560130255" />
+      <entry key="M5" value="9.691598855929195" />
+      <entry key="M10" value="13.257982269755523" />
+      <entry key="M15" value="15.244633746884768" />
+      <entry key="M30" value="18.567317639598784" />
+      <entry key="H1" value="22.096369971221623" />
+      <entry key="H2" value="26.57094698152883" />
+      <entry key="H4" value="37.202814573576696" />
+      <entry key="D1" value="158.2648211118828" />
+      <entry key="W1" value="1005.0887613575047" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -171,39 +183,39 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="1.4880114719308017E-186" />
-      <entry key="M15" value="1.3033794009145631E-124" />
-      <entry key="M30" value="1.1416564285784646E-62" />
-      <entry key="H1" value="1.0684832373876902E-31" />
-      <entry key="H2" value="3.26876618525656E-16" />
-      <entry key="H4" value="1.8079729492601933E-8" />
-      <entry key="D1" value="0.05123090031026469" />
-      <entry key="W1" value="0.6541049366801912" />
+      <entry key="M10" value="3.833667352932697E-223" />
+      <entry key="M15" value="5.27727368397712E-149" />
+      <entry key="M30" value="7.264484623135354E-75" />
+      <entry key="H1" value="8.523194602457146E-38" />
+      <entry key="H2" value="2.919451078962788E-19" />
+      <entry key="H4" value="5.403194498593236E-10" />
+      <entry key="D1" value="0.028539198152057722" />
+      <entry key="W1" value="0.6016567921317687" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9900220499813209" />
-      <entry key="MS500" value="1.5211480159966433" />
-      <entry key="S2" value="3.949716840550322" />
-      <entry key="S5" value="6.505951846077817" />
-      <entry key="S10" value="7.985326785188214" />
-      <entry key="S30" value="9.256780197547354" />
-      <entry key="S60" value="9.618532383587326" />
-      <entry key="M2" value="9.806728246732474" />
-      <entry key="M5" value="9.922072509657346" />
-      <entry key="M10" value="9.96093230484017" />
-      <entry key="M15" value="9.973931708847623" />
-      <entry key="M30" value="9.986954258598677" />
-      <entry key="H1" value="9.993481142181775" />
-      <entry key="H2" value="10.022558334354942" />
-      <entry key="H4" value="11.662219904131264" />
-      <entry key="D1" value="130.25548516551436" />
-      <entry key="W1" value="977.2479950600585" />
+      <entry key="MS100" value="1.0323799078870397" />
+      <entry key="MS500" value="1.8232510135661315" />
+      <entry key="S2" value="3.277703240142335" />
+      <entry key="S5" value="4.136348208288564" />
+      <entry key="S10" value="4.531097722379259" />
+      <entry key="S30" value="4.8347938091941245" />
+      <entry key="S60" value="4.976096728548534" />
+      <entry key="M2" value="5.874332347250382" />
+      <entry key="M5" value="9.691462927111527" />
+      <entry key="M10" value="13.257886436651509" />
+      <entry key="M15" value="15.24455620231056" />
+      <entry key="M30" value="18.56726272234155" />
+      <entry key="H1" value="22.096330262197096" />
+      <entry key="H2" value="26.570913713351413" />
+      <entry key="H4" value="37.2027688162695" />
+      <entry key="D1" value="158.29329137708675" />
+      <entry key="W1" value="1005.6903455815745" />
     </decayedShown>
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 7,
-  "fromUser": false
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3MSJ9aReDLz7Mw3Z2tVuSEsLS73" />
   <component name="ProjectSessionTemplates">
     <option name="panelTemplate">
@@ -227,26 +239,26 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "main",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
-    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src" />
@@ -255,8 +267,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.200" />
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.353" />
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.353" />
       </set>
     </attachedChunks>
   </component>
@@ -274,9 +286,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="added lots of landmarks as svg, will prepare later." />
-    <MESSAGE value="Added nyancat-automat and glitch assets" />
-    <MESSAGE value="Added sparkles to tail" />
     <MESSAGE value="Added broken board and powerups" />
     <MESSAGE value="Added resized powerups, made a better navigation experience in level editor" />
     <MESSAGE value="Started work on valkyrien" />
@@ -299,6 +308,9 @@
     <MESSAGE value="Lots of improvements, not least on the first page." />
     <MESSAGE value="Added tailstrike" />
     <MESSAGE value="Almost finished backgrounds for Neon oslo" />
-    <option name="LAST_COMMIT_MESSAGE" value="Almost finished backgrounds for Neon oslo" />
+    <MESSAGE value="Almost finished whole neon oslo" />
+    <MESSAGE value="Fixed green train windows" />
+    <MESSAGE value="Added asset dashboard" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added asset dashboard" />
   </component>
 </project>

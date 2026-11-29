@@ -1,25 +1,23 @@
-Background skyline and city silhouette for Oslo
-Near-ground buildings to complement the HQ-buildings
-Foreground elements that match better. Lamp posts with neon lights, benches, trashcans, etc.
+Place destination signs on busses
+
+Other vehicles
 
 
+- A new holmenkollen tram, wooden
+- Glow in windows, japan trams and others
 
+Rampage-spriter
 
+A list of what gives what points, a graphic screen
+
+Pixel versions of other vehicles, including bus without when driving left
 
 New assets:
-- Lamp posts with neon lights
-- Modern benches with no backrest
--  Glass tram shelter with pink roof trim, cyan glass edges and a lit route panel (foreground)
-- Bollards with pink lights around the top.
-- A hip neon café the size of the kiosk. It should sell strawberry matcha,
- that must be reflected on a neon sign in the window
-- A champagneria popup store.
-- Floating sauna
-
+- Destination signs for sandvika so not all say Oslo S
+- Another two characters for neon oslo
 - Some special asset for Valkyrien, maybe an old fashioned ticket stall.
 - Valkyrien staircase
 - Something valuable that is only in Valkyrien.
-- Reduced size short shift to put in the background
 
 Kollektiv-kaos:
 - Remove slanted trams
@@ -31,7 +29,6 @@ Kollektiv-kaos:
 - Burning trashcans.
 
 
-Backgrounds for neon level
 Better backgrounds for kollektivkaos level
 Lights for the station levels
 Dim down/gradient vehicles

@@ -31,6 +31,15 @@ export function sectionAt(t: number): Section {
   return bar < 1 ? SECTIONS[0] : SECTIONS[SECTIONS.length - 1];
 }
 
+/** Background scroll distance at song time t. */
+export function scrollAt(t: number): number {
+  let x = 0;
+  for (let u = 0; u < t; u += 0.05) x += sectionAt(u).speed * Math.min(0.05, t - u);
+  return x;
+}
+
+export const STATION_ROOF_PARALLAX = 0.6;
+
 export const SUBWAY_STOP = barT(42) + 4.5;
 export const TAGGER_RUN = SUBWAY_STOP - 3;
 export const TAGGER_SPRAY = SUBWAY_STOP - 1;

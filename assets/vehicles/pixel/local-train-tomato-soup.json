@@ -1,0 +1,1 @@
+{"file": "local-train-tomato-soup.png", "w": 548, "h": 48, "ppm": 10, "source": "local-train-tomato-soup", "front": "right", "sign": null, "roof": 46, "light": {"file": "local-train-tomato-soup-light.png", "cell": [676, 176], "padding": 64}, "glow": {"file": "local-train-tomato-soup-glow.png", "cell": [676, 176], "padding": 64}}
