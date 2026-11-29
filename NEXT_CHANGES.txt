@@ -1,10 +1,7 @@
 Place destination signs on busses
 
 Other vehicles
-
-
 - A new holmenkollen tram, wooden
-- Glow in windows, japan trams and others
 
 Rampage-spriter
 
@@ -13,6 +10,8 @@ A list of what gives what points, a graphic screen
 Pixel versions of other vehicles, including bus without when driving left
 
 New assets:
+- Trafikkanten
+- Entur-tavla på Sandvika
 - Destination signs for sandvika so not all say Oslo S
 - Another two characters for neon oslo
 - Some special asset for Valkyrien, maybe an old fashioned ticket stall.

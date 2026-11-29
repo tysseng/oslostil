@@ -1,1 +1,1 @@
-{"file": "bus-red-left.png", "w": 127, "h": 38, "ppm": 10.56, "source": "bus-red-left", "front": "left", "roof": 35, "sign": null, "light": {"file": "bus-red-left-light.png", "cell": [207, 118], "padding": 40}}
+{"file": "bus-red-left.png", "w": 127, "h": 38, "ppm": 10.56, "source": "bus-red-left", "front": "left", "roof": 35, "sign": [21, 8, 38, 7], "light": {"file": "bus-red-left-light.png", "cell": [207, 118], "padding": 40}}

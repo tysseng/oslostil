@@ -13,12 +13,12 @@ The red city bus is now a pixel sprite in two drawn versions, and the green regi
 | `bus-red.png` | 158 × 48 | door side, front on the **right**; 1 image px = 1 game px at `BUS_PPM` 13.2; wheel bottoms on the last row; no light layer |
 | `bus-red-left.png` | 127 × 38 | the **other side** (no doors), front on the **left**; its own drawing at 0.8 × `BUS_PPM` (10.56), for the bus driving through |
 | `bus-red-left-light.png` | 207 × 118 | light layer, 40 px padding on all sides: warm head-lamp halo + a long light cone ahead, tilted down so it reaches the road, red tail glow as strong; everything clipped at road level; draw with `screen` |
-| `bus-red*.json` | | `w`, `h`, `ppm`, `front`, `roof` (43 / 35), `sign` null (no destination sign), `light` {file, cell, padding} or null |
+| `bus-red*.json` | | `w`, `h`, `ppm`, `front`, `roof` (43 / 35), `sign` destination-sign bounds, `light` {file, cell, padding} or null |
 | `*@2x.png` | | the 2× masters (editing and checks only) |
 
-Look chosen from contact sheet b01: variant A (continuous glazing, slanted reflections), no panes, no sign.
+Look chosen from contact sheet b01: variant A (continuous glazing, slanted reflections), no panes. Destination signs use the existing 3 × 5 pixel font and amber «130 SKØYEN» / «230 ILA» text; `bus-red-left` gets the same route, drawn after mirroring so it stays readable.
 The hi-res vector masters (`assets/vehicles/hires/bus-red.svg`, new `bus-red-left.svg`) keep a blank black sign
-box; its position is in `assets/vehicles/hires/bus-red*.json` in case a sign comes back.
+box; `tools/vehicles/pixel_buses.py` paints the pixel-font route on each pixel sprite and records its bounds in JSON.
 
 ## Code changes (`src/render/scenes.ts`, `drawBuses` only)
 
@@ -26,7 +26,7 @@ box; its position is in `assets/vehicles/hires/bus-red*.json` in case a sign com
 - New `drawPixelBus(img, x, y, w, h)`: unsmoothed at whole game px, `drawImage(img, round(x), round(y) - h)`, culled with `horizontalBounds()`.
 - Driving bus: `bus-red-left` instead of the mirrored hi-res bus (no `flip`, no `ppm` in `DRIVING_BUS` any more). Same path, speed and `brightness(80%)` filter. The ±0.35 px bounce now rounds away at whole px.
 - Its light layer is drawn **right after it** with `screen` at `(round(x) - pad, round(y) - h - pad)`, pad from the json (now 40), so the light stays **behind the waiting buses, the girls and the enemies** (Joakim, 29 Nov).
-- Waiting buses: the red one uses `drawPixelBus`; the green ones still use the hi-res master through `drawVehicle`.
+- Waiting buses: the red and green pixel sprites use `drawPixelBus`; their destination signs are baked into the sprites.
 
 ## Checks (cloud copy of the current Mac tree)
 - `tsc --noEmit`: clean.

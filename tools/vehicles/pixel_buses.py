@@ -12,7 +12,7 @@ Green regional bus (`city_bus(pal=GB, three_axle=True)`, 15 m, three axles):
   bus-green     door side, front on the RIGHT, waiting at the intro terminal, BUS_PPM 13.2 (198 × 48)
 
 Look (Joakim, 29 Nov: variant A of b01, the same for both buses): continuous dark glazing with the vector's slanted
-reflections, no separate panes, no destination sign, roof pods and doors (frame and panes) with rounded top corners.
+reflections, amber pixel-font destination signs, roof pods and doors (frame and panes) with rounded top corners.
 
 Scale: SVG 50 units per metre → 2× master px = units × ppm / 25. x: units × s; y: measured up from the wheel
 bottoms (SVG y 262 = canvas bottom). Straight edges are rounded to even numbers; curves keep exact points.
@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from pixel2x import INK, Canvas2x, check_grid, check_haze, mix, quad, reduce, trim_bottom
+from pixel2x import INK, Canvas2x, check_grid, check_haze, mix, quad, reduce, text, text_width, trim_bottom
 
 RB = dict(red='#e0262d', red_hi='#f0525a', red_lo='#a8161c', glass='#1a1d24', shine='#4a5560', roof='#c8202a',
           skirt='#2a2c32', pod='#b81c24', arch='#1a1c22', tyre='#24262c', rim='#8b919c', hub='#5b616d')
@@ -40,8 +40,10 @@ GROUND_U = 262                           # wheel-bottom y (units)
 TOP_U, BOT_U = 98, 244                   # body top / bottom
 # per model, from road.py city_bus: length, axles, doors (84 units wide, door side only), roof pods (180 wide)
 MODELS = {
-    'red': dict(L=600, axles=[150, 435], doors=[250, 490], pods=[80, 330], pal=RB),
-    'green': dict(L=750, axles=[150, 212, 585], doors=[360, 640], pods=[90, 430], pal=GB),
+    'red': dict(L=600, axles=[150, 435], doors=[250, 490], pods=[80, 330], sign=[338, 122, 148, 32],
+                route='130 SKØYEN', pal=RB),
+    'green': dict(L=750, axles=[150, 212, 585], doors=[360, 640], pods=[90, 430], sign=[450, 122, 148, 32],
+                  route='230 ILA', pal=GB),
 }
 POD_R = 6                                # roof pods: rounded top corners (2× px)
 DOOR_R = (8, 6)                          # doors: rounded top corners of the frame and of each pane (2× px)
@@ -138,6 +140,16 @@ def bus(ppm, left, model='red'):
     c.poly([(cxw - 1 * g.s * d, g.fy(TOP_U + 24)), (cxw + 9 * g.s * d, g.fy(TOP_U + 24)), (cxw + 1 * g.s * d, g.fy(BOT_U - 60)), (cxw - 9 * g.s * d, g.fy(BOT_U - 60))],
            mix(RB['glass'], RB['shine'], .7), clip=m)
     c.outline_mask(m, INK)
+    sign_x_u, sign_y_u, sign_w_u, sign_h_u = g.m['sign']
+    if left:
+        # This bus is smaller, so widen the sign to keep the route legible at the same pixel size.
+        sign_x_u -= 16
+        sign_w_u += 32
+    sx, sy = g.x(sign_x_u), g.y(sign_y_u)
+    sw, sh = g.x(sign_x_u + sign_w_u) - sx, g.y(sign_y_u + sign_h_u) - sy
+    route = g.m['route']
+    assert sw >= text_width(route) * 2 + 4, 'destination text does not fit the sign'
+    c.rect(sx, sy, sw, sh, '#14161a', outline=INK, clip=m)
     # doors (door side only): body-coloured frame and two glazed leaves, all with rounded top corners
     # (DOOR_R: frame, panes; Joakim, 29 Nov), and a dark step
     if not left:
@@ -174,6 +186,11 @@ def bus(ppm, left, model='red'):
     c.ellipse(rx_, ry_, 4, 6, INK); c.ellipse(rx_, ry_, 2, 4, '#e0262f')
     if left:
         c.mirror()
+        sx = g.W2 - sx - sw
+    tw = text_width(route) * 2
+    text_x = sx + (sw - tw) // 4 * 2
+    text_y = sy + (sh - 10) // 4 * 2
+    text(c, text_x, text_y, route, '#ffb21a')
     return c, g
 
 
@@ -230,8 +247,17 @@ def build(name, ppm, left, out, light=False, model='red'):
     out.mkdir(parents=True, exist_ok=True)
     c.img.save(out / f'{name}@2x.png')
     one.save(out / f'{name}.png')
+    sign_x_u, sign_y_u, sign_w_u, sign_h_u = g.m['sign']
+    if left:
+        sign_x_u -= 16
+        sign_w_u += 32
+    sx, sy = g.x(sign_x_u), g.y(sign_y_u)
+    sw, sh = g.x(sign_x_u + sign_w_u) - sx, g.y(sign_y_u + sign_h_u) - sy
+    if left:
+        sx = g.W2 - sx - sw
     meta = {'file': f'{name}.png', 'w': one.width, 'h': one.height, 'ppm': ppm, 'source': f'bus-{model}' + ('-left' if left else ''),
-            'front': 'left' if left else 'right', 'roof': one.height - (g.y(TOP_U) // 2 - bb[1]), 'sign': None, 'light': None}
+            'front': 'left' if left else 'right', 'roof': one.height - (g.y(TOP_U) // 2 - bb[1]),
+            'sign': [sx // 2 - bb[0], sy // 2 - bb[1], sw // 2, sh // 2], 'light': None}
     if light:
         to1 = lambda p: ((g.W2 - p[0] if left else p[0]) / 2 - bb[0], p[1] / 2 - bb[1])
         f, r = (to1(p) for p in lamps(g))

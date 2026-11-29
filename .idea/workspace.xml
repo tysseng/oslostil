@@ -7,7 +7,13 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Pixelated subway with new light effects added" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved glitch lines">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Claude outputs/pixel-bus-red-handover.md" beforeDir="false" afterPath="$PROJECT_DIR$/Claude outputs/pixel-bus-red-handover.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_buses.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_buses.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -23,23 +29,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0366772476923813" />
-      <entry key="MS500" value="1.96973149159333" />
-      <entry key="S2" value="5.431872261956269" />
-      <entry key="S5" value="8.576787445961546" />
-      <entry key="S10" value="10.417903033848523" />
-      <entry key="S30" value="12.036236195002036" />
-      <entry key="S60" value="12.503966205712256" />
-      <entry key="M2" value="12.810083262190195" />
-      <entry key="M5" value="14.567788996159257" />
-      <entry key="M10" value="18.284384297025568" />
-      <entry key="M15" value="21.394229298969414" />
-      <entry key="M30" value="28.53462455377825" />
-      <entry key="H1" value="37.23332403510303" />
-      <entry key="H2" value="46.30300535833622" />
-      <entry key="H4" value="59.514228101165365" />
-      <entry key="D1" value="182.6134184613235" />
-      <entry key="W1" value="1029.9145396509475" />
+      <entry key="MS100" value="1.0000000421731057" />
+      <entry key="MS500" value="1.0461236108882053" />
+      <entry key="S2" value="2.3300961272897167" />
+      <entry key="S5" value="4.1471414977265395" />
+      <entry key="S10" value="5.3738009593243445" />
+      <entry key="S30" value="7.96847376721326" />
+      <entry key="S60" value="10.297076330628263" />
+      <entry key="M2" value="12.93260856791317" />
+      <entry key="M5" value="18.41571550829151" />
+      <entry key="M10" value="24.70154024896223" />
+      <entry key="M15" value="29.202803433405023" />
+      <entry key="M30" value="38.38383213826113" />
+      <entry key="H1" value="48.753764464332704" />
+      <entry key="H2" value="59.10328210493518" />
+      <entry key="H4" value="73.0922015033007" />
+      <entry key="D1" value="196.88883180367304" />
+      <entry key="W1" value="1044.3328746556808" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -51,33 +57,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="5.884241055483474E-225" />
-      <entry key="M15" value="3.2593197672095035E-150" />
-      <entry key="M30" value="1.805358625650158E-75" />
-      <entry key="H1" value="4.248951194883493E-38" />
-      <entry key="H2" value="2.061298424509032E-19" />
-      <entry key="H4" value="4.540152447340347E-10" />
-      <entry key="D1" value="0.02772330944912" />
-      <entry key="W1" value="0.5991689454811703" />
+      <entry key="M10" value="3.3317104290309203E-225" />
+      <entry key="M15" value="2.230718824412526E-150" />
+      <entry key="M30" value="1.4935591131295993E-75" />
+      <entry key="H1" value="3.864659251641239E-38" />
+      <entry key="H2" value="1.965873661159631E-19" />
+      <entry key="H4" value="4.4338173859098573E-10" />
+      <entry key="D1" value="0.027614019911448268" />
+      <entry key="W1" value="0.5988309431591804" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.008082821136106" />
-      <entry key="MS500" value="1.9572010614962039" />
-      <entry key="S2" value="5.419575646829142" />
-      <entry key="S5" value="8.565695791903167" />
-      <entry key="S10" value="10.409998155042546" />
-      <entry key="S30" value="12.032825066362339" />
-      <entry key="S60" value="12.5021422000224" />
-      <entry key="M2" value="12.809122624755284" />
-      <entry key="M5" value="14.567150678421486" />
-      <entry key="M10" value="18.2837663771823" />
-      <entry key="M15" value="21.393673774006935" />
-      <entry key="M30" value="28.534231075428387" />
-      <entry key="H1" value="37.233079189452035" />
-      <entry key="H2" value="46.30285914240324" />
-      <entry key="H4" value="59.51412553974366" />
-      <entry key="D1" value="182.6410637231425" />
-      <entry key="W1" value="1030.513634734776" />
+      <entry key="MS100" value="0.9592641603449679" />
+      <entry key="MS500" value="1.0375652712025403" />
+      <entry key="S2" value="2.3257250778621983" />
+      <entry key="S5" value="4.144046533001054" />
+      <entry key="S10" value="5.371713557797921" />
+      <entry key="S30" value="7.966870765751582" />
+      <entry key="S60" value="10.295759690416599" />
+      <entry key="M2" value="12.931674601405696" />
+      <entry key="M5" value="18.415086888372134" />
+      <entry key="M10" value="24.700964236005067" />
+      <entry key="M15" value="29.20226915183988" />
+      <entry key="M30" value="38.38342787981563" />
+      <entry key="H1" value="48.75350196160157" />
+      <entry key="H2" value="59.1031226474782" />
+      <entry key="H4" value="73.09209131129427" />
+      <entry key="D1" value="196.9163664076872" />
+      <entry key="W1" value="1044.9316315393396" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -154,7 +160,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Started work on valkyrien" />
     <MESSAGE value="Valkyrien outline ok" />
     <MESSAGE value="Extending visible area in level editor outside playfield" />
     <MESSAGE value="Added subway to valkyrien" />
@@ -179,6 +184,7 @@
     <MESSAGE value="Added asset dashboard" />
     <MESSAGE value="Pixelated vehicles. Stationary train" />
     <MESSAGE value="Pixelated subway with new light effects added" />
-    <option name="LAST_COMMIT_MESSAGE" value="Pixelated subway with new light effects added" />
+    <MESSAGE value="Improved glitch lines" />
+    <option name="LAST_COMMIT_MESSAGE" value="Improved glitch lines" />
   </component>
 </project>
