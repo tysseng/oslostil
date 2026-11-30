@@ -518,8 +518,8 @@ def build_vintage(out: Path, name='subway-vintage'):
 # =====================================================================================================
 # Redrawn on the grid, not downscaled. Same scale as subway-new (x = units / 2.5, y = units / 2.5 − 12.8), so the
 # wheel bottoms (262) land on the canvas bottom (92). Front on the RIGHT: in Valkyrien it drives right (drawn at
-# nose − w), so the layout is the vector master's mirrored (the master's cab car leads, on the right). The panes are
-# drawn in place (never by flipping a drawn car), so every reflection leans top-right → bottom-left.
+# nose − w); the cars are symmetric, so only the JSON says so. The panes are drawn in place (never by flipping a
+# drawn car), so every reflection leans top-right → bottom-left.
 # ART_BRIEF «Old subway»: square ends (no curved roof start or end), black window frames, blue window panels
 # running right up to the doors (the single cab-end windows get a panel too), single-carriage units (no gangways,
 # bellows or couplers between the cars), every pane lit (door panes included). No lamps or sign in the master, so
@@ -533,28 +533,47 @@ O_W2 = 3 * O_CAR + 2 * O_GAP      # every window group centre exactly in its pan
 O_BODY = (10, 78)                 # body top (56 units → 9.6) / bottom (226 → 77.6)
 O_ROOF, O_HI, O_LO = (10, 16), (16, 18), (68, 78)   # roof red (top−10 … top+16), light band (top+16, 5), dark band (bot−22)
 O_PANEL = (20, 54)                # blue panels (top+28, 84 tall), ink outline included; light strip on top inside
-O_WIN = (26, 48)                  # panes (top+40, 58 tall) → centred in the panel
-O_WIN_W, O_WIN_G = 20, 4          # 52 units → 20.8, 12-unit gap → 4.8; 20 + 4 makes every group half-width even
+O_WIN = (24, 50)                  # panes, bigger than the master's (Joakim, 30 Nov): fill the panel under its light
+                                  # strip, 1 game px of blue below; centred in the panel
+O_WIN_W, O_WIN_G = 24, 4          # bigger than 52 units → 20.8 (Joakim, 30 Nov); 24 + 4 keeps every group half-width
+                                  # even, so the groups centre exactly
 O_DOOR_W, O_DOOR_Y = 34, (18, 76) # door 80 units → 32, +2 so both 14 px leaves are equal round the 2 px centre line
 O_DPANE = (22, 50, 10, 2)         # door panes: top, bottom, width (24 units → 9.6), padding to edge and centre line
 O_KICK = (70, 74)                 # kick strip (bot−20, 10 tall)
 O_END_M, O_DOOR_M = 6, 2          # panel margin to the car end (16 units) and to a door (7 units → 2: right up to it)
-O_VENTS = [68, 138, 206, 276]     # roof vents at L·(.2, .4, .6, .8), 50 units → 20 wide
+O_VENTS = [66, 136, 204, 274]     # roof vents at L·(.2, .4, .6, .8), 24 wide (50 units → 20, widened: Joakim, 30 Nov)
+O_VENT = (6, 6, 24)               # vent top, height (down to the roof edge line), width (one game px lower: Joakim, 30 Nov)
 O_BOGIES = [60, O_CAR - 60]       # bogie(x + 150), bogie(x + L − 150)
-O_R = dict(pane=4, dpane=3, vent=3)
-# Layouts in car-local 2× px: door x and the window count of each segment (end | door | … | end), from
-# metro_old_car's (units / 2.5, made even), mirrored so the front is on the right.
-O_LAYOUT = {
-    'rear': dict(doors=[40, 138, 260], counts=[1, 2, 3, 1]),    # the master's cab car
-    'mid': dict(doors=[48, 170, 292], counts=[1, 3, 3, 0]),     # the master's middle car, mirrored
-    'front': dict(doors=[48, 170, 268], counts=[1, 3, 2, 1]),   # the master's tail car, mirrored (= its cab car)
-}
+O_R = dict(pane=3.5, dpane=3, vent=3)   # pane corners between 3 (too square) and subway-new's 4 (too round) (Joakim, 30 Nov)
+# Layout (Joakim, 30 Nov): all three cars identical and symmetric, W D WW D WW D W (W = window, D = door). The panel
+# padding round the windows is the same everywhere (8 px, as round the old rear car's single end window) and the
+# windows in a pair are O_WIN_G apart (as in its first pair): end 6 | panel 40 | 2 | door 34 | 2 | panel 68 | 2 |
+# door | 2 | panel 68 | 2 | door | 2 | panel 40 | end 6 = 342. The vector master still has the old layout.
+O_CAR_LAYOUT = dict(doors=[48, 154, 260], counts=[1, 2, 2, 1])
+O_LAYOUT = {k: O_CAR_LAYOUT for k in ('rear', 'mid', 'front')}
+
+
+def o_sym_pane(c, x, y, w, h, r, fill):
+    """Rounded pane with all four corners identical: the polygon fill rounds the top-left corner less than the others
+    (Joakim, 30 Nov), so the mask is made symmetric (each corner cut as much as the roundest), then painted, outlined
+    in ink and registered as free-form like Canvas2x.poly."""
+    from pixel2x import _cover
+    m = np.array(_cover(c.w, c.h, lambda d, k: d.polygon([(px * k, py * k) for px, py in rounded(x, y, w, h, r)], fill=255))) > 0
+    b = m[y:y + h, x:x + w]
+    b = b & b[:, ::-1] & b[::-1, :] & b[::-1, ::-1]
+    m[:] = False
+    m[y:y + h, x:x + w] = b
+    mi = Image.fromarray(m.astype(np.uint8) * 255)
+    c._paint_mask(mi, fill, None)
+    c._allow_edges(mi)
+    c.outline_mask(mi, INK)
+    return mi
 
 
 def o_pane(c, x, y, w, h, r, glass, pole=True):
     """subways.lit_window on the grid (as lit_pane, with swappable glass): lit glass in a 2 px black frame, a lighter
     top third, a grab pole (not in the narrow door panes) and one white reflection leaning top-right → bottom-left."""
-    m = c.poly(rounded(x, y, w, h, r), glass['lit'], outline=INK)
+    m = o_sym_pane(c, x, y, w, h, r, glass['lit'])
     inner = m.filter(ImageFilter.MinFilter(5))
     ix, iy, iw, ih = x + 2, y + 2, w - 4, h - 4
     c.rect(x, y + 2, w, 2 * max(1, round(h * .3 / 2)) - 2, glass['lit_hi'], clip=inner)
@@ -590,7 +609,7 @@ def o_layout(kind):
         pa = a + (O_END_M if a == 0 else O_DOOR_M)
         pb = b - (O_END_M if b == O_CAR else O_DOOR_M)
         total = n * O_WIN_W + (n - 1) * O_WIN_G
-        assert total + 8 <= pb - pa, f'old subway {kind}: {n} windows do not fit in the panel {pa}–{pb}'
+        assert total + 16 <= pb - pa, f'old subway {kind}: {n} windows do not fit in the panel {pa}–{pb}'
         x0 = (pa + pb - total) // 2
         assert x0 % 2 == 0 and 2 * x0 + total == pa + pb, f'old subway {kind}: windows not centred in {pa}–{pb}'
         out.append((pa, pb, [x0 + k * (O_WIN_W + O_WIN_G) for k in range(n)]))
@@ -645,7 +664,7 @@ def old_train(glass=V_YELLOW):
     for x, k in zip(xs, ('rear', 'mid', 'front')):   # single-carriage units: nothing in the gaps
         c.paste(old_car(k, glass), x, 0)
         for vx in O_VENTS:                           # roof vents standing on the roof edge
-            c.poly(rounded(x + vx, 4, 20, 8, O_R['vent'], bottom=False), O_COL['vent'], outline=INK)
+            c.poly(rounded(x + vx, O_VENT[0], O_VENT[2], O_VENT[1], O_R['vent'], bottom=False), O_COL['vent'], outline=INK)
         c.rect(x + 104, 76, 138, 8, O_COL['under'], outline=INK)   # underfloor box (L·.3 … L·.7)
     return c
 
