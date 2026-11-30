@@ -1,5 +1,6 @@
 import { GROUND, H, PX, W } from './config';
 import type { GameState } from './state';
+import vintageMeta from '../assets/vehicles/pixel/subway-vintage.json';
 
 const PLATFORM_ENTRY = 87.8;
 export const STAIRS_WIDTH = 140;
@@ -42,6 +43,16 @@ export const VALKYRIEN_TRAIN_START = PLATFORM_ENTRY + (PX - 20) / SPEED;
 export function valkyrienTrainNose(t: number): number | null {
   if (t < VALKYRIEN_TRAIN_START) return null;
   return platformStartX(t) - 50 + 360 * (t - VALKYRIEN_TRAIN_START);
+}
+export const VINTAGE_ARRIVE = 93;
+export const VINTAGE_STOP = VINTAGE_ARRIVE + 2.5;
+const VINTAGE_STAIR_CLEARANCE = 300;
+export function vintageTrainLeft(t: number): number | null {
+  if (t < VINTAGE_ARRIVE) return null;
+  const stopLeft = exitX(t) - STAIRS_WIDTH - vintageMeta.w - VINTAGE_STAIR_CLEARANCE;
+  const startLeft = exitX(VINTAGE_ARRIVE) - STAIRS_WIDTH - vintageMeta.w - VINTAGE_STAIR_CLEARANCE;
+  const u = Math.min(1, (t - VINTAGE_ARRIVE) / (VINTAGE_STOP - VINTAGE_ARRIVE));
+  return stopLeft + (W - startLeft) * (1 - u) ** 3;
 }
 export const belowSurface = (s: GameState): boolean =>
   !['surface', 'house', 'exit'].includes(s.valkyrien.phase);

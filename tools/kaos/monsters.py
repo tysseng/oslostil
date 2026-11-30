@@ -16,7 +16,7 @@ Columns (see kaos-monsters.json "anims"):
   0 idle0  1 idle1  2–5 walk0–3  6 climb0  7 climb1  8 cpunch0 (wind-up on the wall)  9 cpunch1 (hit: fist at "fist")
   10 punch0  11 punch1 (standing punch)  12 jump  13 roar0  14 roar1  15 fall (hurt / knocked off)
 
-Writes assets/sprites/kaos-monsters.png + kaos-monsters.json
+Writes assets/sprites/kaos-monsters.png, kaos-monsters-silhouette.png + kaos-monsters.json
 Usage: python3 tools/kaos/monsters.py [--sheet out.png]
 """
 import json
@@ -461,6 +461,9 @@ def build():
                                         label={'kaiju': 'KAIJU', 'ape': 'APE', 'wolf': 'WOLF'}[m.name])
     OUT.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / 'kaos-monsters.png')
+    silhouette = Image.new('RGBA', sheet.size, (255, 255, 255, 0))
+    silhouette.putalpha(sheet.getchannel('A'))
+    silhouette.save(OUT / 'kaos-monsters-silhouette.png')
     (OUT / 'kaos-monsters.json').write_text(json.dumps(meta, separators=(',', ':')))
     return sheet, meta
 

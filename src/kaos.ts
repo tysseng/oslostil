@@ -6,9 +6,9 @@ import monsters from '../assets/sprites/kaos-monsters.json';
 export type Building = keyof typeof buildings;
 export type Monster = keyof typeof monsters.monsters;
 export type Actor = 'munch_kaiju' | 'townhall_kaiju' | 'ape' | 'wolf';
-export interface MonsterState { hp: number; defeatedAt?: number }
+export interface MonsterState { hp: number; hitAt?: number; defeatedAt?: number }
 export type MonsterStates = Partial<Record<Actor, MonsterState>>;
-export const MONSTER_HP = 1;
+export const MONSTER_HP = 3;
 export const KAOS_START = barT(58);
 export const KAOS_END = barT(70);
 export const COLLAPSE = barT(65);
@@ -46,6 +46,18 @@ export function monsterPose(actor: Actor, t: number, scroll: number): Pose {
     return { ...pose, x: x + pose.x, y: feet - 48, column: feet < GROUND ? 15 : 0 };
   }
   return { ...pose, x: x + pose.x + (actor === 'ape' ? collapseAt(t).shake : 0), y: base + pose.y };
+}
+
+export function defeatedMonsterPose(actor: Actor, defeatedAt: number, t: number, scroll: number): Pose {
+  const start = monsterPose(actor, defeatedAt, scroll);
+  const elapsed = Math.max(0, t - defeatedAt);
+  const drift = (SIDE[actor] === 'left' ? 1 : -1) * 18 * elapsed;
+  return {
+    ...start,
+    x: Math.round(start.x + drift),
+    y: Math.round(Math.min(GROUND - 48, start.y + 120 * elapsed * elapsed)),
+    column: 15,
+  };
 }
 
 function edgeAt(building: Building, y: number, side: 'left' | 'right'): number {

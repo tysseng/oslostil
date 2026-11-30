@@ -270,6 +270,7 @@ export function drawCelebration(g: Game): void {
   if (g.s.shake > 0) resetTransform(Math.round((Math.random() - 0.5) * 24 * g.s.shake), Math.round((Math.random() - 0.5) * 24 * g.s.shake));
   drawScene(sectionAt(FINAL_HIT).scene, FINAL_HIT, g.s.bgx, 0, g.s.taggerStoppedAt);
   for (const q of g.s.parts) R(q.x, q.y, 2, 2, q.c);
+  for (const q of g.s.pops) if (q.life > c.elapsed) text(q.txt, q.x, q.y - c.elapsed * 20, q.c, 6, 'center');
   flash(FINAL_HIT + c.elapsed, FINAL_HIT, 0.5, '#fff');
   resetTransform();
   text('OSLOSTIL!', W / 2, 45, '#ff2bd6', 20, 'center', '#2bf0ff');

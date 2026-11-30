@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subway (T-bane) trains: today's white/grey metro and the old red-and-blue one.
+"""Subway (T-bane) trains: today's white/grey metro, the old red-and-blue one and the vintage teak one.
 
 No company marks or logos. Front (cab) on the left of the first car and the right of the last car.
 Usage: python3 tools/vehicles/subways.py  → assets/vehicles/hires/*.svg + .png
@@ -169,10 +169,112 @@ def metro_old(cars=3):
     return svg.doc(w, H, 'Metro train, old (red and blue)'), w
 
 
+# =====================================================================================
+# Vintage metro: teak box body, grey roof curving down at the ends (inspiration/vehicles/subway vintage)
+# =====================================================================================
+VT = dict(teak='#a5582c', teak_hi='#c4763f', teak_lo='#7a3e1d', line='#5a2c14', door='#944e27',
+          roof='#8a8f96', roof_hi='#aab0b6', roof_lo='#6a6f76', lamp='#55595f', plate='#efe6cc', plate_ink='#2a1e14',
+          under='#2e2a27')
+
+
+def vintage_car(svg, x0, L, lamps=('L', 'R')):
+    """One teak car, the same at both ends: wide doors near the ends, a narrow one in the middle, windows in
+    groups of one narrow and two wide (the wide ones towards the middle), short cab windows that wrap round
+    the corner (no corner post), destination plate over the middle door.
+    lamps: which ends get the (unlit) lamp housings, one on the roof and one under the cab window."""
+    top, bot = 76, 226
+    xe = x0 + L
+    d = body_path(x0, L, 'mid', top, bot, r_cab=6, r_end=6)
+    cid = svg.clip(d)
+    g = [f'<path d="{d}" fill="{VT["teak"]}"/>', f'<g clip-path="url(#{cid})">']
+    g.append(rect(x0 - 20, top, L + 40, 14, VT['teak_lo'], stroke=False))           # shadow under the roof
+    g.append(rect(x0 - 20, top + 14, L + 40, 4, VT['teak_hi'], stroke=False))
+    g.append(rect(x0 - 20, 160, L + 40, 8, VT['teak_hi'], stroke=False))             # belt rail under the windows
+    g.append(f'<line x1="{x0 - 20}" y1="168" x2="{xe + 20}" y2="168" stroke="{VT["line"]}" stroke-width="3"/>')
+    g.append(rect(x0 - 20, 214, L + 40, 14, VT['teak_lo'], stroke=False))           # sill
+    # layout in hi-res units for a 792-long car: wide doors 86, middle door 50, windows 62 tall:
+    # narrow ones (36) next to the end doors, wide ones (90) next to the middle door, 10-wide posts
+    wy, wh, nw, ww, cw = 96, 62, 36, 90, 24
+    dw_w = 86
+    wide, narrow = [36, L - 36 - dw_w], [L / 2 - 25]
+    n0 = 36 + dw_w + 6
+    narrows = [n0, L - n0 - nw]
+    wides = [n0 + 46, n0 + 146, L - n0 - 146 - ww, L - n0 - 46 - ww]
+    wins = sorted([(x, nw) for x in narrows] + [(x, ww) for x in wides])
+    assert all(a + aw + 10 <= b for (a, aw), (b, _) in zip(wins, wins[1:])), 'vintage metro: windows overlap'
+    for doors, dw in ((wide, dw_w), (narrow, 50)):
+        check_clear('vintage metro', L, doors, dw, narrows, nw)
+        check_clear('vintage metro', L, doors, dw, wides, ww)
+        check_clear('vintage metro cab', L, doors, dw, [0, L - cw], cw)
+    for ly in (180, 192, 204):                     # horizontal boards, only in the two middle parts (not at the ends)
+        g.append(f'<line x1="{x0 + wide[0] + dw_w}" y1="{ly}" x2="{x0 + wide[1]}" y2="{ly}" stroke="{VT["line"]}" stroke-width="2.5"/>')
+    posts = sorted({p for x, w in wins for p in (x - 5, x + w + 5)} | {cw + 6, L - cw - 6})   # vertical dividers
+    for px in posts:
+        g.append(f'<line x1="{x0 + px}" y1="{top + 18}" x2="{x0 + px}" y2="214" stroke="{VT["line"]}" stroke-width="3"/>')
+    for wx, w in wins:
+        g.append(lit_window(x0 + wx, wy, w, wh, rx=2))
+    for ex in (-20, L - cw):                                                         # short cab windows, run out past the corner
+        g.append(lit_window(x0 + ex, wy, cw + 20, wh, rx=2))
+    for sx in (x0, xe - 8):                                                          # the glass bending round the corner
+        g.append(rect(sx, wy + 3, 8, wh - 6, '#ffffff', stroke=False, extra=' opacity=".22"'))
+    for doors, dw in ((wide, dw_w), (narrow, 50)):
+        for dx in doors:
+            x = x0 + dx
+            g.append(rect(x, top + 12, dw, bot - top - 12, VT['door'], 2, sw=4))
+            if dw == dw_w:   # three narrow windows with two dividers
+                panes, pw = [x + 9, x + 35, x + 61], 16
+            else:
+                panes, pw = [x + 10], 30
+            for px in panes:
+                g.append(lit_window(px, wy, pw, wh, rx=2))
+            planks = [p + pw + 4 for p in panes[:-1]] if dw == dw_w else [x + 17, x + 33]
+            for px in planks:                                                        # vertical planks
+                g.append(f'<line x1="{px}" y1="166" x2="{px}" y2="{bot - 6}" stroke="{VT["line"]}" stroke-width="2.5"/>')
+    g.append('</g>')
+    g.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{SW + 1}" stroke-linejoin="round"/>')
+    # lamp housings at the outer ends, 8 past the end; the light shines out of the end face, so no lens shows
+    for side in lamps:
+        bx = (x0 if side == 'L' else xe) - 8
+        g.append(rect(bx, 38, 16, 26, VT['lamp'], 3, sw=3))                           # on the roof (roof hides its foot)
+        g.append(rect(bx, 170, 16, 18, VT['teak_lo'], 3, sw=3))                       # under the cab window
+    # grey roof (from the photo): a thin overhanging lip at the bottom, a low roof band, and a raised part with
+    # flat vertical sides whose top curves down at both ends
+    g.append(rect(x0 - 2, 60, L + 4, 18, VT['roof_lo'], 6, sw=SW))                   # low roof band
+    cl = (f'M{x0 + 2},64 Q{x0 + 6},40 {x0 + 66},40 L{xe - 66},40 Q{xe - 6},40 {xe - 2},64 Z')
+    rid = svg.clip(cl)
+    g.append(f'<path d="{cl}" fill="{VT["roof"]}"/>')
+    g.append(f'<g clip-path="url(#{rid})">' + rect(x0 - 20, 43, L + 40, 5, VT['roof_hi'], stroke=False)
+             + rect(x0 - 20, 58, L + 40, 6, VT['roof_lo'], stroke=False) + '</g>')
+    g.append(f'<path d="{cl}" fill="none" stroke="{INK}" stroke-width="{SW}" stroke-linejoin="round"/>')
+    g.append(rect(x0 - 8, 74, L + 16, 7, VT['roof_lo'], 2, sw=4))                    # thin lip at the bottom
+    # destination plate over the middle door
+    sx = x0 + L / 2
+    g.append(rect(sx - 46, 52, 92, 18, VT['plate'], 3, sw=3))
+    g.append(f'<text x="{sx}" y="65" font-family="Menlo,monospace" font-weight="700" font-size="10" fill="{VT["plate_ink"]}" text-anchor="middle">HOLMENKOLLEN</text>')
+    g.append(rect(x0 + L * .32, bot, L * .36, 16, VT['under'], 4, sw=3))            # underfloor box
+    svg.add(''.join(g))
+
+
+def metro_vintage(cars=2):
+    """Teak cars coupled back to back; each car is double-ended, with lamp housings at both of its ends."""
+    svg = Svg()
+    L, gap = 792, 26
+    xs = [i * (L + gap) for i in range(cars)]
+    for x in xs:   # bogies behind the body
+        svg.add(bogie(x + 150, 86, frame='#33302d') + bogie(x + L - 150, 86, frame='#33302d'))
+    for x in xs[1:]:   # couplers between the cars (no gangway)
+        svg.add(rect(x - gap - 6, 206, gap + 12, 12, '#2a2d34', 3, sw=3))
+    for x in xs:
+        vintage_car(svg, x, L)
+    w = cars * L + (cars - 1) * gap
+    return svg.doc(w, H, 'Metro train, vintage (teak)'), w
+
+
 if __name__ == '__main__':
     render(HIRES, {
         'subway-new.svg': metro_new(3)[0],
         'subway-new-2.svg': metro_new(2)[0],
         'subway-old.svg': metro_old(3)[0],
         'subway-old-2.svg': metro_old(2)[0],
+        'subway-vintage.svg': metro_vintage(2)[0],
     })

@@ -1,6 +1,6 @@
 import { GROUND } from '../config';
 import { scrollAt } from '../timeline';
-import { ACTORS, ACTOR_MONSTER, ANCHOR, BUILDINGS, KAOS_END, KAOS_START, SIDE, buildingX, cellRect, collapseAt, damageAt, hitsThrough, monsterPose, type Building, type Monster, type MonsterStates } from '../kaos';
+import { ACTORS, ACTOR_MONSTER, ANCHOR, BUILDINGS, KAOS_END, KAOS_START, SIDE, buildingX, cellRect, collapseAt, damageAt, defeatedMonsterPose, hitsThrough, monsterPose, type Building, type Monster, type MonsterStates } from '../kaos';
 import buildingMeta from '../../assets/backgrounds/kaos-buildings.json';
 import monsterMeta from '../../assets/sprites/kaos-monsters.json';
 import fxMeta from '../../assets/sprites/kaos-fx.json';
@@ -9,6 +9,7 @@ import radhusetUrl from '../../assets/backgrounds/kaos-radhuset.png';
 import munchUrl from '../../assets/backgrounds/kaos-munch.png';
 import rubbleUrl from '../../assets/backgrounds/kaos-postgiro-rubble.png';
 import monstersUrl from '../../assets/sprites/kaos-monsters.png';
+import monstersSilhouetteUrl from '../../assets/sprites/kaos-monsters-silhouette.png';
 import dustUrl from '../../assets/sprites/kaos-dust.png';
 import fxUrl from '../../assets/sprites/kaos-fx.png';
 import { ctx, loadImage, ready } from './draw';
@@ -17,6 +18,7 @@ const images: Record<Building, HTMLImageElement> = {
   postgiro: loadImage(postgiroUrl), radhuset: loadImage(radhusetUrl), munch: loadImage(munchUrl),
 };
 const rubble = loadImage(rubbleUrl), monsters = loadImage(monstersUrl), dust = loadImage(dustUrl), fx = loadImage(fxUrl);
+const monstersSilhouette = loadImage(monstersSilhouetteUrl);
 const anchors = Object.fromEntries(BUILDINGS.map(b => [b, scrollAt(ANCHOR[b])])) as Record<Building, number>;
 
 interface Cache { canvas: HTMLCanvasElement; damage: Map<string, number> }
@@ -49,13 +51,14 @@ function composed(building: Building, t: number, states: MonsterStates): HTMLCan
   return entry.canvas;
 }
 
-function sprite(monster: Monster, x: number, y: number, column: number, mirror: boolean): void {
-  if (!ready(monsters)) return;
+function sprite(monster: Monster, x: number, y: number, column: number, mirror: boolean, flash: boolean): void {
+  const image = flash ? monstersSilhouette : monsters;
+  if (!ready(image)) return;
   const [w, h] = monsterMeta.cell, row = monsterMeta.monsters[monster].row;
   x = Math.round(x); y = Math.round(y);
   ctx.save();
   if (mirror) { ctx.translate(x + w, y); ctx.scale(-1, 1); x = 0; y = 0; }
-  ctx.drawImage(monsters, column * w, row * h, w, h, x, y, w, h);
+  ctx.drawImage(image, column * w, row * h, w, h, x, y, w, h);
   ctx.restore();
 }
 
@@ -79,9 +82,14 @@ export function drawKaos(t: number, scroll: number, states: MonsterStates = {}):
   ctx.restore();
   if (collapse.rubble && ready(rubble)) ctx.drawImage(rubble, Math.round(xs.postgiro + buildingMeta.postgiro.w / 2 - 39), GROUND - 18);
   for (const actor of ACTORS) {
-    if ((states[actor]?.defeatedAt ?? Infinity) <= t) continue;
-    const pose = monsterPose(actor, t, scroll);
-    sprite(ACTOR_MONSTER[actor], pose.x, pose.y, pose.column, pose.mirror);
+    const defeatedAt = states[actor]?.defeatedAt;
+    if (defeatedAt !== undefined && t - defeatedAt >= 0.75) continue;
+    const pose = defeatedAt !== undefined && defeatedAt <= t
+      ? defeatedMonsterPose(actor, defeatedAt, t, scroll)
+      : monsterPose(actor, t, scroll);
+    const hitAt = states[actor]?.hitAt;
+    sprite(ACTOR_MONSTER[actor], pose.x, pose.y, pose.column, pose.mirror,
+      hitAt !== undefined && t - hitAt >= 0 && t - hitAt < 0.12);
   }
 
   if (ready(fx)) for (const hit of hitsThrough(t, states)) {

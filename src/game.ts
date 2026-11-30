@@ -203,7 +203,7 @@ export class Game {
   private hitEnemy(e: Enemy, x: number, y: number, dmg: number): void {
     e.hp -= dmg;
     this.audio.sfx('hit');
-    if (e.hp <= 0) { this.killEnemy(e, x, y); this.award(x, y - 8, ASSET_STATS[e.type].points); }
+    if (e.hp <= 0) { this.killEnemy(e, x, y); this.award(x, y - 8, ASSET_STATS[e.type].points, 1, true); }
     else this.burst(x, y - 8, '#fff', 4);
   }
 
@@ -492,7 +492,7 @@ export class Game {
         star.gone = true;
         s.taggerStoppedAt = t;
         this.audio.sfx('hit');
-        this.award(taggerX, GROUND - 30, 300);
+        this.award(taggerX, GROUND - 30, 300, 1, true);
         break;
       }
     }
@@ -600,7 +600,7 @@ export class Game {
             p.y = top; p.vy = -300; p.jumps = 1; p.slide = 0;
             p.ride = undefined; p.propRide = undefined; p.machineRide = undefined;
             this.audio.sfx('jump');
-            this.award(x, top, ASSET_STATS[e.type].points, ++s.bounceChain);
+            this.award(x, top, ASSET_STATS[e.type].points, ++s.bounceChain, true);
             continue;
           }
           if (s.inv <= 0) this.hurt(ASSET_STATS[e.type].damage);
@@ -611,7 +611,7 @@ export class Game {
         e.dead = true;
         s.knocked.push({ enemy: e, x, y: ey, vx: p.slideDirection * 260, vy: -240, splash: false });
         this.audio.sfx('hit');
-        this.award(x, top, ASSET_STATS[e.type].points);
+        this.award(x, top, ASSET_STATS[e.type].points, 1, true);
         continue;
       }
       for (const st of s.stars) {
@@ -622,7 +622,7 @@ export class Game {
       if (e.dead) continue;
       if (!s.deathFlight?.friend && t > barT(34) && f.cd <= 0 && !ty.pickup && !ty.solid && x > s.fx - 8 && x < s.fx + 16 && e.y === 0) {
         f.cd = 1.1; f.atk = 0.18; this.killEnemy(e, x, ey);
-        this.award(x, ey - 8, Math.round(ASSET_STATS[e.type].points * 75 / defaultAssetStats(e.type).points));
+        this.award(x, ey - 8, Math.round(ASSET_STATS[e.type].points * 75 / defaultAssetStats(e.type).points), 1, true);
       }
       if (e.dead) continue;
       const overlapX = Math.abs(x - p.x) < ty.w / 2 + 4, overlapY = ey > p.y - ph && ey - h < p.y;
@@ -640,7 +640,8 @@ export class Game {
             if (e.type !== 'terminal') s.tickets++;
             s.score += stats.points;
             s.hp = Math.min(PLAYER_MAX_HP, s.hp + stats.healing);
-            if (stats.ammo || stats.points || stats.healing) s.pops.push({ x, y: ey - 8, txt: stats.ammo ? `+${stats.ammo}` : `+${stats.points}`, life: 0.5, c: '#ffd84a' });
+            if (stats.points > 0) s.pops.push({ x, y: ey - 8, txt: `+${stats.points}`, life: 0.5, c: '#ffd84a' });
+            if (stats.ammo > 0) s.pops.push({ x, y: ey - (stats.points > 0 ? 18 : 8), txt: `+${stats.ammo} TICKET`, life: 0.5, c: '#ffd84a' });
           }
         } else if (s.inv <= 0 && !e.ghost?.gaveUp && !(e.type === 'blob_hop' && hopPose(e, t).frame < 2)) {
           this.hurt(ASSET_STATS[e.type].damage);
@@ -670,12 +671,12 @@ export class Game {
         st.gone = true;
         const monster = s.monsters[target.actor] ??= { hp: MONSTER_HP };
         monster.hp--;
+        monster.hitAt = t;
         this.audio.sfx('hit');
         if (monster.hp === 0) {
           monster.defeatedAt = t;
           this.award(target.pose.x + 24, target.pose.y, MONSTER_STATS[ACTOR_MONSTER[target.actor]].points, 1, true);
         } else {
-          s.pops.push({ x: target.pose.x + 24, y: target.pose.y, txt: `${monster.hp}/${MONSTER_HP}`, life: 0.7, c: '#fff' });
           this.burst(st.x, st.y, '#fff', 4);
         }
       }
@@ -701,13 +702,18 @@ export class Game {
       const bx = bossX(t);
       for (const st of s.stars) {
         if (!st.gone && st.x > bx - 42 && st.x < bx + 42 && st.y > GROUND - 124 && st.y < GROUND) { // the robot's body
-          st.gone = true; s.boss.hp = Math.max(0, s.boss.hp - 2); s.boss.hit = 0.1; s.score += 30; this.burst(st.x, st.y, '#ff0', 5);
+          st.gone = true; s.boss.hp = Math.max(0, s.boss.hp - 2); s.boss.hit = 0.1; s.score += 30;
+          s.pops.push({ x: st.x, y: st.y - 8, txt: '+30', life: 0.7, c: '#ffe14a' });
+          this.burst(st.x, st.y, '#ff0', 5);
         }
       }
       s.boss.hit = dec(s.boss.hit);
     }
     if (t >= FINAL_HIT && !s.final) {
-      s.final = true; s.shake = 0.6; s.score += 2000 + (s.boss.hp === 0 ? 3000 : 0);
+      s.final = true; s.shake = 0.6;
+      const points = 2000 + (s.boss.hp === 0 ? 3000 : 0);
+      s.score += points;
+      s.pops.push({ x: bossX(t), y: GROUND - 90, txt: `+${points}`, life: 1.2, c: '#ffe14a' });
       for (let i = 0; i < 6; i++) this.burst(bossX(t) + (Math.random() - 0.5) * 60, GROUND - 40 + (Math.random() - 0.5) * 50, ['#ff0', '#f5d', '#6ff', '#fff'][i % 4], 24);
       s.enemies.forEach((e) => (e.dead = true));
     }

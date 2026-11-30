@@ -125,7 +125,7 @@ if (import.meta.hot) {
 async function boot(): Promise<void> {
   await document.fonts?.load('8px "Press Start 2P"').catch(() => undefined);
   requestAnimationFrame(frame);
-  try { await audio.load(songUrl); } catch (err) { console.warn('song failed to load', err); }
+  try { await Promise.all([audio.load(songUrl), audio.loadSfx()]); } catch (err) { console.warn('audio failed to load', err); }
   game.mode = 'title';
   const resume = import.meta.env.DEV ? sessionStorage.getItem(RESUME_KEY) : null;
   if (resume !== null) {

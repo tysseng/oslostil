@@ -1,22 +1,18 @@
-// Web Audio: the song is the master clock, plus a few synthesized sound effects.
-export type Sfx = 'jump' | 'hit' | 'slash' | 'coin' | 'hurt' | 'star' | 'die' | 'respawn' | 'ding';
-type Sweep = [number, number, number, OscillatorType];
+// Web Audio: the song is the master clock, and gameplay effects use OSLOSTIL samples.
+import jumpPlopUrl from '../assets/sfx/jump-plop.wav';
+import slashSwishUrl from '../assets/sfx/slash-swish.wav';
+import hitThudUrl from '../assets/sfx/hit-thud.wav';
+import coinCowbellUrl from '../assets/sfx/coin-cowbell.wav';
+import hurtCrashUrl from '../assets/sfx/hurt-crash.wav';
+import starBellsUrl from '../assets/sfx/star-bells.wav';
+import dieOrchestraUrl from '../assets/sfx/die-orchestra-hit.wav';
+import dingBeepUrl from '../assets/sfx/ding-beep.wav';
+import bellC5Url from '../assets/sfx/bell-C5.wav';
+import bellE5Url from '../assets/sfx/bell-E5.wav';
+import bellG5Url from '../assets/sfx/bell-G5.wav';
+import bellC6Url from '../assets/sfx/bell-C6.wav';
 
-const SFX: Record<Exclude<Sfx, 'die' | 'respawn' | 'ding'>, Sweep> = {
-  jump: [520, 880, 0.08, 'square'],
-  hit: [220, 70, 0.1, 'sawtooth'],
-  slash: [900, 300, 0.06, 'triangle'],
-  coin: [990, 1480, 0.09, 'square'],
-  hurt: [160, 60, 0.25, 'sawtooth'],
-  star: [1400, 900, 0.05, 'square'],
-};
-/** Short arcade jingles: [note frequencies, seconds per note, waveform]. */
-const JINGLES: Record<'die' | 'respawn', [number[], number, OscillatorType]> = {
-  // falling «game over» arpeggio that bends down at the end
-  die: [[988, 784, 622, 523, 392, 311, 233, 165], 0.075, 'square'],
-  // rising sparkle as she drops back in
-  respawn: [[523, 659, 784, 1047, 1319, 1568], 0.05, 'triangle'],
-};
+export type Sfx = 'jump' | 'hit' | 'slash' | 'coin' | 'hurt' | 'star' | 'die' | 'respawn' | 'ding';
 const SYNC_KEY = 'oslostil-sync';
 
 export class AudioEngine {
@@ -26,6 +22,7 @@ export class AudioEngine {
   /** the soundtrack only, so it can be muted while the effects keep playing */
   private music: GainNode | null = null;
   private song: AudioBuffer | null = null;
+  private sfxBuffers: Partial<Record<Sfx, AudioBuffer | AudioBuffer[]>> = {};
   private src: AudioBufferSourceNode | null = null;
   /** context time at which song time 0 plays */
   private t0 = 0;
@@ -57,6 +54,34 @@ export class AudioEngine {
     const ctx = this.ensure();
     const buf = await (await fetch(url)).arrayBuffer();
     this.song = await ctx.decodeAudioData(buf);
+  }
+
+  async loadSfx(): Promise<void> {
+    const ctx = this.ensure();
+    const files: Record<Sfx, string | string[]> = {
+      jump: jumpPlopUrl,
+      hit: hitThudUrl,
+      slash: slashSwishUrl,
+      coin: coinCowbellUrl,
+      hurt: hurtCrashUrl,
+      star: starBellsUrl,
+      die: dieOrchestraUrl,
+      respawn: [bellC5Url, bellE5Url, bellG5Url, bellC6Url],
+      ding: [dingBeepUrl, starBellsUrl],
+    };
+    await Promise.all(Object.entries(files).map(async ([kind, url]) => {
+      const urls = Array.isArray(url) ? url : [url];
+      const buffers = await Promise.all(urls.map(async (sampleUrl) => {
+        const response = await fetch(sampleUrl);
+        if (!response.ok) throw new Error(`effect failed to load: ${response.status}`);
+        return ctx.decodeAudioData(await response.arrayBuffer());
+      }));
+      if (kind === 'respawn' || kind === 'ding') {
+        this.sfxBuffers[kind as Sfx] = buffers;
+      } else {
+        this.sfxBuffers[kind as Sfx] = buffers[0];
+      }
+    }));
   }
 
   /** Start the song at `from` seconds. Falls back to a silent clock if the song didn't load. */
@@ -117,31 +142,31 @@ export class AudioEngine {
     const ctx = this.ctx;
     if (!ctx || !this.gain) return;
     const n = ctx.currentTime;
+    if (kind === 'respawn') {
+      const buffers = this.sfxBuffers.respawn;
+      if (Array.isArray(buffers)) buffers.forEach((buffer, i) => this.playSample(ctx, buffer, n + i * 0.08, i === 3 ? 0.3 : 0.22));
+      return;
+    }
     if (kind === 'ding') {
-      for (const [frequency, volume, duration] of [[1568, 0.14, 0.8], [3136, 0.06, 0.5], [4234, 0.025, 0.3]]) {
-        this.tone(ctx, [frequency, frequency, duration, 'sine'], n, volume);
+      const buffers = this.sfxBuffers.ding;
+      if (Array.isArray(buffers)) {
+        this.playSample(ctx, buffers[0], n, 0.24);
+        this.playSample(ctx, buffers[1], n + 0.04, 0.18);
       }
       return;
     }
-    if (kind === 'die' || kind === 'respawn') {
-      const [notes, step, type] = JINGLES[kind];
-      notes.forEach((f, i) => {
-        const last = i === notes.length - 1;
-        this.tone(ctx, last && kind === 'die' ? [f, f / 2, step * 4, type] : [f, f * 1.01, step * 1.4, type], n + i * step);
-      });
-      return;
-    }
-    this.tone(ctx, SFX[kind], n);
+    const buffer = this.sfxBuffers[kind];
+    if (buffer && !Array.isArray(buffer)) this.playSample(ctx, buffer, n, kind === 'hurt' || kind === 'die' ? 0.38 : 0.28);
   }
 
-  private tone(ctx: AudioContext, [f0, f1, dur, type]: Sweep, at: number, volume = 0.05): void {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, at);
-    o.frequency.exponentialRampToValueAtTime(f1, at + dur);
-    g.gain.setValueAtTime(volume, at);
-    g.gain.exponentialRampToValueAtTime(0.0005, at + dur);
-    o.connect(g); g.connect(this.gain!);
-    o.start(at); o.stop(at + dur + 0.02);
+  private playSample(ctx: AudioContext, buffer: AudioBuffer, at: number, volume: number): void {
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.0005, at + buffer.duration);
+    source.connect(gain);
+    gain.connect(this.gain!);
+    source.start(at);
   }
 }

@@ -16,6 +16,7 @@ Regenerate everything with `python3 tools/kaos/buildings.py && python3 tools/kao
 | `assets/backgrounds/kaos-postgiro-rubble.png` | heap left after the collapse, base on the bottom row | 78 × 18 |
 | `assets/backgrounds/kaos-buildings.json` | per building: cells, hp, climb edges, roofs, collapse | |
 | `assets/sprites/kaos-monsters.png` + `.json` | 3 rows (kaiju, ape, wolf) × 16 columns of 48 × 48 cells | 768 × 144 |
+| `assets/sprites/kaos-monsters-silhouette.png` | White silhouettes on transparency, matching every colored monster pixel | 768 × 144 |
 | `assets/sprites/kaos-dust.png` | collapse dust cloud, 10 frames | 10 × 144 × 64 |
 | `assets/sprites/kaos-fx.png` | 16 × 16 cells × 4 frames: impact, bronze / brick / aluminium chunks, glass | 64 × 80 |
 | `assets/sprites/kaos-hpbar.png` | optional building damage meter frame | 42 × 7 |

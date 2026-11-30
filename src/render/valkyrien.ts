@@ -1,8 +1,15 @@
 import { GROUND, H, W } from '../config';
-import { ENTRANCE_SPRITE_WIDTH, EXIT_HOUSE_LEFT, EXIT_HOUSE_RIGHT, STAIRS_WIDTH, VALKYRIEN_BOTTOM, VALKYRIEN_CEILING, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, VALKYRIEN_HEIGHT, exitX, platformStartX, stationEntryX, valkyrienTrainNose } from '../valkyrien';
+import { ENTRANCE_SPRITE_WIDTH, EXIT_HOUSE_LEFT, EXIT_HOUSE_RIGHT, STAIRS_WIDTH, VALKYRIEN_BOTTOM, VALKYRIEN_CEILING, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, VALKYRIEN_HEIGHT, VINTAGE_STOP, exitX, platformStartX, stationEntryX, valkyrienTrainNose, vintageTrainLeft } from '../valkyrien';
 import { enemyHeight, enemyX, type Enemy } from '../state';
 import { HIRES_PPM, RES, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, ready } from './draw';
 import subwayOldUrl from '../../assets/vehicles/hires/subway-old.png';
+import vintageMeta from '../../assets/vehicles/pixel/subway-vintage.json';
+import vintageUrl from '../../assets/vehicles/pixel/subway-vintage.png';
+import vintageWindowsGreenUrl from '../../assets/vehicles/pixel/subway-vintage-windows-green.png';
+import vintageWindowsYellowUrl from '../../assets/vehicles/pixel/subway-vintage-windows-yellow.png';
+import vintageGlowGreenUrl from '../../assets/vehicles/pixel/subway-vintage-glow-green.png';
+import vintageGlowYellowUrl from '../../assets/vehicles/pixel/subway-vintage-glow.png';
+import vintageLightUrl from '../../assets/vehicles/pixel/subway-vintage-light.png';
 import entranceUrl from '../../assets/sprites/valkyrien-entrance.png';
 import entranceLightUrl from '../../assets/sprites/valkyrien-entrance-light.png';
 import houseUrl from '../../assets/sprites/valkyrien-house.png';
@@ -18,6 +25,11 @@ import { drawGhost } from './ghost';
 import { isGhost } from '../schedule';
 
 const SUBWAY_OLD = loadImage(subwayOldUrl);
+const VINTAGE_WINDOWS: 'green' | 'yellow' = 'green';
+const VINTAGE = loadImage(vintageUrl);
+const VINTAGE_WINDOW = loadImage(VINTAGE_WINDOWS === 'green' ? vintageWindowsGreenUrl : vintageWindowsYellowUrl);
+const VINTAGE_GLOW = loadImage(VINTAGE_WINDOWS === 'green' ? vintageGlowGreenUrl : vintageGlowYellowUrl);
+const VINTAGE_LIGHT = loadImage(vintageLightUrl);
 const ENTRANCE = loadImage(entranceUrl);
 const ENTRANCE_LIGHT = loadImage(entranceLightUrl);
 const HOUSE = loadImage(houseUrl);
@@ -30,6 +42,7 @@ const TUBE_LIGHT = loadImage(tubeLightUrl);
 const SIGN_LAMPS = loadImage(signLampsUrl);
 const SIGN_LIGHT = loadImage(signLightUrl);
 const SUBWAY_PPM = 10;
+const TRAIN_RAISE = 2;
 const LIGHT_SPACING = 140;
 const CONE_WIDTH = 100;
 const CONE_HEIGHT = VALKYRIEN_HEIGHT + 24;
@@ -46,9 +59,24 @@ const windowLayerCtx = windowLayer.getContext('2d')!;
 const windowOcclusion = document.createElement('canvas');
 const windowOcclusionCtx = windowOcclusion.getContext('2d')!;
 
-function trainWindowLights(t: number): { bitmap: HTMLCanvasElement; x: number; y: number; width: number; height: number } | null {
+type WindowLight = { bitmap: HTMLCanvasElement | HTMLImageElement; x: number; y: number; width: number; height: number; pixel: boolean };
+
+function vintagePosition(t: number): { left: number; top: number } | null {
+  const left = vintageTrainLeft(t);
+  if (left === null) return null;
+  const bump = t < VINTAGE_STOP ? trainBump(t) : 0;
+  return { left: Math.round(left), top: Math.round(VALKYRIEN_FLOOR + 8.75 + bump) - vintageMeta.h - TRAIN_RAISE };
+}
+
+function trainWindowLights(t: number): WindowLight[] {
+  const lights: WindowLight[] = [];
+  const vintage = vintagePosition(t);
+  if (vintage && ready(VINTAGE) && ready(VINTAGE_GLOW)) {
+    const { padding, cell } = vintageMeta.glow_green;
+    lights.push({ bitmap: VINTAGE_GLOW, x: vintage.left - padding, y: vintage.top - padding, width: cell[0], height: cell[1], pixel: true });
+  }
   const nose = valkyrienTrainNose(t);
-  if (nose === null || !ready(SUBWAY_OLD)) return null;
+  if (nose === null || !ready(SUBWAY_OLD)) return lights;
   const [sx, sy, sw, sh] = meta(SUBWAY_OLD).box;
   const scale = SUBWAY_PPM / HIRES_PPM;
   const width = sw * scale, height = sh * scale;
@@ -84,7 +112,8 @@ function trainWindowLights(t: number): { bitmap: HTMLCanvasElement; x: number; y
     c.putImageData(pixels, 0, 0);
     windowGlow = bitmap;
   }
-  return { bitmap: windowGlow, x: nose - width, y: VALKYRIEN_FLOOR + 8.75 + trainBump(t) - height, width, height };
+  lights.push({ bitmap: windowGlow, x: nose - width, y: VALKYRIEN_FLOOR + 8.75 + trainBump(t) - height - TRAIN_RAISE, width, height, pixel: false });
+  return lights;
 }
 
 function rearLightCone(): HTMLCanvasElement {
@@ -147,12 +176,25 @@ function trainLightCone(): HTMLCanvasElement {
   return bitmap;
 }
 
-function trainLights(t: number): { x: number; y: number; rear: boolean }[] {
+type TrainLight = { x: number; y: number; rear: boolean; direction: 'left' | 'right'; vintage: boolean };
+
+function trainLights(t: number): TrainLight[] {
+  const lights: TrainLight[] = [];
   const nose = valkyrienTrainNose(t);
-  if (nose === null || !ready(SUBWAY_OLD)) return [];
-  const width = meta(SUBWAY_OLD).box[2] * SUBWAY_PPM / HIRES_PPM;
-  const y = VALKYRIEN_FLOOR - 14 + trainBump(t);
-  return [{ x: nose - 3, y, rear: false }, { x: nose - width + 3, y, rear: true }];
+  if (nose !== null && ready(SUBWAY_OLD)) {
+    const width = meta(SUBWAY_OLD).box[2] * SUBWAY_PPM / HIRES_PPM;
+    const y = VALKYRIEN_FLOOR - 14 + trainBump(t) - TRAIN_RAISE;
+    lights.push({ x: nose - 3, y, rear: false, direction: 'right', vintage: false },
+      { x: nose - width + 3, y, rear: true, direction: 'left', vintage: false });
+  }
+  const vintage = vintagePosition(t);
+  if (vintage && ready(VINTAGE)) {
+    for (const y of [vintage.top + 2, vintage.top + vintageMeta.h - 17]) {
+      lights.push({ x: vintage.left, y, rear: false, direction: 'left', vintage: true },
+        { x: vintage.left + vintageMeta.w, y, rear: true, direction: 'right', vintage: true });
+    }
+  }
+  return lights;
 }
 
 function stationLights(t: number): number[] {
@@ -235,7 +277,7 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     drawToContext(darknessCtx, () => clipOutsideStairs(t, left, width / RES, height));
     darknessCtx.globalAlpha = light.rear ? 0.5 : 0.9;
     darknessCtx.translate(light.x, light.y);
-    if (light.rear) darknessCtx.scale(-1, 1);
+    if (light.direction === 'left') darknessCtx.scale(-1, 1);
     darknessCtx.drawImage(trainLightCone(), 0, -30, 120, 60);
     darknessCtx.restore();
   }
@@ -247,7 +289,7 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     darknessCtx.restore();
   }
   const windows = trainWindowLights(t);
-  if (windows) {
+  if (windows.length) {
     for (const target of [windowLayer, windowOcclusion]) {
       if (target.width !== width || target.height !== height * RES) {
         target.width = width;
@@ -257,7 +299,10 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     windowLayerCtx.setTransform(RES, 0, 0, RES, 0, 0);
     windowLayerCtx.globalCompositeOperation = 'source-over';
     windowLayerCtx.clearRect(0, 0, width / RES, height);
-    windowLayerCtx.drawImage(windows.bitmap, windows.x - left, windows.y - VALKYRIEN_CEILING, windows.width, windows.height);
+    for (const window of windows) {
+      windowLayerCtx.imageSmoothingEnabled = !window.pixel;
+      windowLayerCtx.drawImage(window.bitmap, window.x - left, window.y - VALKYRIEN_CEILING, window.width, window.height);
+    }
     windowOcclusionCtx.setTransform(RES, 0, 0, RES, 0, 0);
     windowOcclusionCtx.clearRect(0, 0, width / RES, height);
     windowOcclusionCtx.setTransform(RES, 0, 0, RES, -left * RES, -VALKYRIEN_CEILING * RES);
@@ -281,7 +326,7 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     drawGhost(ghost, enemyX(ghost, t), GROUND - enemyHeight(ghost, t), t, true);
   }
   ctx.globalAlpha = 1;
-  if (windows) {
+  if (windows.length) {
     ctx.globalAlpha = 0.35;
     ctx.drawImage(windowLayer, left, VALKYRIEN_CEILING, width / RES, height);
     ctx.globalAlpha = 1;
@@ -290,7 +335,13 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     ctx.save();
     clipOutsideStairs(t, left, width / RES, height);
     ctx.translate(light.x, light.y);
-    if (light.rear) ctx.scale(-1, 1);
+    if (light.direction === 'left') ctx.scale(-1, 1);
+    if (light.vintage) {
+      ctx.globalAlpha = light.rear ? 0.65 : 0.5;
+      ctx.drawImage(light.rear ? rearLightCone() : trainLightCone(), 0, -30, 120, 60);
+      ctx.restore();
+      continue;
+    }
     if (light.rear) {
       ctx.globalAlpha = 0.65;
       ctx.drawImage(rearLightCone(), 0, -30, 120, 60);
@@ -302,6 +353,14 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     glow.addColorStop(1, `rgba(${color}, 0)`);
     ctx.fillStyle = glow;
     ctx.fillRect(-32, -32, 64, 64);
+    ctx.restore();
+  }
+  const vintage = vintagePosition(t);
+  if (vintage && ready(VINTAGE) && ready(VINTAGE_LIGHT)) {
+    ctx.save();
+    clipOutsideStairs(t, left, width / RES, height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(VINTAGE_LIGHT, vintage.left - vintageMeta.light.padding, vintage.top - vintageMeta.light.padding);
     ctx.restore();
   }
   ctx.restore();
@@ -364,13 +423,21 @@ export function drawValkyrien(t: number, minX = 0, maxX = W, drawWallItems?: () 
     ctx.restore();
   }
   const nose = valkyrienTrainNose(t);
-  if (nose !== null && ready(SUBWAY_OLD)) {
+  const vintage = vintagePosition(t);
+  if ((nose !== null && ready(SUBWAY_OLD)) || (vintage && ready(VINTAGE))) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, VALKYRIEN_CEILING, exit + 45 - left, VALKYRIEN_HEIGHT);
     ctx.clip();
-    const width = meta(SUBWAY_OLD).box[2] * SUBWAY_PPM / HIRES_PPM;
-    drawVehicle(SUBWAY_OLD, nose - width, VALKYRIEN_FLOOR + 8.75 + trainBump(t), SUBWAY_PPM);
+    if (nose !== null && ready(SUBWAY_OLD)) {
+      const width = meta(SUBWAY_OLD).box[2] * SUBWAY_PPM / HIRES_PPM;
+      drawVehicle(SUBWAY_OLD, nose - width, VALKYRIEN_FLOOR + 8.75 + trainBump(t) - TRAIN_RAISE, SUBWAY_PPM);
+    }
+    if (vintage && vintage.left < maxX && vintage.left + vintageMeta.w > minX && ready(VINTAGE)) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(VINTAGE, vintage.left, vintage.top);
+      if (ready(VINTAGE_WINDOW)) ctx.drawImage(VINTAGE_WINDOW, vintage.left, vintage.top);
+    }
     ctx.restore();
   }
   const platformLeft = Math.max(left, platformStartX(t));

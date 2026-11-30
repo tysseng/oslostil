@@ -1,41 +1,23 @@
+Red subway pixel improvements
+
 Boss kill effect
 
-
-Other vehicles
-- A new holmenkollen tram, wooden
-
-Rampage-spriter
+More plingy soundsd
 
 A list of what gives what points, a graphic screen
 
-Pixel versions of other vehicles, including bus without when driving left
-
 New assets:
+- Something valuable that is only in Valkyrien. Golden ticket.
 - Trafikkanten
 - Entur-tavla på Sandvika
 - Destination signs for sandvika so not all say Oslo S
 - Another two characters for neon oslo
 - Some special asset for Valkyrien, maybe an old fashioned ticket stall.
 - Valkyrien staircase
-- Something valuable that is only in Valkyrien.
-
-Kollektiv-kaos:
-- Remove slanted trams
-- Bus crashed into bulding, fire on both bus and building. Not slanted
-- overturned bus, fire on bus and building. Not slanted.
-- Burning moving tram (tokyo version).
-- Subway entrance burning (tokyo style?),
-- Drones firing at players
-- Burning trashcans.
 
 
-Better backgrounds for kollektivkaos level
-Lights for the station levels
-Dim down/gradient vehicles
 
 Important before the 3rd
-- pixelate vehicles
-- drones -> seagulls
 - replace sound effects with automat sounds.
 - Cheers in the ending, the scrolling stops and the girls wave to the camera
 - More textures behind the players in oslo classuc and tokyoslo

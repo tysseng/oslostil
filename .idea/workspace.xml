@@ -7,33 +7,29 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added destination to busses">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Cool kill of monsters">
+      <change afterPath="$PROJECT_DIR$/assets/sprites/kaos-monsters-silhouette.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/STAGE_DESIGN.md" beforeDir="false" afterPath="$PROJECT_DIR$/STAGE_DESIGN.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/trees.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/trees.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/trees.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/trees.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/asset-stats.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/asset-stats.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/sprites/valkyrien-sign.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/valkyrien-sign.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new-glow.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new-glow.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new@2x.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/vehicles/pixel/subway-new@2x.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/level.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kaos.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/kaos.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/kaos.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/kaos.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/sprites.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sprites.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/schedule.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/schedule.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/editor.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/asset-stats.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/asset-stats.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/editor-drag.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/editor-drag.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/trees.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/trees.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_trams.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_trams.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/valkyrien.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/valkyrien.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/valkyrien.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/valkyrien.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/kaos/IMPLEMENTATION.md" beforeDir="false" afterPath="$PROJECT_DIR$/tools/kaos/IMPLEMENTATION.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/kaos/monsters.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/kaos/monsters.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/sprites/valkyrien_station.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/valkyrien_station.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/pixel_subways.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/pixel_subways.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/vehicles/subways.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/vehicles/subways.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,23 +46,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0103890427073483" />
-      <entry key="MS500" value="1.5316166789995933" />
-      <entry key="S2" value="2.7815698134103224" />
-      <entry key="S5" value="3.4165349028822796" />
-      <entry key="S10" value="3.689000331482547" />
-      <entry key="S30" value="3.8916938870797946" />
-      <entry key="S60" value="3.9452430051506044" />
-      <entry key="M2" value="3.9724688530426" />
-      <entry key="M5" value="3.999128282705898" />
-      <entry key="M10" value="4.383538478880015" />
-      <entry key="M15" value="5.421841257168128" />
-      <entry key="M30" value="11.107382428383218" />
-      <entry key="H1" value="25.58097480458663" />
-      <entry key="H2" value="47.251756177757315" />
-      <entry key="H4" value="72.45255201828205" />
-      <entry key="D1" value="209.84819050400068" />
-      <entry key="W1" value="1060.4015856883595" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0" />
+      <entry key="M2" value="1.0" />
+      <entry key="M5" value="1.0" />
+      <entry key="M10" value="1.0" />
+      <entry key="M15" value="1.000000000019831" />
+      <entry key="M30" value="1.0000118058901695" />
+      <entry key="H1" value="1.0108249361198756" />
+      <entry key="H2" value="1.5512083011729096" />
+      <entry key="H4" value="7.957325237095655" />
+      <entry key="D1" value="145.29945767948286" />
+      <entry key="W1" value="1009.4268519668288" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -78,33 +74,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="6.369295158453896E-229" />
-      <entry key="M15" value="7.40276989170184E-153" />
-      <entry key="M30" value="8.603935083263743E-77" />
-      <entry key="H1" value="9.275739907556646E-39" />
-      <entry key="H2" value="9.631064275331403E-20" />
-      <entry key="H4" value="3.103395604065245E-10" />
-      <entry key="D1" value="0.026019933968359974" />
-      <entry key="W1" value="0.5937657873273374" />
+      <entry key="M10" value="3.581607024119511E-257" />
+      <entry key="M15" value="1.086555602366479E-171" />
+      <entry key="M30" value="3.2962942865685594E-86" />
+      <entry key="H1" value="1.8155699619041452E-43" />
+      <entry key="H2" value="4.260950553461179E-22" />
+      <entry key="H4" value="2.0642070035394262E-11" />
+      <entry key="D1" value="0.016562486649201843" />
+      <entry key="W1" value="0.5566591639920712" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.982759900368429" />
-      <entry key="MS500" value="1.523009244623577" />
-      <entry key="S2" value="2.777272775117771" />
-      <entry key="S5" value="3.414345083641659" />
-      <entry key="S10" value="3.6878022898213016" />
-      <entry key="S30" value="3.891268746155999" />
-      <entry key="S60" value="3.945027013158078" />
-      <entry key="M2" value="3.972359986146224" />
-      <entry key="M5" value="3.9990843905894558" />
-      <entry key="M10" value="4.383513918987965" />
-      <entry key="M15" value="5.421819028117407" />
-      <entry key="M30" value="11.107341088909877" />
-      <entry key="H1" value="25.580897333464584" />
-      <entry key="H2" value="47.2516684180044" />
-      <entry key="H4" value="72.45246925584698" />
-      <entry key="D1" value="209.87413452999445" />
-      <entry key="W1" value="1060.9952778850868" />
+      <entry key="MS100" value="0.7955364837549187" />
+      <entry key="MS500" value="0.9552829363824373" />
+      <entry key="S2" value="0.9886282245671552" />
+      <entry key="S5" value="0.9954356769359718" />
+      <entry key="S10" value="0.997715228377302" />
+      <entry key="S30" value="0.9992378287015956" />
+      <entry key="S60" value="0.9996188417099767" />
+      <entry key="M2" value="0.9998094026913213" />
+      <entry key="M5" value="0.9999237567168052" />
+      <entry key="M10" value="0.9999618776317452" />
+      <entry key="M15" value="0.9999745849461698" />
+      <entry key="M30" value="0.9999990753986772" />
+      <entry key="H1" value="1.0107921716798038" />
+      <entry key="H2" value="1.5505198272453233" />
+      <entry key="H4" value="7.9546625733006335" />
+      <entry key="D1" value="145.31334678636318" />
+      <entry key="W1" value="1009.9829289134275" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -134,30 +130,36 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JavaScript Debug.Oslostil debug.executor": "Debug",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
+    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src" />
     </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="Oslostil debug" type="JavascriptDebugType" engineId="98ca6316-2f89-46d9-a9e5-fa9e2b0625b3" uri="http://localhost:5175">
+      <method v="2" />
+    </configuration>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -181,8 +183,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Extending visible area in level editor outside playfield" />
-    <MESSAGE value="Added subway to valkyrien" />
     <MESSAGE value="Athmospheric work on Valkyrien" />
     <MESSAGE value="Added ghosts to valkyrien" />
     <MESSAGE value="Small fixes" />
@@ -206,6 +206,8 @@
     <MESSAGE value="Pixelated subway with new light effects added" />
     <MESSAGE value="Improved glitch lines" />
     <MESSAGE value="Added destination to busses" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added destination to busses" />
+    <MESSAGE value="Muchos burning" />
+    <MESSAGE value="Cool kill of monsters" />
+    <option name="LAST_COMMIT_MESSAGE" value="Cool kill of monsters" />
   </component>
 </project>

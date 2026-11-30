@@ -1,6 +1,6 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind, type TreeKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
 import { drawSkyline } from './barcode';
@@ -31,6 +31,7 @@ import thugsUrl from '../../assets/sprites/thugs.png';
 import passengersUrl from '../../assets/sprites/passengers.png';
 import propLightsUrl from '../../assets/sprites/props-light.png';
 import treesUrl from '../../assets/sprites/trees.png';
+import treeLightsUrl from '../../assets/sprites/trees-light.png';
 import boardUrl from '../../assets/sprites/board-broken.png';
 import boardLightUrl from '../../assets/sprites/board-broken-light.png';
 import powerupsUrl from '../../assets/sprites/powerups.png';
@@ -311,6 +312,12 @@ export function drawLampLights(enemies: Enemy[], t: number): void {
 }
 const NINJA_IMAGE = loadImage(ninjasUrl), THUG_IMAGE = loadImage(thugsUrl), PASSENGER_IMAGE = loadImage(passengersUrl);
 const PROP_LIGHT_IMAGE = loadImage(propLightsUrl), TREE_IMAGE = loadImage(treesUrl);
+const TREE_LIGHT_IMAGE = loadImage(treeLightsUrl);
+
+function treeFrame(kind: TreeKind, t: number, arr: number): number {
+  const tree = TREES[kind];
+  return Math.floor(t * tree.fps + arr * 3) % tree.frames;
+}
 
 /** Light from lamps and lit props (the dusk kiosk), drawn in front of the characters. */
 export function drawLampLight(e: Enemy, x: number, t = 0): void {
@@ -334,6 +341,18 @@ export function drawLampLight(e: Enemy, x: number, t = 0): void {
     ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(BOARD_LIGHT, boardFrame(e, t) * w, 0, w, h, Math.round(x - w / 2), Math.round(GROUND - e.y - h), w, h);
     ctx.restore();
+    return;
+  }
+  if (isTree(e.type)) {
+    const tree = TREES[e.type];
+    if ('light_pad' in tree && typeof tree.light_pad === 'number' && ready(TREE_LIGHT_IMAGE)) {
+      const pad = tree.light_pad, cell = TREE_CELL_W + pad * 2, frame = treeFrame(e.type, t, e.arr);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(TREE_LIGHT_IMAGE, frame * cell, tree.row * cell, cell, cell,
+        Math.round(x - TREE_CELL_W / 2 - pad), Math.round(GROUND - e.y - TREE_CELL_H - pad), cell, cell);
+      ctx.restore();
+    }
     return;
   }
   if (isProp(e.type) && ready(PROP_LIGHT_IMAGE)) {
@@ -476,7 +495,8 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
     return;
   }
   if (isTree(e.type)) {
-    if (ready(TREE_IMAGE)) ctx.drawImage(TREE_IMAGE, 0, TREES[e.type].row * TREE_CELL_H, TREE_CELL_W, TREE_CELL_H,
+    const tree = TREES[e.type], frame = treeFrame(e.type, t, e.arr);
+    if (ready(TREE_IMAGE)) ctx.drawImage(TREE_IMAGE, frame * TREE_CELL_W, tree.row * TREE_CELL_H, TREE_CELL_W, TREE_CELL_H,
       Math.round(x - TREE_CELL_W / 2), Math.round(y - TREE_CELL_H), TREE_CELL_W, TREE_CELL_H);
     return;
   }
