@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090718">
+  <title>Oslostil — presentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #090718;
+      --panel: #111027;
+      --ink: #f7f3ff;
+      --muted: #aaa6c5;
+      --pink: #ff4ba6;
+      --cyan: #45f4ff;
+      --violet: #9c64ff;
+      --gold: #ffd879;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; margin: 0; }
+
+    body {
+      overflow: hidden;
+      background: var(--night);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, a { font: inherit; }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 37%, rgba(84, 36, 155, .25), transparent 44%),
+        linear-gradient(180deg, #090718 0%, #100c28 63%, #160a25 100%);
+    }
+
+    .deck::before {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .14;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(255, 255, 255, .16) 4px
+      );
+      mix-blend-mode: screen;
+    }
+
+    .slides, .slide { position: absolute; inset: 0; }
+
+    .slide {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: clamp(28px, 6vw, 84px) clamp(24px, 8vw, 120px) 96px;
+      opacity: 0;
+      transform: translateX(3vw) scale(.99);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2, .75, .2, 1);
+      pointer-events: none;
+    }
+
+    .slide[hidden] { display: none; }
+    .slide.is-active { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; }
+
+    .slide:not(:first-child)::before,
+    .slide:not(:first-child)::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .slide:not(:first-child)::before {
+      top: -90px;
+      right: -80px;
+      width: clamp(200px, 30vw, 430px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 75, 166, .23);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(156, 100, 255, .09), transparent 68%);
+      box-shadow: 0 0 0 25px rgba(156, 100, 255, .04), 0 0 0 55px rgba(69, 244, 255, .025);
+      animation: breathe 6s ease-in-out infinite alternate;
+    }
+
+    .slide:not(:first-child)::after {
+      bottom: 0;
+      left: -12%;
+      width: 124%;
+      height: 23%;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(69, 244, 255, .5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(156, 100, 255, .65) 1px, transparent 1px);
+      background-size: 100% 34px, 70px 100%;
+      mask-image: linear-gradient(transparent, black);
+      transform: perspective(240px) rotateX(45deg);
+      transform-origin: bottom;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--cyan);
+      font: 700 12px/1.5 "Courier New", monospace;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(69, 244, 255, .65);
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: clamp(64px, 15vw, 190px);
+      line-height: .96;
+      letter-spacing: -.075em;
+      font-weight: 900;
+      background: linear-gradient(100deg, #fff 5%, #ffd4ed 35%, var(--pink) 67%, var(--cyan) 100%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255, 75, 166, .3));
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      text-shadow: 0 0 24px rgba(156, 100, 255, .35);
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin-bottom: 0;
+      color: #e4dff4;
+      font-size: clamp(17px, 2.1vw, 24px);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .cover {
+      z-index: 1;
+      text-align: center;
+      transform: translateY(clamp(45px, 13vh, 105px));
+    }
+
+    .cover .eyebrow { margin-bottom: 22px; }
+
+    .cover .subtitle {
+      max-width: 650px;
+      margin-inline: auto;
+    }
+
+    .landscape {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .sun-halo { animation: breathe 5s ease-in-out infinite alternate; transform-origin: 50% 42%; }
+    .sun-core { animation: sun-rise 9s ease-in-out infinite alternate; }
+    .city-glow { filter: drop-shadow(0 0 13px rgba(69, 244, 255, .7)); }
+    .horizon-glow { filter: drop-shadow(0 0 12px rgba(255, 75, 166, .9)); }
+
+    .grid-floor {
+      position: absolute;
+      z-index: -1;
+      right: -15%;
+      bottom: -25%;
+      left: -15%;
+      height: 54%;
+      opacity: .78;
+      transform: perspective(260px) rotateX(57deg);
+      transform-origin: top center;
+      background-image:
+        linear-gradient(rgba(69, 244, 255, .48) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(69, 244, 255, .48) 1px, transparent 1px);
+      background-size: 100% 42px, 68px 100%;
+      mask-image: linear-gradient(to bottom, black 2%, transparent 93%);
+      animation: grid-drift 2.8s linear infinite;
+    }
+
+    .screenshot-slide { grid-template-rows: auto auto minmax(0, 1fr); }
+    .screenshot-slide .eyebrow, .screenshot-slide h2 { justify-self: start; width: min(100%, 1120px); }
+    .screenshot-slide .eyebrow { margin-bottom: 10px; }
+    .screenshot-slide h2 { margin-bottom: 28px; }
+
+    .dropzone {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(100%, 1120px);
+      min-height: 250px;
+      max-height: 52vh;
+      aspect-ratio: 16 / 8.2;
+      overflow: hidden;
+      border: 1px solid rgba(69, 244, 255, .74);
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(17, 16, 39, .96), rgba(22, 10, 39, .92)),
+        var(--panel);
+      box-shadow: 0 0 0 1px rgba(69, 244, 255, .13), 0 0 28px rgba(69, 244, 255, .14), inset 0 0 38px rgba(69, 244, 255, .05);
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .dropzone::before, .dropzone::after {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .dropzone::before {
+      top: 12px;
+      left: 12px;
+      border-top: 2px solid var(--pink);
+      border-left: 2px solid var(--pink);
+    }
+
+    .dropzone::after {
+      right: 12px;
+      bottom: 12px;
+      border-right: 2px solid var(--pink);
+      border-bottom: 2px solid var(--pink);
+    }
+
+    .dropzone:hover, .dropzone.is-dragging, .dropzone:focus-within {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 1px rgba(255, 75, 166, .2), 0 0 34px rgba(255, 75, 166, .24), inset 0 0 45px rgba(255, 75, 166, .06);
+    }
+
+    .dropzone input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .drop-content {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      transition: opacity .2s ease;
+    }
+
+    .dropzone.has-image .drop-content { opacity: 0; }
+
+    .image-mark {
+      position: relative;
+      display: grid;
+      width: 68px;
+      height: 52px;
+      place-items: center;
+      border: 1px solid rgba(69, 244, 255, .82);
+      border-radius: 7px;
+      color: var(--cyan);
+      box-shadow: 0 0 16px rgba(69, 244, 255, .2);
+    }
+
+    .image-mark::before {
+      width: 18px;
+      height: 18px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      content: "";
+      transform: translate(10px, -6px);
+    }
+
+    .image-mark::after {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      left: 8px;
+      height: 22px;
+      border-top: 2px solid currentColor;
+      background: linear-gradient(145deg, transparent 39%, currentColor 40% 47%, transparent 48%),
+                  linear-gradient(35deg, transparent 39%, currentColor 40% 47%, transparent 48%);
+      content: "";
+    }
+
+    .drop-title {
+      margin: 0;
+      color: var(--ink);
+      font: 700 clamp(13px, 1.5vw, 17px)/1.5 "Courier New", monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .drop-help { margin: 0; font-size: 14px; }
+
+    .dropzone img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .dropzone.has-image img { opacity: 1; }
+
+    .dropzone.has-image {
+      background-color: #05050c;
+      background-image: linear-gradient(rgba(9, 7, 24, .45), rgba(9, 7, 24, .45));
+    }
+
+    .replace-label {
+      position: absolute;
+      z-index: 2;
+      right: 20px;
+      bottom: 18px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .42);
+      border-radius: 4px;
+      background: rgba(9, 7, 24, .82);
+      color: white;
+      font: 700 11px/1.2 "Courier New", monospace;
+      letter-spacing: .08em;
+      opacity: 0;
+      pointer-events: none;
+      text-transform: uppercase;
+      transition: opacity .2s ease;
+    }
+
+    .dropzone.has-image:hover .replace-label,
+    .dropzone.has-image:focus-within .replace-label { opacity: 1; }
+
+    .logo-slide { align-content: center; }
+    .logo-slide .eyebrow, .logo-slide h2 { justify-self: start; width: min(100%, 1040px); }
+    .logo-slide h2 { margin-bottom: 36px; }
+
+    .logo-grid {
+      display: grid;
+      width: min(100%, 1040px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 24px);
+    }
+
+    .tool-card {
+      position: relative;
+      display: grid;
+      min-height: clamp(112px, 17vh, 154px);
+      align-content: center;
+      justify-items: center;
+      gap: 13px;
+      overflow: hidden;
+      border: 1px solid rgba(156, 100, 255, .42);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(27, 21, 54, .9), rgba(15, 13, 34, .94));
+      box-shadow: inset 0 0 24px rgba(156, 100, 255, .045);
+      text-align: center;
+      animation: card-float 4s ease-in-out infinite;
+    }
+
+    .tool-card:nth-child(2) { animation-delay: -.6s; }
+    .tool-card:nth-child(3) { animation-delay: -1.2s; }
+    .tool-card:nth-child(4) { animation-delay: -1.8s; }
+    .tool-card:nth-child(5) { animation-delay: -2.4s; }
+    .tool-card:nth-child(6) { animation-delay: -3s; }
+
+    .tool-card::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 23px color-mix(in srgb, var(--brand) 13%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .tool-mark {
+      width: 43px;
+      height: 43px;
+      color: var(--brand);
+      filter: drop-shadow(0 0 11px color-mix(in srgb, var(--brand) 66%, transparent));
+    }
+
+    .tool-name {
+      margin: 0;
+      color: #f5f0ff;
+      font-size: clamp(13px, 1.45vw, 17px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .chatgpt-mark { color: #b6f5dc; }
+    .claude-mark { color: #ff9a67; }
+
+    .code-mark-wrap { position: relative; }
+
+    .code-mark-wrap::after {
+      position: absolute;
+      right: -9px;
+      bottom: -6px;
+      display: grid;
+      width: 19px;
+      height: 15px;
+      place-items: center;
+      border: 1px solid #ff9a67;
+      border-radius: 3px;
+      background: var(--panel);
+      color: #ffd2be;
+      content: ">_";
+      font: 700 8px/1 "Courier New", monospace;
+      box-shadow: 0 0 9px rgba(255, 154, 103, .4);
+    }
+
+    .final-slide { text-align: center; }
+
+    .final-slide h2 {
+      max-width: 900px;
+      margin-bottom: 34px;
+      font-size: clamp(42px, 7vw, 86px);
+    }
+
+    .site-link {
+      display: inline-flex;
+      max-width: 100%;
+      align-items: center;
+      gap: 13px;
+      padding: 18px 24px;
+      border: 1px solid rgba(69, 244, 255, .78);
+      border-radius: 7px;
+      background: rgba(15, 18, 42, .78);
+      color: var(--cyan);
+      font: 700 clamp(14px, 2vw, 22px)/1.3 "Courier New", monospace;
+      text-decoration: none;
+      text-shadow: 0 0 12px rgba(69, 244, 255, .3);
+      box-shadow: 0 0 24px rgba(69, 244, 255, .15), inset 0 0 24px rgba(69, 244, 255, .06);
+      transition: color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .site-link:hover, .site-link:focus-visible {
+      border-color: var(--pink);
+      color: #ffd5eb;
+      transform: translateY(-3px);
+      box-shadow: 0 0 35px rgba(255, 75, 166, .24), inset 0 0 24px rgba(255, 75, 166, .08);
+    }
+
+    .site-link svg { width: 21px; height: 21px; flex: 0 0 auto; }
+
+    .sample-link {
+      display: inline-block;
+      margin-top: 24px;
+      color: #ff9acb;
+      font: 700 14px/1.5 "Courier New", monospace;
+      text-underline-offset: 4px;
+    }
+
+    .song-slide { text-align: center; }
+    .song-slide h2 { margin-bottom: 14px; }
+    .song-player {
+      display: grid;
+      gap: 20px;
+      width: min(100%, 620px);
+      margin-top: 32px;
+      padding: clamp(20px, 3vw, 32px);
+      border: 1px solid rgba(69, 244, 255, .6);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(27, 21, 54, .96), rgba(15, 13, 34, .96));
+      box-shadow: 0 0 28px rgba(69, 244, 255, .12), inset 0 0 28px rgba(156, 100, 255, .08);
+    }
+    .song-player p { margin: 0; color: #e4dff4; font-size: 17px; }
+    .song-player audio { width: 100%; }
+    .song-error { color: #ff9aaf !important; font-size: 14px !important; }
+
+    .statement-slide { text-align: center; }
+    .statement-slide h2 {
+      max-width: 1000px;
+      margin: 0;
+      font-size: clamp(42px, 6.5vw, 82px);
+      line-height: 1.08;
+    }
+    .statement-slide h2 span {
+      color: var(--pink);
+      text-shadow: 0 0 28px rgba(255, 75, 166, .55);
+    }
+    .statement-afterthought {
+      margin: 30px 0 0;
+      color: var(--cyan);
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 700;
+      opacity: 0;
+      text-shadow: 0 0 20px rgba(69, 244, 255, .5);
+    }
+    .statement-slide.is-active .statement-afterthought {
+      animation: reveal-afterthought .8s ease 2s forwards;
+    }
+    .statement-icon {
+      width: clamp(90px, 12vw, 150px);
+      height: auto;
+      margin-bottom: 30px;
+      filter: drop-shadow(0 0 16px rgba(69, 244, 255, .45));
+      animation: card-float 4s ease-in-out infinite;
+    }
+
+    .contributions-slide {
+      align-content: safe center;
+      overflow-y: auto;
+    }
+
+    .contributions-slide .eyebrow,
+    .contributions-slide h2 {
+      justify-self: start;
+      width: min(100%, 1040px);
+    }
+
+    .contributions-slide h2 { margin-bottom: 30px; }
+
+    .contribution-grid {
+      display: grid;
+      width: min(100%, 1040px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 22px);
+    }
+
+    .contribution-card {
+      min-height: 135px;
+      padding: 22px;
+      border: 1px solid rgba(156, 100, 255, .42);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(27, 21, 54, .9), rgba(15, 13, 34, .94));
+      box-shadow: inset 0 0 24px rgba(156, 100, 255, .06);
+    }
+
+    .contribution-card h3 {
+      margin: 0 0 12px;
+      color: var(--cyan);
+      font-size: clamp(16px, 1.6vw, 20px);
+      line-height: 1.2;
+      text-shadow: 0 0 14px rgba(69, 244, 255, .3);
+    }
+
+    .contribution-card:nth-child(2n) h3 { color: #ff9aaf; }
+
+    .contribution-card p {
+      margin: 0;
+      color: #e4dff4;
+      font-size: clamp(14px, 1.3vw, 17px);
+      line-height: 1.45;
+    }
+
+    .deck-nav {
+      position: absolute;
+      z-index: 30;
+      right: clamp(18px, 4vw, 58px);
+      bottom: 25px;
+      left: clamp(18px, 4vw, 58px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-group { display: flex; align-items: center; gap: 10px; }
+
+    .nav-button {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 50%;
+      background: rgba(16, 13, 39, .78);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+
+    .nav-button:hover, .nav-button:focus-visible {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 15px rgba(69, 244, 255, .25);
+    }
+
+    .nav-button:disabled { opacity: .38; cursor: default; }
+
+    .nav-button svg { width: 17px; height: 17px; }
+
+    .slide-status {
+      min-width: 56px;
+      color: #c6c1dc;
+      font: 700 11px/1 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-align: center;
+    }
+
+    .progress-track {
+      position: absolute;
+      z-index: 30;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .progress-fill {
+      width: 11.1111%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--pink), var(--cyan));
+      box-shadow: 0 0 14px rgba(255, 75, 166, .65);
+      transition: width .45s ease;
+    }
+
+    .key-hint {
+      color: #8f8aa9;
+      font: 11px/1.4 "Courier New", monospace;
+      letter-spacing: .03em;
+      text-align: right;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes breathe {
+      from { opacity: .48; transform: scale(.96); }
+      to { opacity: .85; transform: scale(1.05); }
+    }
+
+    @keyframes sun-rise {
+      from { transform: translateY(9px); }
+      to { transform: translateY(-8px); }
+    }
+
+    @keyframes grid-drift {
+      to { background-position: 0 42px, 0 0; }
+    }
+
+    @keyframes card-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes reveal-afterthought {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 680px) {
+      .slide { padding-right: 24px; padding-left: 24px; }
+      .cover { padding-right: 8px; padding-left: 8px; }
+      .logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .tool-card { min-height: 105px; }
+      .tool-mark { width: 34px; height: 34px; }
+      .contribution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .contribution-card { min-height: 0; padding: 15px; }
+      .contribution-card h3 { margin-bottom: 8px; }
+      .contributions-slide h2 { margin-bottom: 18px; }
+      .screenshot-slide { padding-top: 42px; }
+      .screenshot-slide h2 { margin-bottom: 18px; }
+      .dropzone { min-height: 225px; max-height: 52vh; aspect-ratio: 1.08; }
+      .key-hint { display: none; }
+      .deck-nav { bottom: 17px; }
+    }
+
+    @media (max-height: 560px) {
+      .slide { padding-top: 24px; padding-bottom: 76px; }
+      .cover { transform: translateY(36px); }
+      .screenshot-slide { padding-top: 23px; }
+      .screenshot-slide h2 { margin-bottom: 14px; }
+      .dropzone { min-height: 170px; max-height: 48vh; }
+      .tool-card { min-height: 94px; }
+      .logo-slide h2 { margin-bottom: 20px; }
+      .tool-mark { width: 34px; height: 34px; }
+      .contributions-slide h2 { margin-bottom: 16px; }
+      .contribution-card { min-height: 0; padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Oslostil presentation">
+    <div class="slides" aria-live="polite">
+      <section class="slide is-active" data-slide="0" aria-label="Slide 1 of 9">
+        <svg class="landscape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sunFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffd879"/>
+              <stop offset=".45" stop-color="#ff74aa"/>
+              <stop offset="1" stop-color="#ad49e9"/>
+            </linearGradient>
+            <linearGradient id="skylineStroke" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#ff4ba6"/>
+              <stop offset=".5" stop-color="#9c64ff"/>
+              <stop offset="1" stop-color="#45f4ff"/>
+            </linearGradient>
+            <filter id="softGlow">
+              <feGaussianBlur stdDeviation="30"/>
+            </filter>
+            <clipPath id="sunClip">
+              <circle cx="720" cy="374" r="205"/>
+            </clipPath>
+          </defs>
+          <circle class="sun-halo" cx="720" cy="374" r="264" fill="#ff4ba6" opacity=".17" filter="url(#softGlow)"/>
+          <g class="sun-core">
+            <circle cx="720" cy="374" r="205" fill="url(#sunFill)" opacity=".86"/>
+            <g clip-path="url(#sunClip)" fill="#100b25">
+              <rect x="480" y="376" width="480" height="13"/>
+              <rect x="480" y="407" width="480" height="17"/>
+              <rect x="480" y="446" width="480" height="23"/>
+              <rect x="480" y="495" width="480" height="31"/>
+              <rect x="480" y="557" width="480" height="48"/>
+            </g>
+          </g>
+          <g fill="#0b091b" stroke="url(#skylineStroke)" stroke-width="2.4" class="city-glow">
+            <path d="M0 667h105v-87h52v-56h61v120h40V534h64v-88h44v77h55v-43h39v161h41v-91h54v-72h55v-48h39v61h47v-83h61v37h54V416h48v105h39v-58h57v-83h47v123h48v-83h54v128h69v-74h46v-92h47v131h67v154H0z"/>
+            <path d="M0 702h129v-55h71v-71h47v108h42v-62h52v-98h53v84h57v-42h46v123h56v-72h61v35h44v-97h57v110h61v-149h55v69h46v-47h53v127h61v-86h48v47h71v-90h47v121h46v-58h60v111H0z" opacity=".74"/>
+          </g>
+          <path class="horizon-glow" d="M0 701h1440" stroke="#ff4ba6" stroke-width="3" opacity=".9"/>
+          <g fill="#fff" opacity=".7">
+            <circle cx="180" cy="194" r="2"/><circle cx="272" cy="282" r="1.5"/>
+            <circle cx="1058" cy="175" r="2"/><circle cx="1220" cy="287" r="1.5"/>
+            <circle cx="1135" cy="114" r="1.3"/><circle cx="382" cy="146" r="1.2"/>
+            <circle cx="920" cy="230" r="1.6"/><circle cx="525" cy="230" r="1.3"/>
+          </g>
+        </svg>
+        <div class="grid-floor" aria-hidden="true"></div>
+        <div class="cover">
+          <p class="eyebrow">A neon-night arcade ride</p>
+          <h1>Oslostil</h1>
+          <p class="subtitle">Taking AI-backed creativity to the next level</p>
+        </div>
+      </section>
+
+      <section class="slide screenshot-slide" data-slide="1" aria-label="Slide 2 of 9" hidden>
+        <p class="eyebrow">Token maxxing / 01</p>
+        <h2>Token maxxing — 01</h2>
+        <label class="dropzone" data-screenshot="1">
+          <input type="file" accept="image/*" aria-label="Choose the first token-maxxing screenshot">
+          <img alt="First token-maxxing screenshot preview">
+          <span class="drop-content">
+            <span class="image-mark" aria-hidden="true"></span>
+            <span class="drop-title">Add screenshot 01</span>
+            <span class="drop-help">Choose an image or drag it into this frame</span>
+          </span>
+          <span class="replace-label">Replace image</span>
+        </label>
+      </section>
+
+      <section class="slide screenshot-slide" data-slide="2" aria-label="Slide 3 of 9" hidden>
+        <p class="eyebrow">Token maxxing / 02</p>
+        <h2>Token maxxing — 02</h2>
+        <label class="dropzone" data-screenshot="2">
+          <input type="file" accept="image/*" aria-label="Choose the second token-maxxing screenshot">
+          <img alt="Second token-maxxing screenshot preview">
+          <span class="drop-content">
+            <span class="image-mark" aria-hidden="true"></span>
+            <span class="drop-title">Add screenshot 02</span>
+            <span class="drop-help">Choose an image or drag it into this frame</span>
+          </span>
+          <span class="replace-label">Replace image</span>
+        </label>
+      </section>
+
+      <section class="slide logo-slide" data-slide="3" aria-label="Slide 4 of 9" hidden>
+        <p class="eyebrow">The creative toolchain</p>
+        <h2>AI tools</h2>
+        <div class="logo-grid">
+          <article class="tool-card" style="--brand:#f2f2f2">
+            <svg class="tool-mark" viewBox="0 0 24 24" role="img" aria-label="GitHub Copilot logo">
+              <path fill="currentColor" d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/>
+            </svg>
+            <p class="tool-name">GitHub Copilot</p>
+          </article>
+          <article class="tool-card" style="--brand:#a78bfa">
+            <svg class="tool-mark" viewBox="0 0 24 24" role="img" aria-label="Google Gemini logo">
+              <path fill="currentColor" d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/>
+            </svg>
+            <p class="tool-name">Google Gemini</p>
+          </article>
+          <article class="tool-card" style="--brand:#b6f5dc">
+            <svg class="tool-mark chatgpt-mark" viewBox="0 0 48 48" role="img" aria-label="ChatGPT logo">
+              <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 7.5a9.5 9.5 0 0 1 16.4 6.2 9.5 9.5 0 0 1-1.2 18.1 9.5 9.5 0 0 1-16.2 6.2 9.5 9.5 0 0 1-16.4-6.2 9.5 9.5 0 0 1 1.2-18.1A9.5 9.5 0 0 1 24 7.5Z"/>
+                <path d="m24 7.5-.1 16.3 14.1 8.1M7.8 13.7l14.1 8.2 14.1-8.2M6.6 31.8l14.2-8.1-.1 16.3m19.7-8.2-14.2-8.1-14.1 8.1m23.1-18.1-14.2 8.2L7 13.7m17 9.9 14.2-8.2"/>
+              </g>
+            </svg>
+            <p class="tool-name">ChatGPT</p>
+          </article>
+          <article class="tool-card" style="--brand:#ff9a67">
+            <svg class="tool-mark claude-mark" viewBox="0 0 48 48" role="img" aria-label="Claude logo">
+              <g fill="currentColor">
+                <path d="M24 2.5 27 17l13-8-8 13.1 14.5 2.8L32 27.8l8 13-13-8-3 14.7L21 32.8l-13 8 8-13-14.5-2.9L16 22.1l-8-13 13 8z"/>
+                <circle cx="24" cy="24" r="5.5" fill="#21132a"/>
+              </g>
+            </svg>
+            <p class="tool-name">Claude Desktop</p>
+          </article>
+          <article class="tool-card" style="--brand:#ff9a67">
+            <span class="code-mark-wrap">
+              <svg class="tool-mark claude-mark" viewBox="0 0 48 48" role="img" aria-label="Claude logo">
+                <g fill="currentColor">
+                  <path d="M24 2.5 27 17l13-8-8 13.1 14.5 2.8L32 27.8l8 13-13-8-3 14.7L21 32.8l-13 8 8-13-14.5-2.9L16 22.1l-8-13 13 8z"/>
+                  <circle cx="24" cy="24" r="5.5" fill="#21132a"/>
+                </g>
+              </svg>
+            </span>
+            <p class="tool-name">Claude Code</p>
+          </article>
+          <article class="tool-card" style="--brand:#f4f0e8">
+            <svg class="tool-mark" viewBox="0 0 24 24" role="img" aria-label="Suno logo">
+              <path fill="currentColor" d="M16.5 0C20.642 0 24 5.373 24 12h-9c0 6.627-3.358 12-7.5 12C3.358 24 0 18.627 0 12h9c0-6.627 3.358-12 7.5-12Z"/>
+            </svg>
+            <p class="tool-name">Suno</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide statement-slide" data-slide="4" aria-label="Slide 5 of 9" hidden>
+        <svg class="statement-icon" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <circle cx="80" cy="80" r="52" stroke="#45f4ff" stroke-width="2"/>
+          <circle cx="80" cy="80" r="68" stroke="#ff4ba6" stroke-width="2" stroke-dasharray="8 8"/>
+          <path d="M80 35c2 22 17 37 39 45-22 8-37 23-39 45-3-22-18-37-40-45 22-8 37-23 40-45Z" fill="#9c64ff" stroke="#f7f3ff" stroke-width="2"/>
+          <circle cx="29" cy="42" r="4" fill="#ff4ba6"/>
+          <circle cx="133" cy="114" r="5" fill="#45f4ff"/>
+        </svg>
+        <p class="eyebrow">The creative process</p>
+        <h2>Everything you will see and hear is <span>AI generated</span></h2>
+        <p class="statement-afterthought">...except the samples.</p>
+      </section>
+
+      <section class="slide statement-slide" data-slide="5" aria-label="Slide 6 of 9" hidden>
+        <svg class="statement-icon" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <circle cx="80" cy="80" r="68" stroke="#ff4ba6" stroke-width="2" stroke-dasharray="8 8"/>
+          <circle cx="80" cy="80" r="52" stroke="#45f4ff" stroke-width="2"/>
+          <path d="M37 80h12l7-21 10 42 11-56 11 70 10-49 8 28 5-14h12" stroke="#f7f3ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="eyebrow">The source sounds</p>
+        <h2>All sounds are samples of the <span>automat</span> or the girls testing her</h2>
+        <p class="statement-afterthought">...Suno contributed only the vocals</p>
+      </section>
+
+      <section class="slide final-slide" data-slide="6" aria-label="Slide 7 of 9" hidden>
+        <p class="eyebrow">Play the experience</p>
+        <h2>Step into a new world,<br>Oslo style</h2>
+        <a class="site-link" href="https://tysseng.github.io/oslostil" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>tysseng.github.io/oslostil</span>
+        </a>
+        <a class="sample-link" href="sample-player.html" target="_blank" rel="noopener noreferrer">Explore the soundtrack →</a>
+      </section>
+
+      <section class="slide contributions-slide" data-slide="7" aria-label="Slide 8 of 9" hidden>
+        <p class="eyebrow">The creative toolchain / credits</p>
+        <h2>Who did what</h2>
+        <div class="contribution-grid">
+          <article class="contribution-card">
+            <h3>Claude Desktop</h3>
+            <p>Music, lyrics and mixing; vector landmarks, pixel vehicles, sprites and backgrounds; stage planning and asset integration</p>
+          </article>
+          <article class="contribution-card">
+            <h3>Claude Code</h3>
+            <p>Program code</p>
+          </article>
+          <article class="contribution-card">
+            <h3>GitHub Copilot</h3>
+            <p>Sprites, backgrounds, coding and sound effects.</p>
+          </article>
+          <article class="contribution-card">
+            <h3>ChatGPT</h3>
+            <p>Early logo design, idea generation, and analysis of chord progressions, structure and instruments in two famous freestyle songs</p>
+          </article>
+          <article class="contribution-card">
+            <h3>Google Gemini</h3>
+            <p>Failed attempts at pixel-style graphics</p>
+          </article>
+          <article class="contribution-card">
+            <h3>Suno</h3>
+            <p>Vocals</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide song-slide" data-slide="8" aria-label="Slide 9 of 9" hidden>
+        <p class="eyebrow">The music / Suno</p>
+        <h2>Oslostil: Suno version</h2>
+        <p class="subtitle">Suno's interpretation of Claude's backing track</p>
+        <div class="song-player">
+          <p>Oslostil short (Edit)</p>
+          <audio controls preload="none" aria-label="Play the Suno version of Oslostil" src="assets/presentation/suno-oslostil-short.mp3">
+            Your browser does not support audio playback.
+          </audio>
+          <p class="song-error" role="status" hidden>Could not load the song. Check that the audio file is available.</p>
+        </div>
+      </section>
+    </div>
+
+    <nav class="deck-nav" aria-label="Slide navigation">
+      <div class="nav-group">
+        <button class="nav-button" type="button" data-action="previous" aria-label="Previous slide" title="Previous slide (←)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="slide-status" aria-live="polite">01 / 09</span>
+        <button class="nav-button" type="button" data-action="next" aria-label="Next slide" title="Next slide (→)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <span class="key-hint">ARROW KEYS TO NAVIGATE · F FOR FULLSCREEN</span>
+    </nav>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+    <p class="sr-only" id="slide-announcement" aria-live="polite">Slide 1 of 9: Oslostil</p>
+  </main>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const previousButton = document.querySelector('[data-action="previous"]');
+      const nextButton = document.querySelector('[data-action="next"]');
+      const status = document.querySelector(".slide-status");
+      const progress = document.querySelector(".progress-fill");
+      const announcement = document.querySelector("#slide-announcement");
+      const song = document.querySelector(".song-player audio");
+      const songError = document.querySelector(".song-error");
+      let activeIndex = 0;
+      let touchStart = null;
+      const imageUrls = new WeakMap();
+
+      function showSlide(nextIndex) {
+        const index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+        if (index === activeIndex) return;
+
+        if (slides[activeIndex].contains(song)) song.pause();
+        slides[activeIndex].classList.remove("is-active");
+        slides[activeIndex].hidden = true;
+        activeIndex = index;
+        const current = slides[activeIndex];
+        current.hidden = false;
+        current.classList.remove("is-active");
+        requestAnimationFrame(() => current.classList.add("is-active"));
+
+        status.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((activeIndex + 1) / slides.length) * 100}%`;
+        previousButton.disabled = activeIndex === 0;
+        nextButton.disabled = activeIndex === slides.length - 1;
+        announcement.textContent = `${current.getAttribute("aria-label")}: ${current.querySelector("h1, h2")?.textContent ?? "Oslostil"}`;
+      }
+
+      previousButton.addEventListener("click", () => showSlide(activeIndex - 1));
+      nextButton.addEventListener("click", () => showSlide(activeIndex + 1));
+      song.addEventListener("error", () => { songError.hidden = false; });
+      previousButton.disabled = true;
+
+      document.addEventListener("keydown", (event) => {
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT|BUTTON|A|AUDIO/.test(target.tagName))) {
+          if (event.key !== "Escape") return;
+        }
+
+        if (["ArrowRight", "PageDown", " "].includes(event.key)) {
+          event.preventDefault();
+          showSlide(activeIndex + 1);
+        } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+          event.preventDefault();
+          showSlide(activeIndex - 1);
+        } else if (event.key === "Home") {
+          showSlide(0);
+        } else if (event.key === "End") {
+          showSlide(slides.length - 1);
+        } else if (event.key.toLowerCase() === "f") {
+          if (!document.fullscreenElement) document.querySelector(".deck").requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+
+      document.querySelector(".deck").addEventListener("pointerdown", (event) => {
+        if (event.target instanceof Element && event.target.closest("audio")) return;
+        touchStart = { x: event.clientX, y: event.clientY };
+      });
+
+      document.querySelector(".deck").addEventListener("pointerup", (event) => {
+        if (!touchStart) return;
+        const dx = event.clientX - touchStart.x;
+        const dy = event.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          showSlide(activeIndex + (dx < 0 ? 1 : -1));
+        }
+      });
+
+      function displayImage(zone, file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const image = zone.querySelector("img");
+        const previousUrl = imageUrls.get(zone);
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        const imageUrl = URL.createObjectURL(file);
+        imageUrls.set(zone, imageUrl);
+        image.src = imageUrl;
+        zone.classList.add("has-image");
+      }
+
+      document.querySelectorAll(".dropzone").forEach((zone) => {
+        const input = zone.querySelector('input[type="file"]');
+        input.addEventListener("change", () => displayImage(zone, input.files?.[0]));
+        zone.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          zone.classList.add("is-dragging");
+        });
+        zone.addEventListener("dragleave", (event) => {
+          if (!zone.contains(event.relatedTarget)) zone.classList.remove("is-dragging");
+        });
+        zone.addEventListener("drop", (event) => {
+          event.preventDefault();
+          zone.classList.remove("is-dragging");
+          displayImage(zone, event.dataTransfer?.files?.[0]);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

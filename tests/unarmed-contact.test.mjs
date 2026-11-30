@@ -48,7 +48,6 @@ test('unarmed stomps damage the player without killing or scoring the enemy', ()
   assert.ok(game.s.hp < hp);
   assert.notEqual(enemy.dead, true);
   assert.equal(game.s.score, 0);
-  assert.ok(game.s.pops.every(({ txt }) => txt !== 'PERFECT!'));
 });
 
 test('attacks still score when they defeat an enemy', () => {

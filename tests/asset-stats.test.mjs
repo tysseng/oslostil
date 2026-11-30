@@ -122,8 +122,8 @@ test('live enemies read new kill points and damage without restarting', () => {
   ASSET_STATS.thug.points = 321;
   game.hitEnemy(enemy, PX, GROUND, 2);
   assert.equal(enemy.dead, true);
-  assert.equal(game.s.score, 642);
-  assert.equal(game.s.perfect, 1);
+  assert.equal(game.s.score, 321);
+  assert.equal(game.s.pops.at(-1).txt, '+321');
   const harmless = gameWith('snow', 0);
   ASSET_STATS.snow.damage = 0;
   harmless.game.update(60, 0);

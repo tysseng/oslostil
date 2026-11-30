@@ -80,7 +80,7 @@ export class AssetDashboard {
     this.status.setAttribute('role', 'status');
     actions.append(file);
     const help = document.createElement('p');
-    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo/PERFECT bonuses; friend assists give a reduced award. Health pickup points apply only at full health; PERFECT neon hearts still heal fully. Stationary contact points are awarded once per item (scales on landing). Monster kill points keep combo/PERFECT bonuses and display the points awarded. Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
+    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo bonuses; friend assists give a reduced award. Health pickup points apply only at full health; neon hearts collected on a beat still heal fully. Stationary contact points are awarded once per item (scales on landing). Monster kill points keep combo bonuses and display the points awarded. Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
     this.element.append(this.status, help);
     for (const [group, columns] of Object.entries(fields) as [AssetGroup, [keyof AssetStats, string][]][]) {
       const table = document.createElement('table');

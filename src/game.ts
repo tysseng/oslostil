@@ -230,15 +230,14 @@ export class Game {
   }
 
   private award(x: number, y: number, base: number, bounceMultiplier = 1, showPoints = false): void {
-    const { s } = this, perfect = nearBeat(s.lastT);
+    const { s } = this;
     s.combo++;
-    const pts = base * bounceMultiplier * (1 + Math.min(4, Math.floor(s.combo / 8))) * (perfect ? 2 : 1);
+    const pts = base * bounceMultiplier * (1 + Math.min(4, Math.floor(s.combo / 8)));
     s.score += pts; s.kills++;
-    if (perfect) s.perfect++;
-    const txt = showPoints ? `${perfect ? 'PERFECT! ' : ''}+${pts}`
-      : bounceMultiplier > 1 ? `BOUNCE x${bounceMultiplier} +${pts}` : perfect ? 'PERFECT!' : '+' + pts;
-    s.pops.push({ x, y, txt, life: 0.7, c: perfect ? '#ffe14a' : '#fff' });
-    this.burst(x, y, perfect ? '#ffe14a' : '#ff5ad1', 10);
+    const txt = showPoints ? `+${pts}`
+      : bounceMultiplier > 1 ? `BOUNCE x${bounceMultiplier} +${pts}` : '+' + pts;
+    s.pops.push({ x, y, txt, life: 0.7, c: '#fff' });
+    this.burst(x, y, '#ff5ad1', 10);
   }
 
   burst(x: number, y: number, c: string, n: number): void {
@@ -741,7 +740,7 @@ export class Game {
   }
 }
 
-/** A hit within 90 ms of a beat is PERFECT. */
+/** True when time is within 90 ms of a beat. */
 function nearBeat(t: number): boolean {
   const ph = ((((t - PH) / BEAT) % 1) + 1) % 1;
   return Math.min(ph, 1 - ph) * BEAT < 0.09;

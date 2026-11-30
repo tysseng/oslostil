@@ -299,7 +299,7 @@ export function drawWin(g: Game, t: number, place: number): void {
   text('DU VANT!', W / 2, 16, '#ffe14a', 16, 'center', '#ff2bd6');
   const rows: [string, number][] = [
     ['SCORE', s.score], ['FIENDER', s.kills], ['BILLETTER', s.tickets],
-    ['PERFECT', s.perfect], ['CONTINUES', s.continues], ['BEST', s.best ?? s.score],
+    ['CONTINUES', s.continues], ['BEST', s.best ?? s.score],
   ];
   rows.forEach(([k, v], i) => { text(k, 70, 58 + i * 11, '#ccc', 6); text(String(v), 250, 58 + i * 11, '#fff', 6, 'right'); });
   const rank = s.continues === 0 && s.score > 30000 ? 'OSLOSTIL-MESTER' : s.continues <= 1 ? 'TIGERSTADEN-NINJA' : 'TRIKKETURIST';

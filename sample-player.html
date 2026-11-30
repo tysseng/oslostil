@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090718">
+  <title>Oslostil — sample player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #090718;
+      color: #f7f3ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 75% 0%, rgba(156, 100, 255, .18), transparent 42%),
+        radial-gradient(ellipse at 5% 50%, rgba(255, 75, 166, .1), transparent 35%),
+        #090718;
+    }
+
+    main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 54px 0 80px; }
+    a { color: #45f4ff; }
+    .back { font: 700 12px/1.5 "Courier New", monospace; letter-spacing: .08em; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .eyebrow { margin: 32px 0 12px; color: #45f4ff; font: 700 12px/1.5 "Courier New", monospace; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 0 0 12px; font-size: clamp(42px, 7vw, 78px); letter-spacing: -.06em; text-shadow: 0 0 28px rgba(255, 75, 166, .3); }
+    .intro { max-width: 700px; margin: 0; color: #c9c4dd; font-size: 17px; line-height: 1.55; }
+    .setup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+      margin: 32px 0 34px;
+      padding: 20px;
+      border: 1px solid rgba(69, 244, 255, .42);
+      border-radius: 10px;
+      background: rgba(18, 19, 42, .9);
+    }
+    .folder-button, .play {
+      border: 1px solid #45f4ff;
+      border-radius: 6px;
+      background: rgba(69, 244, 255, .1);
+      color: #b6fbff;
+      font: 700 13px/1.2 "Courier New", monospace;
+      cursor: pointer;
+    }
+    .folder-button { display: inline-block; padding: 14px 18px; }
+    .folder-button:hover, .folder-button:focus-within, .play:hover, .play:focus-visible {
+      border-color: #ff4ba6;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 75, 166, .25);
+    }
+    .folder-button input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .setup-copy { flex: 1 1 300px; margin: 0; color: #c9c4dd; font-size: 14px; line-height: 1.5; }
+    .setup-copy strong { color: #fff; }
+    .status { margin: 0; color: #b8b2d0; font-size: 14px; line-height: 1.5; }
+    .status.error { color: #ff9aaf; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 38px 0 18px;
+      color: #ff8ac5;
+      font-size: 23px;
+      letter-spacing: -.03em;
+    }
+    .section-heading small { color: #aaa6c5; font: 12px/1.4 "Courier New", monospace; letter-spacing: .02em; }
+    .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid rgba(156, 100, 255, .42);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(27, 21, 54, .95), rgba(15, 13, 34, .96));
+    }
+    .card h3 { margin: 0 0 15px; color: #f7f3ff; font-size: 17px; }
+    .controls { display: flex; gap: 10px; }
+    select {
+      min-width: 0;
+      flex: 1;
+      padding: 11px 8px;
+      border: 1px solid #6c648b;
+      border-radius: 6px;
+      background: #100e24;
+      color: #fff;
+      font: 14px/1.2 Arial, Helvetica, sans-serif;
+    }
+    .play { min-width: 76px; padding: 10px 12px; }
+    .play[aria-pressed="true"] { border-color: #ff4ba6; color: #ffbce0; }
+    .card-status { min-height: 1.3em; margin: 10px 0 0; color: #aaa6c5; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+    .card-status.error { color: #ff9aaf; }
+    @media (max-width: 480px) { main { width: calc(100% - 32px); padding-top: 30px; } .setup { padding: 16px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="presentation.html">← BACK TO PRESENTATION</a>
+    <p class="eyebrow">Inside the soundtrack</p>
+    <h1>Oslostil samples</h1>
+    <p class="intro">Explore the stems, instruments and prepared sounds behind the track. Each category has its own player, so you can audition sounds independently.</p>
+
+    <div class="setup">
+      <label class="folder-button">
+        CHOOSE AUDIO FOLDER
+        <input id="folder" type="file" webkitdirectory multiple aria-label="Choose the OSLOSTIL_FINAL folder">
+      </label>
+      <p class="setup-copy">Choose <strong>Documents / automat song samples / OSLOSTIL_FINAL</strong>. The player reads the stems, instruments and prepared samples locally; nothing is uploaded. You can also add one of those subfolders separately.</p>
+    </div>
+    <p id="library-status" class="status" role="status">Choose a folder to load your samples. Folder selection is required again after reloading the page.</p>
+    <div id="library"></div>
+  </main>
+  <script>
+    (() => {
+      const input = document.querySelector("#folder");
+      const library = document.querySelector("#library");
+      const libraryStatus = document.querySelector("#library-status");
+      const audioExtensions = /\.(wav|mp3|m4a|ogg|flac|aac|aif|aiff|opus)$/i;
+      const sections = {
+        "02_stems": { label: "Stems", note: "Full-length tracks" },
+        "03_instruments": { label: "Instruments", note: "Individual sounds and notes" },
+        "04_prepared_samples": { label: "Prepared samples", note: "Effects and vocal clips" }
+      };
+      const filesByPath = new Map();
+      const players = new Map();
+      const urls = new Map();
+
+      function readableName(value) {
+        return value.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function groupFiles(files) {
+        const groups = new Map();
+        for (const file of files) {
+          const parts = (file.webkitRelativePath || file.name).split("/");
+          const sectionIndex = parts.findIndex(part => Object.hasOwn(sections, part));
+          if (sectionIndex < 0 || !audioExtensions.test(file.name)) continue;
+          const section = parts[sectionIndex];
+          const category = parts.slice(sectionIndex + 1, -1).join("/") || "Stems";
+          const key = `${section}/${category}`;
+          if (!groups.has(key)) groups.set(key, { section, category, files: [] });
+          groups.get(key).files.push(file);
+        }
+        for (const group of groups.values()) {
+          group.files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        }
+        return groups;
+      }
+
+      function stopPlayers() {
+        for (const player of players.values()) {
+          player.pause();
+          player.removeAttribute("src");
+          player.load();
+        }
+        players.clear();
+        for (const url of urls.values()) URL.revokeObjectURL(url);
+        urls.clear();
+      }
+
+      function render() {
+        stopPlayers();
+        library.replaceChildren();
+        const groups = groupFiles(filesByPath.values());
+        if (!groups.size) {
+          libraryStatus.textContent = "No audio found in 02_stems, 03_instruments or 04_prepared_samples. Choose OSLOSTIL_FINAL or one of those folders.";
+          libraryStatus.classList.add("error");
+          return;
+        }
+
+        libraryStatus.classList.remove("error");
+        libraryStatus.textContent = `${filesByPath.size} audio files loaded across ${groups.size} categories. Choose more folders to add to the library.`;
+        for (const [sectionKey, section] of Object.entries(sections)) {
+          const sectionGroups = Array.from(groups.entries())
+            .filter(([, group]) => group.section === sectionKey)
+            .sort((a, b) => a[1].category.localeCompare(b[1].category, undefined, { sensitivity: "base" }));
+          if (!sectionGroups.length) continue;
+
+          const sectionElement = document.createElement("section");
+          const heading = document.createElement("h2");
+          heading.className = "section-heading";
+          heading.append(document.createTextNode(section.label));
+          const note = document.createElement("small");
+          note.textContent = section.note;
+          heading.append(note);
+          const grid = document.createElement("div");
+          grid.className = "groups";
+          sectionElement.append(heading, grid);
+
+          for (const [key, group] of sectionGroups) {
+            const card = document.createElement("article");
+            card.className = "card";
+            const title = document.createElement("h3");
+            title.textContent = readableName(group.category);
+            const controls = document.createElement("div");
+            controls.className = "controls";
+            const select = document.createElement("select");
+            select.setAttribute("aria-label", `${section.label}: ${readableName(group.category)}`);
+            group.files.forEach((file, index) => {
+              const option = document.createElement("option");
+              option.value = String(index);
+              option.textContent = readableName(file.name);
+              select.append(option);
+            });
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "play";
+            button.textContent = "▶ Play";
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", `Play ${readableName(group.category)}`);
+            const message = document.createElement("p");
+            message.className = "card-status";
+            message.setAttribute("role", "status");
+            message.textContent = `${group.files.length} ${group.files.length === 1 ? "sound" : "sounds"}`;
+            const audio = new Audio();
+            audio.preload = "none";
+            players.set(key, audio);
+
+            function resetButton() {
+              button.textContent = "▶ Play";
+              button.setAttribute("aria-pressed", "false");
+              button.setAttribute("aria-label", `Play ${readableName(group.category)}`);
+            }
+
+            function showError() {
+              resetButton();
+              message.classList.add("error");
+              message.textContent = "Could not play this file. Check that the browser supports its audio format.";
+            }
+
+            audio.addEventListener("ended", () => {
+              resetButton();
+              message.textContent = "Finished";
+            });
+            audio.addEventListener("pause", () => {
+              resetButton();
+              if (!audio.ended && audio.currentTime > 0) message.textContent = "Paused";
+            });
+            audio.addEventListener("error", showError);
+            select.addEventListener("change", () => {
+              audio.pause();
+              audio.removeAttribute("src");
+              audio.load();
+              const oldUrl = urls.get(key);
+              if (oldUrl) URL.revokeObjectURL(oldUrl);
+              urls.delete(key);
+              resetButton();
+              message.classList.remove("error");
+              message.textContent = `${group.files.length} ${group.files.length === 1 ? "sound" : "sounds"}`;
+            });
+            button.addEventListener("click", async () => {
+              if (!audio.paused) {
+                audio.pause();
+                return;
+              }
+              if (!urls.has(key)) {
+                const url = URL.createObjectURL(group.files[Number(select.value)]);
+                urls.set(key, url);
+                audio.src = url;
+              }
+              if (audio.ended) audio.currentTime = 0;
+              message.classList.remove("error");
+              message.textContent = `Playing: ${readableName(group.files[Number(select.value)].name)}`;
+              try {
+                await audio.play();
+                button.textContent = "❚❚ Pause";
+                button.setAttribute("aria-pressed", "true");
+                button.setAttribute("aria-label", `Pause ${readableName(group.category)}`);
+              } catch (error) {
+                if (error.name !== "AbortError") showError();
+              }
+            });
+            controls.append(select, button);
+            card.append(title, controls, message);
+            grid.append(card);
+          }
+          library.append(sectionElement);
+        }
+      }
+
+      input.addEventListener("change", () => {
+        let accepted = 0;
+        for (const file of input.files) {
+          const path = file.webkitRelativePath || file.name;
+          const parts = path.split("/");
+          const sectionIndex = parts.findIndex(part => Object.hasOwn(sections, part));
+          if (sectionIndex >= 0 && audioExtensions.test(file.name)) {
+            filesByPath.set(parts.slice(sectionIndex).join("/"), file);
+            accepted++;
+          }
+        }
+        if (accepted) {
+          render();
+        } else {
+          libraryStatus.textContent = "No audio found in 02_stems, 03_instruments or 04_prepared_samples. Choose OSLOSTIL_FINAL or one of those folders.";
+          libraryStatus.classList.add("error");
+        }
+        input.value = "";
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -83,7 +83,7 @@ The startup prompt reads “Trykk enter for å aktivere tekst-til-tale.” The w
 
 Initials start as **AAA**, with the first letter selected and flashing between its letter and `_`. Enter initials by typing, or use **↑ / ↓** to cycle A–Z and **← / →** to move between the three slots. **Enter** saves. Entry uses an arcade control, not a browser login/form input. Both screens retain the startup frame position and use canvas-scaled typography.
 
-Landing on a pigeon or drone bounces you upward without damage; it falls and splashes on the ground. Landing on a suitcase squashes it and bounces you safely. Each stomp awards 100 base points, with the usual combo and PERFECT bonuses. Sliding into a suitcase launches it in your slide direction. Walking into a suitcase still causes ordinary collision damage.
+Landing on a pigeon or drone bounces you upward without damage; it falls and splashes on the ground. Landing on a suitcase squashes it and bounces you safely. Each stomp awards 100 base points, with the usual combo bonus. Sliding into a suitcase launches it in your slide direction. Walking into a suitcase still causes ordinary collision damage.
 
 Moving backward uses the current scroll speed plus 80 px/s, so you can move left faster than the scenery in every section. Movement stops at the left screen edge.
 
@@ -91,9 +91,9 @@ At Sandvika you can land on the ticket-machine tops, walk across them, and jump 
 
 Buses and trains at Sandvika are shaded, with their normal colors showing through cones of light from the terminal and station canopy lamps.
 
-Consecutive airborne stomps multiply the stomp award by ×1, ×2, ×3, and so on, including mixed suitcase/pigeon/drone chains. This stacks with combo and PERFECT bonuses. Landing on the ground or a tram roof, or taking damage, resets the bounce multiplier; sliding and ordinary attacks do not receive it.
+Consecutive airborne stomps multiply the stomp award by ×1, ×2, ×3, and so on, including mixed suitcase/pigeon/drone chains. This stacks with combo bonuses. Landing on the ground or a tram roof, or taking damage, resets the bounce multiplier; sliding and ordinary attacks do not receive it.
 
-One ticket or shuriken defeats any enemy, including the boss and the Kollektivkaos background monsters. Monsters default to 1,000 base points, configurable in the Asset dashboard, with the usual combo and PERFECT bonuses. Defeat the ape before Postgiro starts sinking to save the building.
+One ticket or shuriken defeats any enemy, including the boss and the Kollektivkaos background monsters. Monsters default to 1,000 base points, configurable in the Asset dashboard, with the usual combo bonus. Defeat the ape before Postgiro starts sinking to save the building.
 
 ## Level editor
 
@@ -114,7 +114,7 @@ The timeline's **LEVELS** row and the editor's **Levels** buttons jump to exact 
 - To make a downloaded layout the default for everyone, replace **`src/level.json`** with that file, then rebuild/deploy. The file contains all 350 original items with their exact timings and ships bundled with both builds (no server needed). The layout is a JSON array; `[]` means an empty level.
 - **Use default level** discards your browser-local draft and loads the bundled default. Use this after publishing a new default if your browser still has an older draft; existing drafts otherwise take precedence.
 
-**Asset dashboard** switches the palette to editable tables for enemies/hazards, pickable assets, stationary assets and scripted monsters. Enemy walking speed, base kill points and contact damage apply immediately to all instances. Monster kill points can be tuned per monster type; defeating one shows the actual awarded points, including combo and PERFECT bonuses. Own speed is added to world scrolling and speed changes also affect manually positioned items; zero own speed still scrolls with the world. Ghost speed controls their pursuit limit and drift adjustment. Friend assists retain their reduced awards. Pickups expose points, healing, ammo and triple-throw duration; health-pickup points are awarded at full health, and PERFECT neon hearts retain full healing. Stationary assets expose own speed, contact damage and a once-per-item contact reward (the vintage scale awards on landing).
+**Asset dashboard** switches the palette to editable tables for enemies/hazards, pickable assets, stationary assets and scripted monsters. Enemy walking speed, base kill points and contact damage apply immediately to all instances. Monster kill points can be tuned per monster type; defeating one shows the actual awarded points, including combo bonuses. Own speed is added to world scrolling and speed changes also affect manually positioned items; zero own speed still scrolls with the world. Ghost speed controls their pursuit limit and drift adjustment. Friend assists retain their reduced awards. Pickups expose points, healing, ammo and triple-throw duration; health-pickup points are awarded at full health, and neon hearts collected on a beat retain full healing. Stationary assets expose own speed, contact damage and a once-per-item contact reward (the vintage scale awards on landing).
 
 Each dashboard row shows the matching sprite preview beside its name, using the same artwork as the editor palette. Assets with no damage or reward (points, healing, ammo or power-up duration) are hidden, including decorative backgrounds and harmless platforms. This only filters the dashboard; the level palette and saved stats remain unchanged.
 

@@ -1,29 +1,38 @@
+Remove "Ticket" text when picking up a ticket
+
+Full screen
+
 Red subway pixel improvements
 
 Boss kill effect
 
-More plingy soundsd
+More plingy sounds
 
 A list of what gives what points, a graphic screen
 
-New assets:
-- Something valuable that is only in Valkyrien. Golden ticket.
-- Trafikkanten
-- Entur-tavla på Sandvika
+Next:
+- trafikanten-tårnet
+- Entur tavla på Sandvika stasjon
+- Kinaputter
+
+Asset fixes:
+- swords must move and hit when near
+- Child blowing bubble that drifts away
+- Green glowing gold ticket (extra valuable in Valkyrien)
+- Better card terminal
+- Flexus logo
+- Valkyrien pixelated staircase
 - Destination signs for sandvika so not all say Oslo S
 - Another two characters for neon oslo
+
+Complex assets
+- badstu
+- Trafikanten
+- Fyrtårn
+
+New assets:
+
 - Some special asset for Valkyrien, maybe an old fashioned ticket stall.
-- Valkyrien staircase
-
-
 
 Important before the 3rd
 - replace sound effects with automat sounds.
-- Cheers in the ending, the scrolling stops and the girls wave to the camera
-- More textures behind the players in oslo classuc and tokyoslo
-
-- Larger enemy sprites to match player sprites, especially ninjas
-
-M;ust be possible to gain health
-
-Fikse trikk, ser rar ut

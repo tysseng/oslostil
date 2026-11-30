@@ -186,7 +186,7 @@ test('each monster is defeated by one projectile and awards points only once', (
     assert.equal(projectile.gone, true, actor);
     assert.equal(game.s.monsters[actor].hp, 0, actor);
     assert.equal(game.s.kills, 1, actor);
-    assert.equal(game.s.score, MONSTER_STATS[ACTOR_MONSTER[actor]].points * (game.s.perfect ? 2 : 1), actor);
+    assert.equal(game.s.score, MONSTER_STATS[ACTOR_MONSTER[actor]].points, actor);
     assert.match(game.s.pops.at(-1).txt, new RegExp(`\\+${game.s.score}$`), actor);
     assert.equal(game.s.monsters[actor].defeatedAt, t);
     const score = game.s.score;
@@ -203,7 +203,7 @@ test('monster kill points are configurable and the award popup shows the actual 
   MONSTER_STATS.wolf.points = 4321;
   game.s.stars = [star(x, y)];
   game.update(t, 0);
-  assert.equal(game.s.score, 4321 * (game.s.perfect ? 2 : 1));
+  assert.equal(game.s.score, 4321);
   assert.match(game.s.pops.at(-1).txt, new RegExp(`\\+${game.s.score}$`));
   MONSTER_STATS.wolf.points = 1000;
 });

@@ -46,6 +46,7 @@ export function valkyrienTrainNose(t: number): number | null {
 }
 export const VINTAGE_ARRIVE = 93;
 export const VINTAGE_STOP = VINTAGE_ARRIVE + 2.5;
+// The earlier arrival needs a stop farther along the platform to enter from offscreen.
 const VINTAGE_STAIR_CLEARANCE = 300;
 export function vintageTrainLeft(t: number): number | null {
   if (t < VINTAGE_ARRIVE) return null;

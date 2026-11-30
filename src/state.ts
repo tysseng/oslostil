@@ -93,7 +93,6 @@ export interface GameState {
   tickets: number;
   /** throws left: every collected ticket is one throw */
   ammo: number;
-  perfect: number;
   continues: number;
   combo: number;
   /** Consecutive stomps without landing or taking damage. */
@@ -168,7 +167,7 @@ export function createState(events: ScheduledEvent[] = loadDefaultLevel(), debug
   return {
     valkyrien: { phase: 'surface', camera: 0 },
     ev: events.slice().sort((a, b) => spawnTime(a) - spawnTime(b)), ei: 0, enemies: [], stars: [], parts: [], pops: [], knocked: [], droppings: [], blobPops: [], rainbowBoosts: [], boardShake: 0, monsters: {},
-    score: 0, kills: 0, tickets: 0, ammo: debug ? DEBUG_START_AMMO : START_AMMO, perfect: 0, continues: 0, combo: 0, bounceChain: 0,
+    score: 0, kills: 0, tickets: 0, ammo: debug ? DEBUG_START_AMMO : START_AMMO, continues: 0, combo: 0, bounceChain: 0,
     hp: PLAYER_MAX_HP, inv: 0, healFlash: 0, fx: PX - 22, mx: PX - 46,
     p: { x: PX, y: GROUND, vy: 0, jumps: 0, slide: 0, slideDirection: 1, rainbowCooldown: 0, offscreenTime: 0, atk: 0, cd: 0, star: 0 },
     friend: { yHist: [], atk: 0, cd: 0 },
