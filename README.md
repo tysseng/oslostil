@@ -79,6 +79,8 @@ Dev games start with 100 tickets, including after a position jump. Release games
 | 3 / 4 | nudge the audio/visual sync -/+50 ms, saved in the browser (dev builds only) |
 | 5 | toggle clean pause without dimming or pause text; keeps subtitles visible (dev builds only) |
 
+Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen.
+
 The startup prompt reads “Trykk enter for å aktivere tekst-til-tale.” The win summary shows your leaderboard place, or “NEW HIGHSCORE!” for first. After seven seconds (or Enter), qualifying top-ten runs automatically enter three initials, saved with Enter. Initials entry shows placement without repeating the announcement; tied scores follow existing runs. Non-qualifying runs go directly to the list. All ten places are shown, with `---` / `------` for unplayed slots, and no placement announcement above the list. The game returns to startup automatically seven seconds after submission or viewing a non-qualifying result, without a return message or button. Initials entry has no timeout; storage failures are shown on screen.
 
 Initials start as **AAA**, with the first letter selected and flashing between its letter and `_`. Enter initials by typing, or use **↑ / ↓** to cycle A–Z and **← / →** to move between the three slots. **Enter** saves. Entry uses an arcade control, not a browser login/form input. Both screens retain the startup frame position and use canvas-scaled typography.

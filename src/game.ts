@@ -593,6 +593,15 @@ export class Game {
         const playerX = prevX + (p.x - prevX) * crossing;
         const ex = enemyX(e, prevT) + (x - enemyX(e, prevT)) * crossing;
         if (Math.abs(ex - playerX) < ty.w / 2 + 4) {
+          if (e.type === 'pigeon' || e.type === 'gull') {
+            this.killEnemy(e, x, ey);
+            s.knocked.push({ enemy: e, x, y: ey, vx: -e.rel, vy: 90, splash: true });
+            p.y = top; p.vy = -300; p.jumps = 1; p.slide = 0;
+            p.ride = undefined; p.propRide = undefined; p.machineRide = undefined;
+            this.audio.sfx('jump');
+            this.award(x, top, ASSET_STATS[e.type].points, ++s.bounceChain, true);
+            continue;
+          }
           if (e.type === 'suitcase') {
             this.killEnemy(e, x, ey);
             s.knocked.push({ enemy: e, x, y: ey, vx: -e.rel, vy: 0, splash: false, squash: 0.6 });
@@ -640,7 +649,6 @@ export class Game {
             s.score += stats.points;
             s.hp = Math.min(PLAYER_MAX_HP, s.hp + stats.healing);
             if (stats.points > 0) s.pops.push({ x, y: ey - 8, txt: `+${stats.points}`, life: 0.5, c: '#ffd84a' });
-            if (stats.ammo > 0) s.pops.push({ x, y: ey - (stats.points > 0 ? 18 : 8), txt: `+${stats.ammo} TICKET`, life: 0.5, c: '#ffd84a' });
           }
         } else if (s.inv <= 0 && !e.ghost?.gaveUp && !(e.type === 'blob_hop' && hopPose(e, t).frame < 2)) {
           this.hurt(ASSET_STATS[e.type].damage);

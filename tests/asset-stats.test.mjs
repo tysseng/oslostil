@@ -158,6 +158,8 @@ test('pickup points, healing, ammo and power duration take effect immediately', 
   assert.equal(game.s.power, 63);
   assert.equal(game.s.tickets, 1);
   assert.equal(game.s.kills, 0);
+  assert.ok(game.s.pops.some(pop => pop.txt === '+123'));
+  assert.ok(game.s.pops.every(pop => !pop.txt.includes('TICKET') && pop.txt !== '+4'));
   ASSET_STATS.cocoa.healing = 3;
   ASSET_STATS.cocoa.points = 456;
   game.collectHealth('cocoa', PX, GROUND);

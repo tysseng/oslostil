@@ -7,20 +7,15 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added presentation, removed logic around beat perfect kicks.">
-      <change afterPath="$PROJECT_DIR$/presentation.html" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added presentation">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/valkyrien.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/valkyrien.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/style.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/asset-stats.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/asset-stats.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/kaos.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/kaos.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/unarmed-contact.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/unarmed-contact.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,23 +32,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.036478460957481" />
-      <entry key="MS500" value="1.6741713734064136" />
-      <entry key="S2" value="2.9175081466675095" />
-      <entry key="S5" value="3.8525965084358265" />
-      <entry key="S10" value="4.350929043199493" />
-      <entry key="S30" value="4.763880423464229" />
-      <entry key="S60" value="4.8792521236133055" />
-      <entry key="M2" value="4.938936935786948" />
-      <entry key="M5" value="4.993517092915669" />
-      <entry key="M10" value="5.6277923574298025" />
-      <entry key="M15" value="7.117185089946279" />
-      <entry key="M30" value="12.10977420179161" />
-      <entry key="H1" value="18.240567810288898" />
-      <entry key="H2" value="24.38039278213678" />
-      <entry key="H4" value="32.10376370451758" />
-      <entry key="D1" value="153.1066444513276" />
-      <entry key="W1" value="1016.4061431323184" />
+      <entry key="MS100" value="1.000001951471237" />
+      <entry key="MS500" value="1.1025341358567233" />
+      <entry key="S2" value="2.211091690117284" />
+      <entry key="S5" value="3.110036515044483" />
+      <entry key="S10" value="3.754049791304979" />
+      <entry key="S30" value="4.901694380716478" />
+      <entry key="S60" value="5.914431071186714" />
+      <entry key="M2" value="7.347090497137105" />
+      <entry key="M5" value="9.113756509739199" />
+      <entry key="M10" value="10.47366244025853" />
+      <entry key="M15" value="12.125500353671343" />
+      <entry key="M30" value="17.255504735092888" />
+      <entry key="H1" value="23.592582072033874" />
+      <entry key="H2" value="29.945735080572398" />
+      <entry key="H4" value="37.81735517002124" />
+      <entry key="D1" value="158.88017992927615" />
+      <entry key="W1" value="1022.191668614554" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -65,33 +60,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="7.031113763943112E-273" />
-      <entry key="M15" value="3.6701410048979144E-182" />
-      <entry key="M30" value="1.915761207692081E-91" />
-      <entry key="H1" value="4.376940949672634E-46" />
-      <entry key="H2" value="2.0921139906019804E-23" />
-      <entry key="H4" value="4.573963260239419E-12" />
-      <entry key="D1" value="0.012883942521199326" />
-      <entry key="W1" value="0.5370404132665708" />
+      <entry key="M10" value="5.68424302688486E-273" />
+      <entry key="M15" value="3.1850414734248006E-182" />
+      <entry key="M30" value="1.7846684491593153E-91" />
+      <entry key="H1" value="4.224533641905755E-46" />
+      <entry key="H2" value="2.0553670333800886E-23" />
+      <entry key="H4" value="4.533615591754675E-12" />
+      <entry key="D1" value="0.012864930633360623" />
+      <entry key="W1" value="0.5369271314485682" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0009293450051746" />
-      <entry key="MS500" value="1.6618957585827723" />
-      <entry key="S2" value="2.912049001022738" />
-      <entry key="S5" value="3.849662330887345" />
-      <entry key="S10" value="4.349257607145251" />
-      <entry key="S30" value="4.763266273092931" />
-      <entry key="S60" value="4.878937046430067" />
-      <entry key="M2" value="4.9387773241859465" />
-      <entry key="M5" value="4.9934507925467555" />
-      <entry key="M10" value="5.627727527491809" />
-      <entry key="M15" value="7.1170934448811884" />
-      <entry key="M30" value="12.109649936262601" />
-      <entry key="H1" value="18.2404571076155" />
-      <entry key="H2" value="24.380272705292725" />
-      <entry key="H4" value="32.103109310614904" />
-      <entry key="D1" value="153.11743107567074" />
-      <entry key="W1" value="1016.942619045965" />
+      <entry key="MS100" value="5.8035827540771405E-5" />
+      <entry key="MS500" value="0.242987038012566" />
+      <entry key="S2" value="1.822072795441766" />
+      <entry key="S5" value="2.930873622261063" />
+      <entry key="S10" value="3.6599206172418066" />
+      <entry key="S30" value="4.869177793398627" />
+      <entry key="S60" value="5.897982758818882" />
+      <entry key="M2" value="7.338788985832016" />
+      <entry key="M5" value="9.110404498550983" />
+      <entry key="M10" value="10.471953977476517" />
+      <entry key="M15" value="12.124316404937064" />
+      <entry key="M30" value="17.254836572750325" />
+      <entry key="H1" value="23.592198976000482" />
+      <entry key="H2" value="29.94547897676043" />
+      <entry key="H4" value="37.816637477597645" />
+      <entry key="D1" value="158.89093912433304" />
+      <entry key="W1" value="1022.728029720838" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -174,7 +169,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Small fixes" />
     <MESSAGE value="Remove asset outlines in editor" />
     <MESSAGE value="Added ghosts" />
     <MESSAGE value="Fixed entrance" />
@@ -199,6 +193,18 @@
     <MESSAGE value="Cool kill of monsters" />
     <MESSAGE value="Added vintage subway" />
     <MESSAGE value="Added presentation, removed logic around beat perfect kicks." />
-    <option name="LAST_COMMIT_MESSAGE" value="Added presentation, removed logic around beat perfect kicks." />
+    <MESSAGE value="Added presentation" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added presentation" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/src/game.ts</url>
+          <line>590</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>

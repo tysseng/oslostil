@@ -24,6 +24,23 @@ const subtitles = new Subtitles(screen);
 const dev = new DevPanel(game, screen, canvas, __DEV_MODE_DEFAULT__);
 const editor = new LevelEditor(game, screen);
 const highscores = new Highscores(game, screen);
+const fullscreenButton = document.querySelector<HTMLButtonElement>('.fullscreen-toggle')!;
+const fullscreenStatus = document.querySelector<HTMLElement>('.fullscreen-status')!;
+fullscreenButton.disabled = !document.fullscreenEnabled;
+if (fullscreenButton.disabled) fullscreenButton.title = 'Fullskjerm er ikke tilgjengelig i denne nettleseren.';
+fullscreenButton.addEventListener('click', async () => {
+  fullscreenStatus.textContent = '';
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    console.error('Could not toggle fullscreen', error);
+    fullscreenStatus.textContent = 'Kunne ikke endre fullskjerm.';
+  }
+  const initials = document.querySelector<HTMLElement>('#score-initials');
+  if (game.mode === 'highscore' && initials && initials.getClientRects().length) initials.focus();
+  else canvas.focus();
+});
 if (__DEV_MODE_DEFAULT__) {
   const help = document.createElement('span');
   help.innerHTML = ' · <b>1</b> devpanel · <b>2</b> marker tid · <b>3 / 4</b> synk · <b>5</b> ren pause';
@@ -31,6 +48,7 @@ if (__DEV_MODE_DEFAULT__) {
 }
 
 addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && document.fullscreenElement) return;
   if (e.code === 'Home' && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault();
     if (!e.repeat && game.mode !== 'loading') {
@@ -46,7 +64,11 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('textarea, input:not([type="range"])'))) return;
-  if (dev.keyDown(e)) return;
+  const devWasEnabled = dev.enabled;
+  if (dev.keyDown(e)) {
+    if (dev.enabled !== devWasEnabled) fit();
+    return;
+  }
   if (editor.keyDown(e)) return;
   if (e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea')) return;
   game.keyDown(e);
@@ -55,7 +77,7 @@ addEventListener('keyup', (e) => game.keyUp(e));
 addEventListener('blur', () => game.pause());
 
 function fit(): void {
-  const height = game.mode === 'editor' ? 0.5 : 0.7;
+  const height = game.mode === 'editor' ? 0.5 : document.fullscreenElement && !dev.enabled ? 0.9 : 0.7;
   const s = Math.max(1, Math.floor(Math.min((innerWidth * 0.96) / W, (innerHeight * height) / H)));
   const width = game.mode === 'editor' ? innerWidth : W * s;
   canvas.width = Math.round(width / s * RES);
@@ -68,6 +90,12 @@ function fit(): void {
   document.documentElement.style.setProperty('--game-pixel', `${canvas.clientWidth / W}px`);
 }
 addEventListener('resize', fit);
+document.addEventListener('fullscreenchange', () => {
+  const active = !!document.fullscreenElement;
+  fullscreenButton.textContent = active ? 'Avslutt fullskjerm' : 'Fullskjerm';
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+  fit();
+});
 fit();
 
 let last = performance.now();
