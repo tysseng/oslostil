@@ -21,6 +21,6 @@ export class Subtitles {
   /** @param scale CSS pixels per game pixel */
   fit(scale: number): void {
     this.el.style.fontSize = Math.max(10, Math.round(scale * 6.5)) + 'px';
-    this.el.style.bottom = Math.round(scale * 3) + 'px';
+    this.el.style.bottom = Math.round(scale * 8) + 'px';
   }
 }

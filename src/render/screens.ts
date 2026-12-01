@@ -259,14 +259,14 @@ function drawStartupBackdrop(t: number, titleLogo = false): void {
   R(0, GROUND, W, H - GROUND, '#160022'); R(0, GROUND, W, 1, '#ff4fd8');
   if (titleLogo) {
     // Pixel-art logo, 1 image px = 1 game px, unsmoothed at whole pixels; lamp light in front.
-    if (ready(TITLE_LOGO)) ctx.drawImage(TITLE_LOGO, 54, 12);
-    if (ready(TITLE_LOGO_LIGHT)) ctx.drawImage(TITLE_LOGO_LIGHT, 54 - 16, 12 - 16);
+    if (ready(TITLE_LOGO)) ctx.drawImage(TITLE_LOGO, 54, 7);
+    if (ready(TITLE_LOGO_LIGHT)) ctx.drawImage(TITLE_LOGO_LIGHT, 54 - 16, 7 - 16);
   } else text('OSLOSTIL', W / 2, 28, '#ffe14a', 24, 'center', '#ff2bd6');
 }
 
 function drawTitleControls(musicMuted: boolean): void {
   const y = GROUND + 18, size = 5, color = '#ccc';
-  const prefix = 'C KAST  V FYR  ', suffix = ` LØP   P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`;
+  const prefix = 'X SLÅ  C KAST  V FYR  ', suffix = ` P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`;
   ctx.font = `${size}px ${FONT}`;
   const arrowWidth = ctx.measureText('↑').width;
   const prefixWidth = ctx.measureText(prefix).width;
@@ -290,14 +290,14 @@ function drawTitleControls(musicMuted: boolean): void {
 
 export function drawTitle(t: number, loading: boolean, musicMuted: boolean): void {
   drawStartupBackdrop(t, true);
-  text('ET AUTOMAT VICTORIA SPILL', W / 2, 87, '#2bf0ff', 6, 'center');
+  text('ET AUTOMAT VICTORIA SPILL', W / 2, 82, '#2bf0ff', 6, 'center');
   drawGirl('friend', 130, GROUND, t, { ninja: false, idle: true });
   drawGirl('victoria', 152, GROUND, t + 0.5, { ninja: false, idle: true });
   drawMachine(184, GROUND - 4, t, 'idle', 2, true);
   const promptY = Math.round((80 + 6 + GROUND - 32 - 7) / 2);
   if (loading) text('LASTER SPILL …', W / 2, promptY, '#fff', 6, 'center');
   else if (t % 1.5 < 1) text('Trykk enter for å aktivere tekst-til-tale.', W / 2, promptY, '#fff', 7, 'center');
-  text('SPACE/↑ HOPP   ↓ SKLI/NED   X SLÅ   ESC PAUSE/INTRO', W / 2, GROUND + 8, '#ccc', 5, 'center');
+  text('SPACE/↑ HOPP   ↓ SKLI/NED   LØP   ESC PAUSE/INTRO', W / 2, GROUND + 8, '#ccc', 5, 'center');
   drawTitleControls(musicMuted);
 }
 

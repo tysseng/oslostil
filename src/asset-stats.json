@@ -1,10 +1,971 @@
 {
   "version": 1,
-  "assets": {},
-  "monsters": {
-    "kaiju": { "points": 1000 },
-    "ape": { "points": 1000 },
-    "wolf": { "points": 1000 }
+  "assets": {
+    "firecracker": {
+      "speed": 0,
+      "points": 50,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 1,
+      "powerSeconds": 0
+    },
+    "vice_thrower": {
+      "speed": 25,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "vice_scooter": {
+      "speed": 80,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "suitcase_fly": {
+      "speed": 90,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "suitcase": {
+      "speed": 0,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "snow": {
+      "speed": 0,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "pigeon": {
+      "speed": 40,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ticket": {
+      "speed": 0,
+      "points": 50,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 1,
+      "powerSeconds": 0
+    },
+    "blob": {
+      "speed": 20,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ghost": {
+      "speed": 65,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ghost_bedsheet": {
+      "speed": 65,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ghost_conductor": {
+      "speed": 65,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "blob_hop": {
+      "speed": 25,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "board_broken": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ninja": {
+      "speed": 35,
+      "points": 150,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ninja_oni": {
+      "speed": 30,
+      "points": 150,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ninja_kasa": {
+      "speed": 40,
+      "points": 150,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "thug": {
+      "speed": 30,
+      "points": 120,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "punk": {
+      "speed": 40,
+      "points": 120,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tagger": {
+      "speed": 35,
+      "points": 120,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tagger_spray": {
+      "speed": 0,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "adult": {
+      "speed": 20,
+      "points": 200,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "child": {
+      "speed": 5,
+      "points": 200,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "senior": {
+      "speed": 10,
+      "points": 200,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "student": {
+      "speed": 15,
+      "points": 200,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "drone": {
+      "speed": 30,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "gull": {
+      "speed": 30,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tram": {
+      "speed": 40,
+      "points": 0,
+      "damage": 10,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "burning_tram": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tomato_train": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bot": {
+      "speed": 25,
+      "points": 200,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "terminal": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 15.737704918032787
+    },
+    "fire": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "coin": {
+      "speed": 0,
+      "points": 50,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 1,
+      "powerSeconds": 0
+    },
+    "shot": {
+      "speed": 120,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "fireball": {
+      "speed": 120,
+      "points": 100,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "trash": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "recycling": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "phonebooth": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "kiosk": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bin_tokyo": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "vending": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "lanterns": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "yatai": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "konbini": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bench_asian": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "shop_wood": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bench_park": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bench_station": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "fountain": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "ad_column": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "railing": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "statue": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "planter": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bikes": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "glitch_machine": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "glitch_machine_stack": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "glitch_machine_smear": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "departure_board": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tomb_flexus": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tavla": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "roadside": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "roadside2": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "round": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "vintage": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "subway": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "tokyo_lamp": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "toro": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_lick": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_flicker": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_column": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_bank": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_bank_small": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_wind_r": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_wind_l": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_blaze": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_embers": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flame_plume": {
+      "speed": 0,
+      "points": 0,
+      "damage": 1,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "oslo_bare": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "oslo_leafy": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "oslo_leafy2": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "sakura": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "sakura2": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "sakura_burning": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "sakura2_burning": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_tobacco": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_tobacco_worn": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_soda": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_soda_worn": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_coffee": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "poster_coffee_worn": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "vintage_scale": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_countach": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_testarossa": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_lamp_post": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_bench": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_tram_shelter": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_bollards": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_trashcan": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_trafikanten": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_lighthouse": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_dealership": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_highrise_1": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_highrise_2": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_highrise_3": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "barcode_skyline": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "plaza_skyline": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "townhall_skyline": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "postgiro_skyline": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "filler_skyline_1": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "filler_skyline_2": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "filler_skyline_3": {
+      "speed": 0,
+      "points": 0,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "cocoa": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 1,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "neon_heart": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 1,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bun": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 1,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "nigiri": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 2,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "bubble_tea": {
+      "speed": 0,
+      "points": 200,
+      "damage": 0,
+      "healing": 1,
+      "ammo": 0,
+      "powerSeconds": 0
+    },
+    "flexus": {
+      "speed": 0,
+      "points": 1000,
+      "damage": 0,
+      "healing": 0,
+      "ammo": 0,
+      "powerSeconds": 0
+    }
   },
-  "boss": { "points": 1000 }
+  "monsters": {
+    "kaiju": {
+      "points": 500
+    },
+    "ape": {
+      "points": 500
+    },
+    "wolf": {
+      "points": 500
+    }
+  },
+  "boss": {
+    "points": 1000
+  }
 }

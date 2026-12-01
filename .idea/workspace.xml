@@ -7,28 +7,9 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Almost finished placing assets">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved boss scoring">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/asset-stats.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/asset-stats.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/asset-stats.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/firecrackers.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/firecrackers.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/sprites.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sprites.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/asset-dashboard.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/editor.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/asset-stats.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/asset-stats.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/firecrackers.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/firecrackers.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/fireworks.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/fireworks.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/score-popup-layer.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/score-popup-layer.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/shot-and-starting-ammo.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/shot-and-starting-ammo.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/firecrackers.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/firecrackers.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,23 +26,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000010494809524" />
-      <entry key="MS500" value="1.1314208573883433" />
-      <entry key="S2" value="3.2743078476328478" />
-      <entry key="S5" value="5.411065902549754" />
-      <entry key="S10" value="6.545476556233908" />
-      <entry key="S30" value="7.474144489480751" />
-      <entry key="S60" value="7.731560307991349" />
-      <entry key="M2" value="7.864371416455972" />
-      <entry key="M5" value="7.9454064565760385" />
-      <entry key="M10" value="7.972854470538644" />
-      <entry key="M15" value="7.989052544019296" />
-      <entry key="M30" value="8.285409878920618" />
-      <entry key="H1" value="10.353809743399776" />
-      <entry key="H2" value="16.252632463743993" />
-      <entry key="H4" value="26.88801118941362" />
-      <entry key="D1" value="127.66628153056045" />
-      <entry key="W1" value="979.6718399676714" />
+      <entry key="MS100" value="1.0188423962818647" />
+      <entry key="MS500" value="1.5259239824469502" />
+      <entry key="S2" value="2.7563232400336197" />
+      <entry key="S5" value="3.7619850531777943" />
+      <entry key="S10" value="4.300324610956341" />
+      <entry key="S30" value="4.745834832331636" />
+      <entry key="S60" value="4.894245978437347" />
+      <entry key="M2" value="5.374392574239797" />
+      <entry key="M5" value="7.481224818111265" />
+      <entry key="M10" value="9.465856765469523" />
+      <entry key="M15" value="10.430511527203898" />
+      <entry key="M30" value="11.832173728599525" />
+      <entry key="H1" value="14.402882912818534" />
+      <entry key="H2" value="20.489030008289127" />
+      <entry key="H4" value="31.249153120851" />
+      <entry key="D1" value="132.15599974846464" />
+      <entry key="W1" value="984.1115754524802" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -74,32 +55,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="1.523498100920155E-217" />
-      <entry key="M30" value="3.90320137953464E-109" />
-      <entry key="H1" value="6.247560627584759E-55" />
-      <entry key="H2" value="7.904151205274746E-28" />
-      <entry key="H4" value="2.8114322338044768E-14" />
-      <entry key="D1" value="0.005514268852292615" />
-      <entry key="W1" value="0.47572439175966985" />
+      <entry key="M15" value="1.0372760748717373E-217" />
+      <entry key="M30" value="3.22067706371146E-109" />
+      <entry key="H1" value="5.675100936293144E-55" />
+      <entry key="H2" value="7.53332658013246E-28" />
+      <entry key="H4" value="2.7446906164689195E-14" />
+      <entry key="D1" value="0.005492232321205037" />
+      <entry key="W1" value="0.4754523361466195" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="7.719265835561571E-5" />
-      <entry key="MS500" value="0.28047023615052047" />
-      <entry key="S2" value="2.892671326038351" />
-      <entry key="S5" value="5.235222780593958" />
-      <entry key="S10" value="6.453077249256041" />
-      <entry key="S30" value="7.4422818585166235" />
-      <entry key="S60" value="7.7154915599299665" />
-      <entry key="M2" value="7.85630232730548" />
-      <entry key="M5" value="7.942170442984824" />
-      <entry key="M10" value="7.9712350570578625" />
-      <entry key="M15" value="7.987972357505513" />
-      <entry key="M30" value="8.284860346733158" />
-      <entry key="H1" value="10.353493905433647" />
-      <entry key="H2" value="16.25241567622667" />
-      <entry key="H4" value="26.887850494507074" />
-      <entry key="D1" value="127.67084476205048" />
-      <entry key="W1" value="980.1470546106723" />
+      <entry key="MS100" value="0.9841368950963215" />
+      <entry key="MS500" value="1.5154754564834443" />
+      <entry key="S2" value="2.751647207499948" />
+      <entry key="S5" value="3.7594067484907754" />
+      <entry key="S10" value="4.298843234652739" />
+      <entry key="S30" value="4.745287417201207" />
+      <entry key="S60" value="4.893914648575528" />
+      <entry key="M2" value="5.373798579673293" />
+      <entry key="M5" value="7.4801460400814985" />
+      <entry key="M10" value="9.464918183943343" />
+      <entry key="M15" value="10.429756861867057" />
+      <entry key="M30" value="11.831710670913457" />
+      <entry key="H1" value="14.40259120356363" />
+      <entry key="H2" value="20.488820985189168" />
+      <entry key="H4" value="31.24899503749767" />
+      <entry key="D1" value="132.16054454347025" />
+      <entry key="W1" value="984.5865183027295" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -182,7 +163,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Two highrises with neon, and neon tram" />
     <MESSAGE value="Added all HQs" />
     <MESSAGE value="Lots of improvements, not least on the first page." />
     <MESSAGE value="Added tailstrike" />
@@ -207,6 +187,7 @@
     <MESSAGE value="Fixed firecracker explosions" />
     <MESSAGE value="Better valka" />
     <MESSAGE value="Almost finished placing assets" />
-    <option name="LAST_COMMIT_MESSAGE" value="Almost finished placing assets" />
+    <MESSAGE value="Improved boss scoring" />
+    <option name="LAST_COMMIT_MESSAGE" value="Improved boss scoring" />
   </component>
 </project>
