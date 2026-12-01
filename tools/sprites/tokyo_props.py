@@ -3,8 +3,8 @@ front views, girl scale ≈ 19 px/m, outlines tinted per material, hand-AA'd cor
 
   bin_tokyo   red lacquer bin with gold bands and a black lid ................ 17 px
   vending     two vending machines side by side, lit fronts .................. 42 px (one jump)
-  lanterns    a string of red paper lanterns between two bamboo poles, sways .. 52 px (not standable)
-  neon        a vertical neon sign on a pole, flickers, invented glyphs ....... 52 px (not standable)
+  lanterns    a string of red paper lanterns between two bamboo poles, sways .. 52 px (walkable rope)
+  neon        a vertical neon sign on a pole, flickers, invented glyphs ....... 52 px
   yatai       a ramen cart with a red lantern, noren and steam ............... 36 px (one jump)
   konbini     a night-time convenience store, bright windows ................. 58 px (double jump)
   bench_asian a red-felt tea-house bench under a red paper parasol ............ 43 px; the seat (12) is the top
@@ -479,8 +479,8 @@ TOKYO = [
     # name, frames function, fps, top (0 = not standable), light
     ('bin_tokyo', bin_tokyo, 1, None, None),
     ('vending', vending, 1, None, vending_light),
-    ('lanterns', lanterns, 2, 0, lanterns_light),
-    ('neon', neon, 6, 0, neon_light),
+    ('lanterns', lanterns, 2, 48, lanterns_light),
+    ('neon', neon, 6, None, neon_light),
     ('yatai', yatai, 6, None, yatai_light),
     ('konbini', konbini, 1, None, konbini_light),
     ('bench_asian', bench_asian, 1, 13, None),

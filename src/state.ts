@@ -40,7 +40,7 @@ export interface Enemy extends ScheduledEvent {
 
 export interface Star { x: number; y: number; vx: number; vy: number; a: number; ninja: boolean; firecracker?: boolean; gone?: boolean }
 export interface FirecrackerBlast { x: number; y: number; vx: number; age: number; parallax?: number }
-export interface GumBubble { x: number; y: number; bornAt: number; poppedAt?: number; popX?: number; popY?: number }
+export interface GumBubble { x: number; y: number; bornAt: number; speed: number; poppedAt?: number; popX?: number; popY?: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; c: string }
 export interface Pop { x: number; y: number; txt: string; life: number; c: string }
 export interface KnockedEnemy { enemy: Enemy; x: number; y: number; vx: number; vy: number; splash: boolean; squash?: number }
@@ -225,7 +225,7 @@ export const boardImpactAt = (e: Enemy): number => (e.crumbledAt ?? Infinity) + 
 export function gumBubblePosition(bubble: GumBubble, t: number): { x: number; y: number } {
   const age = Math.max(0, t - bubble.bornAt);
   return {
-    x: bubble.x + 12 * age + 2 * Math.sin(age * 2.8),
+    x: bubble.x - bubble.speed * age + 2 * Math.sin(age * 2.8),
     y: bubble.y - 17 * age + 2 * Math.sin(age * 2.1),
   };
 }

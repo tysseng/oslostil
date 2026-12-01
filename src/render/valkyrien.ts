@@ -27,6 +27,7 @@ import tubeLightUrl from '../../assets/sprites/valkyrien-tube-light.png';
 import signLampsUrl from '../../assets/sprites/valkyrien-sign-lamps.png';
 import signLightUrl from '../../assets/sprites/valkyrien-sign-light.png';
 import { drawGhost } from './ghost';
+import { drawFlexusLight } from './flexus';
 import { isGhost } from '../schedule';
 
 const OLD_WINDOWS: 'green' | 'yellow' = 'green';
@@ -260,10 +261,17 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
     darknessCtx.restore();
   }
   const ghosts = enemies.filter(e => isGhost(e.type) && !e.dead);
+  const flexus = enemies.filter(e => e.type === 'flexus' && !e.dead);
   for (const ghost of ghosts) {
     darknessCtx.save();
     darknessCtx.translate(-left, -VALKYRIEN_CEILING);
     drawToContext(darknessCtx, () => drawGhost(ghost, enemyX(ghost, t), GROUND - enemyHeight(ghost, t), t, true));
+    darknessCtx.restore();
+  }
+  for (const coin of flexus) {
+    darknessCtx.save();
+    darknessCtx.translate(-left, -VALKYRIEN_CEILING);
+    drawToContext(darknessCtx, () => drawFlexusLight(enemyX(coin, t), GROUND - enemyHeight(coin, t), t));
     darknessCtx.restore();
   }
   const windows = trainWindowLights(t);
@@ -302,6 +310,10 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
   for (const ghost of ghosts) {
     ctx.globalAlpha = 0.5;
     drawGhost(ghost, enemyX(ghost, t), GROUND - enemyHeight(ghost, t), t, true);
+  }
+  for (const coin of flexus) {
+    ctx.globalAlpha = 0.5;
+    drawFlexusLight(enemyX(coin, t), GROUND - enemyHeight(coin, t), t);
   }
   ctx.globalAlpha = 1;
   if (windows.length) {

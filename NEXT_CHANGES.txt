@@ -1,7 +1,5 @@
 Remove "Ticket" text when picking up a ticket
 
-USe the other firecracker for static version?
-
 More plingy sounds
 
 A list of what gives what points, a graphic screen
@@ -14,8 +12,6 @@ Complex assets
 - badstu
 
 New assets:
-
-- Some special asset for Valkyrien, maybe an old fashioned ticket stall.
 
 Important before the 3rd
 - replace sound effects with automat sounds.

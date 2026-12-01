@@ -88,7 +88,7 @@ All in `drawEnemy` (`src/render/sprites.ts`).
 | Asset | Status | Size | Code | Notes |
 |---|---|---|---|---|
 | Health power-ups: `cocoa` (Sandvika +1), `neon_heart` (Neon Oslo +1, pulses, glow), `bun` (skolebolle, British Oslo +1), `nigiri` (salmon, Tokyoslo +2), `bubble_tea` (Tokyoslo +1) | ✅ | 14–19 × 12–21 (66 % of the first version; still larger than life) | `assets/sprites/powerups.png` + `powerups-light.png` + `powerups.json` (`tools/sprites/powerups.py`); available in the editor and placed in the default level; PERFECT neon heart heals fully |
-| Flexus logo pickup (`flexus`) | 🎨 | 20 × 20 | `powerups.png` row 5 (`tools/sprites/flexus.py`, drawn in by `powerups.py`) | the round Flexus card-reader logo (ring blue over green, green arrow, blue dot, red arrow) on a white coin with a silver rim; 8-frame half turn at 12 fps (full circle face-on); `hearts` 0; request 10 |
+| Flexus logo pickup (`flexus`) | 🎨 | 20 × 20 | `powerups.png` row 5 and padded `flexus-light.png` (`tools/sprites/flexus.py`, drawn in by `powerups.py`) | the round Flexus card-reader logo (ring blue over green, green arrow, blue dot, red arrow) on a white coin with a silver rim; 8-frame half turn at 12 fps with a ghost-like glow that illuminates Valkyrien's darkness; `hearts` 0; request 10 |
 | Firecracker (`firecracker`, `firecracker_lit`, `firecracker_throw`, `firecracker_blow`) | ✅ | 19 × 17; lit 23 × 22; throw 43 × 37 (spin); blast 53 × 50, including debris | `firecrackers.png` + `-light.png` + `.json` (`tools/sprites/firecrackers.py`) | editor-placeable pickup; separate top-row ammo, V/L fires a tumbling cracker; impact explosion scrolls with the foreground or the Rampage monster's building layer, with unclipped burst and screen-blended light; 6 boss HP versus a normal shot's 2; request 11 |
 | Paper ticket (pickup) | 🎨 | 8 × 6 | `drawEnemy` | will also be the ammo (see IDEAS.md) |
 | Coin | 🎨 | 7 × 7 | `drawEnemy` | could spin |
@@ -127,8 +127,8 @@ Pixel sprites at girl scale, front view, in `assets/sprites/props.png` + `props.
 | Lamp light (smooth gradients: cones, radial glow, ground pool) | 🎨 | 96 × 80 cells | `lamps-light.png`, same grid as `lamps.png`; draw in front of the characters |
 | Tokyoslo: red lacquer bin (`bin_tokyo`) | ✅ | 13 × 17 | `props.png`; one jump |
 | Tokyoslo: two vending machines (`vending`) | ✅ | 31 × 43 | lit fronts, cool glow in `props-light.png`; one jump |
-| Tokyoslo: lantern string between bamboo poles (`lanterns`) | ✅ | 92 × 51 | 2 frames sway/glow; warm-red glow; `top` 0 = not standable |
-| Tokyoslo: vertical neon sign (`neon`) | ✅ | 18 × 53 | 3 frames flicker (one glyph drops out); pink glow; invented glyphs; not standable |
+| Tokyoslo: lantern string between bamboo poles (`lanterns`) | ✅ | 92 × 51 | 2 frames sway/glow; warm-red glow; walkable rope follows the sagging curve |
+| Tokyoslo: vertical neon sign (`neon`) | ✅ | 18 × 53 | 3 frames flicker (one glyph drops out); pink glow; invented glyphs; standable top |
 | Tokyoslo: ramen cart (`yatai`) | ✅ | 48 × 37 | 3 frames (noren flutter, steam); lantern glow + counter light; one jump |
 | Tokyoslo: konbini (`konbini`) | ✅ | 102 × 59 | bright windows, lit «KONBINI» band, two cool cones; double jump |
 | Tokyoslo lamp: vermilion post with red paper lantern (`tokyo_lamp`) | ✅ | 24 × 62 | `lamps.png` row 5; warm-red radial light |

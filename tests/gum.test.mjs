@@ -6,9 +6,9 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 after(() => server.close());
 
 const { Game } = await server.ssrLoadModule('/src/game.ts');
-const { createEnemy, createState, gumBubblePosition, spawnTime } = await server.ssrLoadModule('/src/state.ts');
+const { createEnemy, createState, enemyX, gumBubblePosition, spawnTime } = await server.ssrLoadModule('/src/state.ts');
 const { GUM_BLOW_DURATION } = await server.ssrLoadModule('/src/gum.ts');
-const { GROUND, PLAYER_MAX_HP, PX } = await server.ssrLoadModule('/src/config.ts');
+const { GROUND, PLAYER_MAX_HP, PX, W } = await server.ssrLoadModule('/src/config.ts');
 
 function createGame(t = 60) {
   const game = new Game({ sfx() {} });
@@ -22,21 +22,31 @@ test('children start blowing as they enter the screen and emit a bubble after th
   const event = { type: 'child', arr: 60 };
   const child = createEnemy(event);
   const start = spawnTime(event);
+  const screenEntry = start + 100 / child.rel;
   const game = createGame(start - 0.01);
   game.s.enemies.push(child);
 
   game.update(start, 0.01);
-  assert.equal(child.gumStart, start);
-  assert.equal(game.s.gums[0].bornAt, start + GUM_BLOW_DURATION);
+  assert.equal(child.gumStart, undefined);
+  game.update(screenEntry + 0.01, screenEntry + 0.01 - start);
+  assert.equal(child.gumStart, screenEntry + 0.01);
+  const bubbleAt = screenEntry + 0.01 + GUM_BLOW_DURATION;
 
-  game.update(start + GUM_BLOW_DURATION + 0.01, GUM_BLOW_DURATION + 0.01);
+  game.update(bubbleAt + 0.01, GUM_BLOW_DURATION + 0.01);
   assert.equal(game.s.gums.length, 1);
-  assert.equal(game.s.gums[0].bornAt, start + GUM_BLOW_DURATION);
+  assert.equal(game.s.gums[0].bornAt, bubbleAt);
+  assert.ok(enemyX(child, bubbleAt) < W);
 });
 
 test('an unpopped bubble damages on contact without awarding points', () => {
   const game = createGame();
-  game.s.gums.push({ x: PX, y: GROUND - 12, bornAt: 59.9 });
+  const speed = 150;
+  game.s.gums.push({
+    x: PX + speed * 0.1 - 2 * Math.sin(0.1 * 2.8),
+    y: GROUND - 12,
+    bornAt: 59.9,
+    speed,
+  });
 
   game.update(60.02, 0.02);
 
@@ -45,9 +55,11 @@ test('an unpopped bubble damages on contact without awarding points', () => {
   assert.equal(game.s.gums[0].poppedAt, undefined);
 });
 
-test('melee and star hits pop bubbles for points, which travel right after emission', () => {
-  const bubble = { x: PX + 30, y: GROUND - 12, bornAt: 59.9 };
-  assert.ok(gumBubblePosition(bubble, bubble.bornAt + 1).x > bubble.x);
+test('bubbles travel left slightly faster than the child and melee and star hits pop them for points', () => {
+  const child = createEnemy({ type: 'child', arr: 60 });
+  const bubble = { x: PX + 30, y: GROUND - 12, bornAt: 59.9, speed: child.rel * 1.1 };
+  assert.ok(bubble.speed > child.rel);
+  assert.ok(gumBubblePosition(bubble, bubble.bornAt + 1).x < bubble.x);
 
   const melee = createGame();
   melee.s.gums.push({ ...bubble });

@@ -153,7 +153,6 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   for (const q of s.parts) R(q.x, q.y, 2, 2, q.c);
   for (const e of items) if (showNeonBackgrounds && !e.dead && isDealership(e.type)) drawDealershipBeams(enemyX(e, t), GROUND - enemyHeight(e, t));
   drawLampLights(s.enemies, t);
-  for (const q of s.pops) text(q.txt, q.x, q.y, q.c, 6, 'center');
   drawValkyrienBalustrade(t);
   if (s.valkyrien.ascendingAt !== undefined) drawValkyrienHouse(t, 0, W, true);
   drawValkyrienDarkness(t, () => {
@@ -172,6 +171,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   }, s.enemies);
   for (const effect of s.rainbowBoosts) drawRainbowBoost(effect, s.valkyrien.camera);
   if (s.bossDeath) drawBossDeath(s.bossDeath, t);
+  for (const q of s.pops) text(q.txt, q.x, q.y, q.c, 6, 'center');
   resetTransform();
 
   if (t >= FINAL_HIT) { // «-STIL!»
@@ -285,9 +285,9 @@ export function drawCelebration(g: Game): void {
   drawScene(sectionAt(FINAL_HIT).scene, FINAL_HIT, g.s.bgx, 0, g.s.taggerStoppedAt);
   if (g.s.bossDeath) drawFireworks(g.audio.time(), g.s.bossDeath.startedAt, g.audio.duration() ?? WIN_AT);
   for (const q of g.s.parts) R(q.x, q.y, 2, 2, q.c);
-  for (const q of g.s.pops) if (q.life > c.elapsed) text(q.txt, q.x, q.y - c.elapsed * 20, q.c, 6, 'center');
   if (g.s.bossDeath) drawBossDeath(g.s.bossDeath, Math.max(g.s.lastT, FINAL_HIT + c.elapsed));
   flash(FINAL_HIT + c.elapsed, FINAL_HIT, 0.5, '#fff');
+  ctx.save();
   resetTransform();
   text('OSLOSTIL!', W / 2, 45, '#ff2bd6', 20, 'center', '#2bf0ff');
   const walkTime = 1.8, walk = Math.min(1, c.elapsed / walkTime);
@@ -303,6 +303,9 @@ export function drawCelebration(g: Game): void {
       ctx.restore();
     }
   }
+  ctx.restore();
+  for (const q of g.s.pops) if (q.life > c.elapsed) text(q.txt, q.x, q.y - c.elapsed * 20, q.c, 6, 'center');
+  resetTransform();
 }
 
 export function drawWin(g: Game, t: number, place: number): void {

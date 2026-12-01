@@ -17,6 +17,7 @@ import victoriaUrl from '../../assets/sprites/victoria.png';
 import automatUrl from '../../assets/sprites/automat.png';
 import enemiesUrl from '../../assets/sprites/enemies.png';
 import { drawGhost } from './ghost';
+import { drawFlexusLight } from './flexus';
 import { isStationAsset } from '../schedule';
 import { drawStationAsset } from './station-assets';
 import { drawNeonCar } from './neon-cars';
@@ -343,6 +344,13 @@ export function drawLampLight(e: Enemy, x: number, t = 0): void {
     return;
   }
   if (isPowerup(e.type)) {
+    if (e.type === 'flexus') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      drawFlexusLight(x, GROUND - enemyHeight(e, t), t);
+      ctx.restore();
+      return;
+    }
     if (!ready(POWERUP_LIGHT)) return;
     const sp = POWERUPS[e.type], C = SHEET_CELL, frame = Math.floor(t * sp.fps) % sp.frames;
     ctx.save();

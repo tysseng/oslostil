@@ -257,6 +257,7 @@ export class Game {
 
   private updateChildGum(e: Enemy, t: number): void {
     if (e.gumNext === undefined) {
+      if (enemyX(e, t) > W) return;
       e.gumNext = t;
     }
     if (e.gumNext > t || e.gumNext > e.arr + 0.1) return;
@@ -272,6 +273,7 @@ export class Game {
       x: Math.round(childX - PASSENGER_CELL_W / 2) + mouthX,
       y: Math.round(childTop) + mouthY,
       bornAt,
+      speed: e.rel * 1.1,
     });
   }
 
@@ -393,7 +395,7 @@ export class Game {
     }
   }
 
-  private props(t: number, prevT: number, prevY: number): void {
+  private props(t: number, prevT: number, prevY: number, prevX = this.s.p.x): void {
     const { s } = this, p = s.p;
     const previousRide = p.propRide;
     p.propRide = undefined;
@@ -402,11 +404,18 @@ export class Game {
     for (const e of s.enemies) {
       if (e.dead || (e.y < 0) !== belowSurface(s) || (!isProp(e.type) && !isLamp(e.type) && !isNeonStreetProp(e.type) && e.type !== 'board_broken')) continue;
       const height = e.type === 'board_broken' ? boardTop(e, t) : isLamp(e.type) ? LAMPS[e.type].top : isNeonStreetProp(e.type) ? NEON_STREET_PROPS[e.type].top : PROPS[e.type].top;
-      if (!height) continue; // lantern strings, neon signs: nothing to stand on
-      const top = GROUND - e.y - height, x = enemyX(e, t);
-      const previousTop = e.type === 'board_broken' ? GROUND - e.y - boardTop(e, prevT) : top;
+      if (!height) continue;
+      const x = enemyX(e, t);
+      // The lantern rope follows the parabola drawn in tools/sprites/tokyo_props.py.
+      const surface = (playerX: number, enemyPos: number, h: number) => {
+        const offset = Math.max(-42, Math.min(42, playerX - enemyPos));
+        return GROUND - e.y - (e.type === 'lanterns' ? h - 7 * (1 - (offset / 42) ** 2) : h);
+      };
+      const top = surface(p.x, x, height);
+      const previousHeight = e.type === 'board_broken' ? boardTop(e, prevT) : height;
+      const previousTop = surface(prevX, enemyX(e, prevT), previousHeight);
       const riding = e === previousRide && Math.abs(prevY - previousTop) < 0.5;
-      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : isNeonStreetProp(e.type) ? NEON_STREET_PROPS[e.type].top_span : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
+      const [left, right] = isLamp(e.type) ? LAMPS[e.type].top_span : isNeonStreetProp(e.type) ? NEON_STREET_PROPS[e.type].top_span : e.type === 'lanterns' ? [-42, 42] : [-TYPES[e.type].w / 2, TYPES[e.type].w / 2];
       if (p.x + 4 <= x + left || p.x - 4 >= x + right
         || (!riding && (prevY > previousTop + 0.5 || p.y < top)) || top >= highest) continue;
       highest = top; p.propRide = e;
@@ -508,7 +517,7 @@ export class Game {
       p.vy += 900 * dt; p.y += p.vy * dt;
       if (!routeControlsPlayer(s)) {
         this.tram(t, prevY);
-        this.props(t, prevT, prevY);
+        this.props(t, prevT, prevY, prevX);
         this.machines(t, prevY);
       }
     }

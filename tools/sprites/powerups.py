@@ -11,6 +11,7 @@ clearly at 1:1: 13–20 px against the girls' 30 px (Joakim: 66 % of the first, 
 
 Sheet assets/sprites/powerups.png: one row per power-up, 4 frames each, cells 32 × 32, bottom-centred
 (base on the bottom row, centre on x = 16). powerups-light.png: the same grid, a glow for every frame.
+flexus-light.png: 8 alpha-shaped ghost glows, with 16 px padding around each 32 × 32 coin frame.
 powerups.json: {name: {row, frames, fps, w, h, hearts}} (w × h = visible size = hitbox).
 No brands or logos. Usage: python3 tools/sprites/powerups.py
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 from PIL import Image
 from props import Canvas, RAMP, rgb, mix, field_image
 from flexus import flexus_coin, FRAMES_COIN
+from ghost import glow as ghost_glow, PAD as GLOW_PAD
 
 CELL = 32
 R = lambda *c: [rgb(x) for x in c]
@@ -240,6 +242,7 @@ def main():
     root = Path(__file__).resolve().parents[2] / 'assets' / 'sprites'
     sheet = Image.new('RGBA', (CELL * max([FRAMES, *NFRAMES.values()]), CELL * len(ITEMS)), (0, 0, 0, 0))
     light = Image.new('RGBA', sheet.size, (0, 0, 0, 0))
+    flexus_light = Image.new('RGBA', ((CELL + GLOW_PAD * 2) * FRAMES_COIN, CELL + GLOW_PAD * 2))
     meta = {}
     for row, (name, fn, fps, hearts, lf) in enumerate(ITEMS):
         n = NFRAMES.get(name, FRAMES)
@@ -250,12 +253,17 @@ def main():
         ox, oy = CELL // 2 - w // 2 - box[0], CELL - h - box[1]
         for c, im in enumerate(ims):
             sheet.alpha_composite(im, (c * CELL + ox, row * CELL + oy))
+            if name == 'flexus':
+                frame = Image.new('RGBA', (CELL, CELL))
+                frame.alpha_composite(im, (ox, oy))
+                flexus_light.alpha_composite(ghost_glow(frame), (c * (CELL + GLOW_PAD * 2), 0))
             if lf:
                 A, col = lf(CELL, CELL, c, CELL / 2, CELL - h / 2)     # glow on the whole cell, centred on the item
                 light.alpha_composite(field_image(A, col, blur=1.8), (c * CELL, row * CELL))
         meta[name] = {'row': row, 'frames': n, 'fps': fps, 'w': w, 'h': h, 'hearts': hearts}
     sheet.save(root / 'powerups.png')
     light.save(root / 'powerups-light.png')
+    flexus_light.save(root / 'flexus-light.png')
     (root / 'powerups.json').write_text(json.dumps(meta, indent=1) + '\n')
     for n, m in meta.items():
         print(f'  {n:10s} {m["w"]:2d} × {m["h"]:2d}  +{m["hearts"]}')
