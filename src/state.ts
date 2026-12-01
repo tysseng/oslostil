@@ -42,7 +42,8 @@ export interface Star { x: number; y: number; vx: number; vy: number; a: number;
 export interface FirecrackerBlast { x: number; y: number; vx: number; age: number; parallax?: number }
 export interface GumBubble { x: number; y: number; bornAt: number; speed: number; poppedAt?: number; popX?: number; popY?: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; c: string }
-export interface Pop { x: number; y: number; txt: string; life: number; c: string }
+export const BOSS_KILL_POP_LIFE = 1.8;
+export interface Pop { x: number; y: number; txt: string; life: number; c: string; bossKill?: { startsAt: number } }
 export interface KnockedEnemy { enemy: Enemy; x: number; y: number; vx: number; vy: number; splash: boolean; squash?: number }
 export interface Dropping { x: number; y: number; vy: number; life: number; landed: boolean; floor?: number }
 export interface BlobPop { x: number; y: number; age: number }

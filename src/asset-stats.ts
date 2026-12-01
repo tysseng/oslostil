@@ -23,7 +23,8 @@ export type AssetGroup = 'Enemies & hazards' | 'Pickable assets' | 'Stationary a
 export type MonsterKind = keyof typeof monsterMetadata.monsters;
 export const MONSTER_KINDS = Object.keys(monsterMetadata.monsters) as MonsterKind[];
 export type MonsterStatsTable = Record<MonsterKind, { points: number }>;
-export interface AssetStatsDocument { assets: AssetStatsTable; monsters: MonsterStatsTable }
+export interface BossStats { points: number }
+export interface AssetStatsDocument { assets: AssetStatsTable; monsters: MonsterStatsTable; boss: BossStats }
 const defaultSpeed = (kind: EnemyKind): number => isGhost(kind) ? 65 : TYPES[kind].own;
 
 export function assetGroup(kind: EnemyKind): AssetGroup {
@@ -49,6 +50,7 @@ export function defaultAssetStats(kind: EnemyKind): AssetStats {
 
 export const defaultMonsterStats = (): MonsterStatsTable =>
   Object.fromEntries(MONSTER_KINDS.map(kind => [kind, { points: 1000 }])) as MonsterStatsTable;
+export const defaultBossStats = (): BossStats => ({ points: 1000 });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -92,7 +94,18 @@ export function parseAssetStatsDocument(value: unknown): AssetStatsDocument {
       if (Object.keys(row).some(field => field !== 'points')) throw new Error(`Unknown monster stat: ${kind}`);
     }
   }
-  return { assets, monsters };
+  const boss = defaultBossStats();
+  if (value.boss !== undefined) {
+    if (!isRecord(value.boss)) throw new Error('Expected boss to be an object.');
+    for (const [field, number] of Object.entries(value.boss)) {
+      if (field !== 'points') throw new Error(`Unknown boss stat: ${field}`);
+      if (typeof number !== 'number' || !Number.isInteger(number) || number < 0 || number > STAT_LIMITS.points) {
+        throw new Error(`Invalid boss.points: expected an integer between 0 and ${STAT_LIMITS.points}.`);
+      }
+      boss.points = number;
+    }
+  }
+  return { assets, monsters, boss };
 }
 
 export function parseAssetStats(value: unknown): AssetStatsTable {
@@ -101,9 +114,11 @@ export function parseAssetStats(value: unknown): AssetStatsTable {
 
 export const loadDefaultAssetStats = (): AssetStatsTable => parseAssetStats(bundledStats);
 export const loadDefaultMonsterStats = (): MonsterStatsTable => parseAssetStatsDocument(bundledStats).monsters;
+export const loadDefaultBossStats = (): BossStats => parseAssetStatsDocument(bundledStats).boss;
 export const ASSET_STATS = loadDefaultAssetStats();
 export const MONSTER_STATS = loadDefaultMonsterStats();
-export const statsDocument = (assets: AssetStatsTable, monsters: MonsterStatsTable = MONSTER_STATS) => ({ version: 1, assets, monsters });
+export const BOSS_STATS = loadDefaultBossStats();
+export const statsDocument = (assets: AssetStatsTable, monsters: MonsterStatsTable = MONSTER_STATS, boss: BossStats = BOSS_STATS) => ({ version: 1, assets, monsters, boss });
 export function applyAssetStats(table: AssetStatsTable): void {
   for (const kind of ASSET_KINDS) Object.assign(ASSET_STATS[kind], table[kind]);
 }
@@ -113,5 +128,6 @@ export function applyMonsterStats(table: MonsterStatsTable): void {
 export function applyAssetStatsDocument(document: AssetStatsDocument): void {
   applyAssetStats(document.assets);
   applyMonsterStats(document.monsters);
+  Object.assign(BOSS_STATS, document.boss);
 }
 export const speedAdjustment = (kind: EnemyKind): number => ASSET_STATS[kind].speed - defaultSpeed(kind);

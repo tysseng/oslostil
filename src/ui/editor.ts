@@ -39,7 +39,7 @@ import powerupsUrl from '../../assets/sprites/powerups.png';
 import flamesUrl from '../../assets/sprites/flames.png';
 import flamesLightUrl from '../../assets/sprites/flames-light.png';
 import flamesMeta from '../../assets/sprites/flames.json';
-import { FIRECRACKERS, FIRECRACKER_SHEET } from '../firecrackers';
+import { FIRECRACKERS, FIRECRACKER_PICKUP_SPRITE, FIRECRACKER_SHEET } from '../firecrackers';
 import './editor.css';
 import { VALKYRIEN_CAMERA, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, stationPlacement } from '../valkyrien';
 import { drawValkyrien, drawValkyrienBalustrade, drawValkyrienDarkness, drawValkyrienHouse } from '../render/valkyrien';
@@ -467,7 +467,7 @@ export class LevelEditor {
         const draw = () => {
           const c = preview.getContext('2d')!, [w, h] = FIRECRACKERS.cell;
           c.imageSmoothingEnabled = false;
-          c.drawImage(FIRECRACKER_SHEET, 0, FIRECRACKERS.sprites.firecracker.row * h, w, h,
+          c.drawImage(FIRECRACKER_SHEET, 0, FIRECRACKERS.sprites[FIRECRACKER_PICKUP_SPRITE].row * h, w, h,
             (preview.width - w) / 2, preview.height - h, w, h);
         };
         if (FIRECRACKER_SHEET.complete && FIRECRACKER_SHEET.naturalWidth) draw();

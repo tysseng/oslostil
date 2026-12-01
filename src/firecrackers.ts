@@ -5,6 +5,7 @@ import { ctx, loadImage, ready } from './render/draw';
 
 export const FIRECRACKERS = firecrackersJson;
 export type FirecrackerKind = keyof typeof FIRECRACKERS.sprites;
+export const FIRECRACKER_PICKUP_SPRITE = 'firecracker';
 export const FIRECRACKER_SHEET = loadImage(firecrackersUrl);
 export const FIRECRACKER_LIGHT_SHEET = loadImage(firecrackersLightUrl);
 export const firecrackerMeta = (kind: FirecrackerKind) => FIRECRACKERS.sprites[kind];

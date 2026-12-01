@@ -92,13 +92,15 @@ test('editor placement survives saving, renders the pickup, and HUD shows fireab
   assert.equal(event.type, 'firecracker');
   calls.length = 0;
   editor.draw();
-  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET));
+  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET
+    && call.args[1] === FIRECRACKERS.sprites.firecracker.row * FIRECRACKERS.cell[1]));
   game.s.firecrackers = 2;
   calls.length = 0;
   labels.length = 0;
   drawGame(game, 5, false);
   assert.ok(labels.some(({ label, y }) => label === 'V ×2' && y < 14));
-  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET && call.args.at(-1) === FIRECRACKERS.cell[1] / 2));
+  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET && call.args[1] === FIRECRACKERS.sprites.firecracker.row * FIRECRACKERS.cell[1]
+    && call.args.at(-1) === FIRECRACKERS.cell[1] / 2));
 });
 
 test('V/L fire one cracker without ticket ammo, respect cooldown and reset on seek', () => {
@@ -166,7 +168,7 @@ test('Kaos-trikken takes exactly three normal shots of damage per firecracker', 
   const score = game.s.score;
   game.update(t, 0);
   assert.equal(game.s.boss.hp, 0);
-  assert.equal(game.s.score - score, 30);
+  assert.equal(game.s.score - score, 30 + 1000);
 });
 
 test('explosions keep pace with foreground objects across a section speed change', () => {
@@ -207,8 +209,19 @@ test('thrown and explosion frames use sprite anchors and matching screen-blended
   assert.equal(calls.length, 0);
   drawFirecracker('firecracker_throw', 100, 80, 0.5);
   assert.equal(calls[0].args[0], 0);
-  calls.length = 0;
-  drawEnemy(createEnemy({ type: 'firecracker', arr: 5, y: 0 }), 100, 5);
-  assert.equal(calls[0].image, FIRECRACKER_SHEET);
-  assert.equal(calls[0].args[1], 0);
+});
+
+test('pickable firecrackers bob vertically with the unlit sprite', () => {
+  const enemy = createEnemy({ type: 'firecracker', arr: 5, y: 0 });
+  const sprite = FIRECRACKERS.sprites.firecracker;
+  const [w, h] = FIRECRACKERS.cell;
+  for (const [t, offset] of [[0, 0], [Math.PI / 8, 2], [Math.PI / 4, 0], [3 * Math.PI / 8, -2], [Math.PI / 2, 0]]) {
+    calls.length = 0;
+    drawEnemy(enemy, 100, t);
+    assert.deepEqual(calls, [{
+      image: FIRECRACKER_SHEET,
+      args: [0, sprite.row * h, w, h, 100 - w / 2, GROUND - h + offset, w, h],
+      blend: 'source-over',
+    }]);
+  }
 });

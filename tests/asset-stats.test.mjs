@@ -31,7 +31,7 @@ globalThis.localStorage = {
 globalThis.confirm = () => true;
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
-const { ASSET_KINDS, ASSET_STATS, MONSTER_STATS, applyAssetStats, applyMonsterStats, assetGroup, defaultAssetStats, loadDefaultAssetStats, loadDefaultMonsterStats, parseAssetStats, statsDocument } = await server.ssrLoadModule('/src/asset-stats.ts');
+const { ASSET_KINDS, ASSET_STATS, BOSS_STATS, MONSTER_STATS, applyAssetStats, applyMonsterStats, assetGroup, defaultAssetStats, loadDefaultAssetStats, loadDefaultBossStats, loadDefaultMonsterStats, parseAssetStats, parseAssetStatsDocument, statsDocument } = await server.ssrLoadModule('/src/asset-stats.ts');
 const { TYPES, isFlame, isGhost } = await server.ssrLoadModule('/src/schedule.ts');
 const { updateGhosts } = await server.ssrLoadModule('/src/ghosts.ts');
 const { createEnemy, createState, enemyX, eventArrival, eventSpeed, authoredEventSpeed, spawnTime } = await server.ssrLoadModule('/src/state.ts');
@@ -41,6 +41,7 @@ const { GROUND, PX, PLAYER_MAX_HP, BAR } = await server.ssrLoadModule('/src/conf
 afterEach(() => {
   applyAssetStats(loadDefaultAssetStats());
   applyMonsterStats(loadDefaultMonsterStats());
+  Object.assign(BOSS_STATS, loadDefaultBossStats());
   storage.clear();
 });
 
@@ -71,6 +72,7 @@ test('defaults cover every asset and retain existing rewards, speed and damage',
   assert.equal(ASSET_STATS.tram.damage, PLAYER_MAX_HP);
   for (const kind of ASSET_KINDS.filter(isFlame)) assert.equal(ASSET_STATS[kind].damage, 1, kind);
   assert.equal(ASSET_STATS.terminal.powerSeconds, 8 * BAR);
+  assert.equal(BOSS_STATS.points, 1000);
 });
 
 test('JSON round trips, inherits missing assets and rejects invalid imports atomically', () => {
@@ -88,8 +90,17 @@ test('JSON round trips, inherits missing assets and rejects invalid imports atom
     { version: 1, assets: {}, monsters: { dragon: { points: 100 } } },
     { version: 1, assets: {}, monsters: { wolf: { points: -1 } } },
     { version: 1, assets: {}, monsters: { wolf: { points: 1.5 } } },
+    { version: 1, assets: {}, boss: null },
+    { version: 1, assets: {}, boss: { points: -1 } },
+    { version: 1, assets: {}, boss: { points: 1.5 } },
+    { version: 1, assets: {}, boss: { points: 1000001 } },
+    { version: 1, assets: {}, boss: { hp: 4 } },
   ]) assert.throws(() => parseAssetStats(bad));
   assert.deepEqual(ASSET_STATS, before);
+  assert.equal(parseAssetStatsDocument({ version: 1, assets: {} }).boss.points, 1000);
+  assert.equal(parseAssetStatsDocument({ version: 1, assets: {}, boss: {} }).boss.points, 1000);
+  const document = parseAssetStatsDocument({ version: 1, assets: {}, boss: { points: 4321 } });
+  assert.deepEqual(parseAssetStatsDocument(JSON.parse(JSON.stringify(statsDocument(document.assets, document.monsters, document.boss)))), document);
 });
 
 test('speed edits immediately affect default, manual and underground placements and spawn timing', () => {
@@ -198,7 +209,15 @@ test('dashboard exposes asset and monster tables, applies inputs immediately, sa
   const dashboard = new AssetDashboard();
   const tables = dashboard.element.children.filter(element => element.children.some(child => child.textContent === 'Pickable assets' || child.textContent === 'Stationary assets' || child.textContent === 'Enemies & hazards'));
   assert.equal(tables.length, 3);
-  assert.ok(dashboard.element.children.some(table => table.children.some(child => child.textContent === 'Monsters')));
+  assert.ok(dashboard.element.children.some(table => table.children.some(child => child.textContent === 'Monsters and boss')));
+  assert.equal(dashboard.bossInput.attributes['aria-label'], 'Kaos-trikken: Kill points');
+  dashboard.bossInput.value = '2345';
+  dashboard.bossInput.listeners.input();
+  assert.equal(BOSS_STATS.points, 2345);
+  assert.equal(JSON.parse(storage.get('oslostil-asset-stats-v1')).boss.points, 2345);
+  dashboard.bossInput.value = '-1';
+  dashboard.bossInput.listeners.input();
+  assert.equal(BOSS_STATS.points, 2345);
   const monsterPoints = dashboard.monsterInputs.find(row => row.kind === 'kaiju').input;
   monsterPoints.value = '4321';
   monsterPoints.listeners.input();
@@ -222,9 +241,12 @@ test('dashboard exposes asset and monster tables, applies inputs immediately, sa
   assert.equal(reloaded.inputs.find(row => row.kind === 'thug' && row.field === 'speed').input.value, '88');
   assert.equal(MONSTER_STATS.kaiju.points, 4321);
   assert.equal(reloaded.monsterInputs.find(row => row.kind === 'kaiju').input.value, '4321');
+  assert.equal(BOSS_STATS.points, 2345);
+  assert.equal(reloaded.bossInput.value, '2345');
   reloaded.actions.children.find(button => button.textContent === 'Use default').click();
   assert.equal(ASSET_STATS.thug.speed, TYPES.thug.own);
   assert.equal(MONSTER_STATS.kaiju.points, 1000);
+  assert.equal(BOSS_STATS.points, 1000);
   assert.equal(storage.has('oslostil-asset-stats-v1'), false);
 });
 
@@ -274,9 +296,11 @@ test('dashboard excludes assets without damage or rewards, including scenery and
     assert.equal(dashboard.rows.get(kind).hidden, false, kind);
   }
   await dashboard.import({ name: 'stats.json', text: async () => JSON.stringify({
-    version: 1, assets: { neon_trashcan: { damage: 2 }, vintage_scale: { points: 0 } }, monsters: { wolf: { points: 321 } },
+    version: 1, assets: { neon_trashcan: { damage: 2 }, vintage_scale: { points: 0 } }, monsters: { wolf: { points: 321 } }, boss: { points: 765 },
   }) });
   assert.equal(MONSTER_STATS.wolf.points, 321);
+  assert.equal(BOSS_STATS.points, 765);
+  assert.equal(dashboard.bossInput.value, '765');
   assert.equal(dashboard.rows.get('neon_trashcan').hidden, false);
   assert.equal(dashboard.rows.get('vintage_scale').hidden, true);
   const damage = dashboard.inputs.find(row => row.kind === 'neon_trashcan' && row.field === 'damage').input;
@@ -297,6 +321,9 @@ test('dashboard validates imports before replacing values and reports persistenc
     await dashboard.import({ name: 'invalid.json', text: async () => JSON.stringify({ version: 1, assets: { thug: { damage: -1 } } }) });
     assert.equal(ASSET_STATS.thug.damage, 1);
     assert.match(dashboard.status.textContent, /Import failed/);
+    await dashboard.import({ name: 'invalid-boss.json', text: async () => JSON.stringify({ version: 1, assets: { thug: { damage: 9 } }, boss: { points: -1 } }) });
+    assert.equal(ASSET_STATS.thug.damage, 1);
+    assert.equal(BOSS_STATS.points, 1000);
     await dashboard.import({ name: 'stats.json', text: async () => JSON.stringify({ version: 1, assets: { thug: { damage: 4 } } }) });
     assert.equal(ASSET_STATS.thug.damage, 4);
     localStorage.setItem = () => { throw new Error('Storage denied'); };
@@ -305,9 +332,17 @@ test('dashboard validates imports before replacing values and reports persistenc
     input.listeners.input();
     assert.equal(ASSET_STATS.thug.damage, 5);
     assert.match(dashboard.status.textContent, /saving failed/);
-    assert.equal(errors.length, 2);
+    assert.equal(errors.length, 3);
   } finally {
     console.error = previousError;
     localStorage.setItem = setItem;
   }
+});
+
+test('older saved drafts inherit the default boss award', () => {
+  storage.set('oslostil-asset-stats-v1', JSON.stringify({ version: 1, assets: { thug: { points: 321 } } }));
+  const dashboard = new AssetDashboard();
+  assert.equal(ASSET_STATS.thug.points, 321);
+  assert.equal(BOSS_STATS.points, 1000);
+  assert.equal(dashboard.bossInput.value, '1000');
 });

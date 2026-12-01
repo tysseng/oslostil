@@ -1,7 +1,8 @@
-import { ASSET_KINDS, ASSET_STATS, MONSTER_KINDS, MONSTER_STATS, STAT_LIMITS, applyAssetStatsDocument, assetGroup, loadDefaultAssetStats, loadDefaultMonsterStats, parseAssetStatsDocument, statsDocument, type AssetGroup, type AssetStats, type MonsterKind } from '../asset-stats';
+import { ASSET_KINDS, ASSET_STATS, BOSS_STATS, MONSTER_KINDS, MONSTER_STATS, STAT_LIMITS, applyAssetStatsDocument, assetGroup, loadDefaultAssetStats, loadDefaultBossStats, loadDefaultMonsterStats, parseAssetStatsDocument, statsDocument, type AssetGroup, type AssetStats, type MonsterKind } from '../asset-stats';
 import { TYPES, type EnemyKind } from '../schedule';
 import monsterMetadata from '../../assets/sprites/kaos-monsters.json';
 import monstersUrl from '../../assets/sprites/kaos-monsters.png';
+import bossUrl from '../../assets/sprites/kaostrikken.png';
 
 const STORAGE_KEY = 'oslostil-asset-stats-v1';
 const fields: Record<AssetGroup, [keyof AssetStats, string][]> = {
@@ -16,6 +17,7 @@ export class AssetDashboard {
   private readonly status = document.createElement('output');
   private readonly inputs: { input: HTMLInputElement; kind: typeof ASSET_KINDS[number]; field: keyof AssetStats }[] = [];
   private readonly monsterInputs: { input: HTMLInputElement; kind: MonsterKind }[] = [];
+  private readonly bossInput = document.createElement('input');
   private readonly names = new Map<EnemyKind, HTMLElement>();
   private readonly rows = new Map<EnemyKind, HTMLElement>();
   private readonly tables = new Map<AssetGroup, HTMLElement>();
@@ -70,8 +72,9 @@ export class AssetDashboard {
       try {
         const defaults = loadDefaultAssetStats();
         const monsterDefaults = loadDefaultMonsterStats();
+        const bossDefaults = loadDefaultBossStats();
         localStorage.removeItem(STORAGE_KEY);
-        applyAssetStatsDocument({ assets: defaults, monsters: monsterDefaults });
+        applyAssetStatsDocument({ assets: defaults, monsters: monsterDefaults, boss: bossDefaults });
         this.refresh();
         this.status.textContent = 'Using bundled default asset stats';
       } catch (error) { this.error('Could not restore default asset stats. Current values are unchanged.', error); }
@@ -80,7 +83,7 @@ export class AssetDashboard {
     this.status.setAttribute('role', 'status');
     actions.append(file);
     const help = document.createElement('p');
-    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo bonuses; friend assists give a reduced award. Health pickup points apply only at full health; neon hearts collected on a beat still heal fully. Stationary contact points are awarded once per item (scales on landing). Monster kill points keep combo bonuses and display the points awarded. Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
+    help.textContent = 'Changes apply immediately to every instance and save in this browser. Own speed is added to world scrolling; speed changes also affect manually placed items. Ghost speed controls the pursuit limit and drift adjustment. Kill points keep combo bonuses; friend assists give a reduced award. Health pickup points apply only at full health; neon hearts collected on a beat still heal fully. Stationary contact points are awarded once per item (scales on landing). Monster kill points keep combo bonuses. Boss kill points are awarded once without a combo bonus, separately from per-hit rewards and the end-of-song bonus. Download and replace src/asset-stats.json to publish defaults. Level and asset stats drafts are independent.';
     this.element.append(this.status, help);
     for (const [group, columns] of Object.entries(fields) as [AssetGroup, [keyof AssetStats, string][]][]) {
       const table = document.createElement('table');
@@ -134,7 +137,7 @@ export class AssetDashboard {
     }
     this.monsterTable.className = 'asset-monster-table';
     const monsterCaption = document.createElement('caption');
-    monsterCaption.textContent = 'Monsters';
+    monsterCaption.textContent = 'Monsters and boss';
     const monsterHead = document.createElement('thead'), monsterHeader = document.createElement('tr');
     for (const label of ['Asset', 'Kill points']) {
       const th = document.createElement('th');
@@ -175,6 +178,29 @@ export class AssetDashboard {
       cell.append(input); row.append(cell);
       monsterBody.append(row);
     }
+    const bossRow = document.createElement('tr'), bossName = document.createElement('th');
+    bossName.scope = 'row';
+    const bossLabel = document.createElement('span'), bossPreview = document.createElement('span'), bossText = document.createElement('span');
+    bossLabel.className = 'asset-name';
+    bossPreview.className = 'asset-boss-preview';
+    bossPreview.setAttribute('aria-hidden', 'true');
+    bossPreview.setAttribute('style', `background-image:url("${bossUrl}")`);
+    bossText.textContent = 'Kaos-trikken';
+    bossLabel.append(bossPreview, bossText); bossName.append(bossLabel); bossRow.append(bossName);
+    const bossCell = document.createElement('td'), bossInput = this.bossInput;
+    bossInput.type = 'number'; bossInput.min = '0'; bossInput.max = String(STAT_LIMITS.points); bossInput.step = '1';
+    bossInput.value = String(BOSS_STATS.points);
+    bossInput.setAttribute('aria-label', 'Kaos-trikken: Kill points');
+    bossInput.addEventListener('input', () => {
+      if (!bossInput.validity.valid || !Number.isInteger(bossInput.valueAsNumber)
+        || bossInput.valueAsNumber < 0 || bossInput.valueAsNumber > STAT_LIMITS.points) {
+        this.status.textContent = `Invalid kill points. Enter a whole number from 0 to ${STAT_LIMITS.points}; current gameplay value is unchanged.`;
+        return;
+      }
+      BOSS_STATS.points = bossInput.valueAsNumber;
+      this.save();
+    });
+    bossCell.append(bossInput); bossRow.append(bossCell); monsterBody.append(bossRow);
     this.monsterTable.append(monsterCaption, monsterHead, monsterBody);
     this.element.append(this.monsterTable);
     try {
@@ -202,6 +228,7 @@ export class AssetDashboard {
   private refresh(): void {
     for (const { input, kind, field } of this.inputs) input.value = String(ASSET_STATS[kind][field]);
     for (const { input, kind } of this.monsterInputs) input.value = String(MONSTER_STATS[kind].points);
+    this.bossInput.value = String(BOSS_STATS.points);
     this.refreshVisibility();
   }
 

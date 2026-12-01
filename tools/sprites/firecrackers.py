@@ -2,7 +2,7 @@
 """Red firecrackers («kinaputter»), for a weapon to be added later.
 
   firecracker        one red cracker lying diagonally (bottom-left → top-right), gold end bands and
-                     label, fuse out of the top end; 1 frame (static: inventory / pickup / thrown)
+                     label, fuse out of the top end; 1 frame (inventory icon and floating pickup)
   firecracker_lit    the same with the fuse burning: 4 frames of sparks at 16 fps
   firecracker_throw  thrown: the lit cracker tumbling (45° a frame), fuse sparking, sparks trailing
                      behind; 8 frames at 16 fps, loop, spinning round `spin` (the cell centre, not

@@ -3,8 +3,8 @@ import { AudioEngine } from './audio';
 import { BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
 import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isFlame, isGhost, isLamp, isNeonCar, isNeonLighthouse, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
-import { ASSET_STATS, MONSTER_STATS, defaultAssetStats } from './asset-stats';
-import { GUM_BUBBLE_HEIGHT, GUM_BUBBLE_WIDTH, boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, gumBubblePosition, hopPose, spawnTime, type Enemy, type GameState, type GumBubble, type Star } from './state';
+import { ASSET_STATS, BOSS_STATS, MONSTER_STATS, defaultAssetStats } from './asset-stats';
+import { BOSS_KILL_POP_LIFE, GUM_BUBBLE_HEIGHT, GUM_BUBBLE_WIDTH, boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, gumBubblePosition, hopPose, spawnTime, type Enemy, type GameState, type GumBubble, type Star } from './state';
 import firecrackersJson from '../assets/sprites/firecrackers.json';
 import { isFighter, isNinjaKind, ninjaJump } from './ninjas';
 import { GUM, GUM_BLOW_DURATION } from './gum';
@@ -869,14 +869,19 @@ export class Game {
       }
       s.boss.hit = dec(s.boss.hit);
     }
-    if (bossVisible(t) && s.boss.hp === 0 && !s.bossDeath) s.bossDeath = createBossDeath(t);
+    if (bossVisible(t) && s.boss.hp === 0 && !s.bossDeath) {
+      s.bossDeath = createBossDeath(t);
+      s.score += BOSS_STATS.points;
+      s.pops.push({ x: bossX(s.bossDeath.boomAt), y: GROUND - 90, txt: `+${BOSS_STATS.points}`, life: BOSS_KILL_POP_LIFE, c: '#ffe14a', bossKill: { startsAt: s.bossDeath.boomAt } });
+    }
     if (s.bossDeath) advanceBossDeath(s.bossDeath, t, s.valkyrien.camera);
     s.stars = s.stars.filter(st => !st.firecracker || !st.gone && st.x < W + 24 && st.y > -24 && st.y < H + s.valkyrien.camera + 24);
     if (t >= FINAL_HIT && !s.final) {
       s.final = true; s.shake = 0.6;
-      const points = 2000 + (s.boss.hp === 0 ? 3000 : 0);
+      const points = 2000;
       s.score += points;
-      s.pops.push({ x: bossX(t), y: GROUND - 90, txt: `+${points}`, life: 1.2, c: '#ffe14a' });
+      const popupY = GROUND - (s.pops.some(pop => pop.bossKill && t >= pop.bossKill.startsAt && t < pop.bossKill.startsAt + pop.life) ? 72 : 90);
+      s.pops.push({ x: bossX(t), y: popupY, txt: `+${points}`, life: 1.2, c: '#ffe14a' });
       for (let i = 0; i < 6; i++) this.burst(bossX(t) + (Math.random() - 0.5) * 60, GROUND - 40 + (Math.random() - 0.5) * 50, ['#ff0', '#f5d', '#6ff', '#fff'][i % 4], 24);
       s.enemies.forEach((e) => (e.dead = true));
     }
@@ -894,8 +899,8 @@ export class Game {
     }
 
     this.updateParticles(dt);
-    for (const q of s.pops) { q.y -= 20 * dt; q.life -= dt; }
-    s.pops = s.pops.filter((q) => q.life > 0);
+    for (const q of s.pops) if (!q.bossKill) { q.y -= 20 * dt; q.life -= dt; }
+    s.pops = s.pops.filter(q => q.bossKill ? t < q.bossKill.startsAt + q.life : q.life > 0);
   }
 
   private updateParticles(dt: number): void {

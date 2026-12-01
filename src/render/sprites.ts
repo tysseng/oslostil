@@ -73,7 +73,7 @@ import flamesMeta from '../../assets/sprites/flames.json';
 import gumUrl from '../../assets/sprites/gum.png';
 import { drawNeonLighthouse, drawNeonLighthouseBeam } from './neon-lighthouse';
 export { FIRECRACKERS, FIRECRACKER_LIGHT_SHEET, FIRECRACKER_SHEET, firecrackerMeta } from '../firecrackers';
-import { drawFirecracker } from '../firecrackers';
+import { drawFirecracker, FIRECRACKER_PICKUP_SPRITE } from '../firecrackers';
 export type { FirecrackerKind } from '../firecrackers';
 
 // The girls are pixel-art sprite sheets (made by tools/sprites/girls.py, editable in any pixel editor):
@@ -412,7 +412,7 @@ export function drawBlobPop(pop: BlobPop): void {
 export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; y: number }): void {
   const y = GROUND - enemyHeight(e, t);
   if (e.type === 'firecracker') {
-    drawFirecracker('firecracker', x, y, t);
+    drawFirecracker(FIRECRACKER_PICKUP_SPRITE, x, y + 2 * Math.sin(t * 4), t);
     return;
   }
   if (e.type === 'burning_tram') {

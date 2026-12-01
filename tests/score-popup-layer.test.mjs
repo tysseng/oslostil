@@ -16,7 +16,8 @@ function makeContext(canvas) {
     save() { stack.push({ transform: { ...this.transform }, globalAlpha: this.globalAlpha, globalCompositeOperation: this.globalCompositeOperation }); },
     restore() { Object.assign(this, stack.pop()); },
     fillRect(...args) { calls.push({ kind: 'rect', canvas, args, color: this.fillStyle }); },
-    fillText(label, x, y) { calls.push({ kind: 'text', canvas, label, x, y, color: this.fillStyle, transform: { ...this.transform } }); },
+    fillText(label, x, y) { calls.push({ kind: 'text', canvas, label, x, y, color: this.fillStyle, font: this.font, transform: { ...this.transform } }); },
+    strokeText(label, x, y) { calls.push({ kind: 'stroke', canvas, label, x, y, color: this.strokeStyle, width: this.lineWidth, font: this.font }); },
     drawImage(image, ...args) { calls.push({ kind: 'image', canvas, image, args }); },
     createLinearGradient() { return { addColorStop() {} }; },
     createRadialGradient() { return { addColorStop() {} }; },
@@ -40,7 +41,8 @@ globalThis.Image = class { complete = false; naturalWidth = 0; };
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
 const { drawGame, drawCelebration } = await server.ssrLoadModule('/src/render/screens.ts');
-const { createState } = await server.ssrLoadModule('/src/state.ts');
+const { BOSS_KILL_POP_LIFE, createState } = await server.ssrLoadModule('/src/state.ts');
+const { FINAL_HIT } = await server.ssrLoadModule('/src/config.ts');
 const { VALKYRIEN_CAMERA, VALKYRIEN_FLOOR } = await server.ssrLoadModule('/src/valkyrien.ts');
 
 test('score and pickup popups render above Valkyrien darkness and effects, but below the HUD', () => {
@@ -96,4 +98,54 @@ test('celebration popups stay above the celebration scene and retain their risin
   assert.equal(context.transform.f, 0);
   assert.ok(!calls.some(call => call.kind === 'text' && call.label === '+100'));
   assert.ok(!calls.slice(pop + 1).some(call => call.canvas === main && call.kind !== 'text'));
+});
+
+test('boss kill points flash with a larger outline in gameplay and celebration', () => {
+  const s = createState([]);
+  const pop = { x: 319, y: 80, txt: '+1000000', life: BOSS_KILL_POP_LIFE, c: '#ffe14a', bossKill: { startsAt: 90.25 } };
+  s.pops = [pop, { x: 100, y: 80, txt: '+30', life: 1, c: '#ffe14a' }];
+  const draw = t => {
+    calls.length = 0;
+    drawGame({ s, audio: {} }, t, false);
+    return calls.filter(call => call.label === pop.txt);
+  };
+  assert.deepEqual(draw(90.249), []);
+  let boss = draw(90.25);
+  assert.deepEqual(boss.map(call => call.kind), ['stroke', 'text']);
+  assert.equal(boss[0].color, '#51033c');
+  assert.equal(boss[0].width, 2);
+  assert.match(boss[1].font, /^bold 14px /);
+  assert.equal(boss[1].color, '#ffe14a');
+  assert.ok(boss[1].x < pop.x);
+  assert.match(calls.find(call => call.label === '+30' && call.color === '#ffe14a').font, /^6px /);
+  boss = draw(90.4);
+  assert.equal(boss[1].color, '#fff');
+
+  s.celebration = {
+    elapsed: 1.49, bgx: 0,
+    victoria: { x: 160, y: 145 }, friend: { x: 134, y: 145 }, machine: { x: 186, y: 145 },
+  };
+  s.lastT = FINAL_HIT;
+  pop.bossKill.startsAt = FINAL_HIT + 1.5;
+  calls.length = 0;
+  drawCelebration({ s, audio: {} });
+  assert.equal(calls.some(call => call.label === pop.txt), false);
+  s.celebration.elapsed = 1.5;
+  calls.length = 0;
+  drawCelebration({ s, audio: {} });
+  boss = calls.filter(call => call.label === pop.txt);
+  assert.deepEqual(boss.map(call => call.kind), ['stroke', 'text']);
+  assert.equal(boss[1].color, '#ffe14a');
+  assert.equal(boss[1].y, 80);
+  s.celebration.elapsed = 1.65;
+  calls.length = 0;
+  drawCelebration({ s, audio: {} });
+  boss = calls.filter(call => call.label === pop.txt);
+  assert.deepEqual(boss.map(call => call.kind), ['stroke', 'text']);
+  assert.equal(boss[1].color, '#fff');
+  assert.equal(boss[1].y, 77);
+  s.celebration.elapsed = 1.5 + BOSS_KILL_POP_LIFE + 0.01;
+  calls.length = 0;
+  drawCelebration({ s, audio: {} });
+  assert.equal(calls.some(call => call.label === pop.txt), false);
 });

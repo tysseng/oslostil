@@ -41,6 +41,7 @@
 .asset-name { display: flex; align-items: center; gap: 8px; }
 .asset-name canvas, .asset-name img { flex: 0 0 64px; width: 64px; height: 40px; object-fit: contain; image-rendering: pixelated; }
 .asset-monster-preview { flex: 0 0 64px; width: 64px; height: 40px; background-repeat: no-repeat; background-size: 40px 120px; image-rendering: pixelated; }
+.asset-boss-preview { flex: 0 0 45px; width: 45px; height: 40px; background-repeat: no-repeat; background-size: 900px 40px; image-rendering: pixelated; margin: 0 9.5px; }
 .asset-dashboard input { width: 100%; min-width: 75px; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--frame); border: 1px solid var(--muted); padding: 6px; }
 .asset-dashboard input:invalid { border-color: #ff8080; }
 .asset-dashboard input:disabled { opacity: 0.5; }

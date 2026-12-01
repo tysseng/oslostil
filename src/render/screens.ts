@@ -1,7 +1,7 @@
 // Composes a full frame: game view + HUD, title screen, win screen.
 import { BAR, BEAT, FINAL_HIT, FONT, GROUND, H, PH, PLAYER_MAX_HP, W, WIN_AT, barAt, barT } from '../config';
 import type { Game } from '../game';
-import { compareItems, enemyHeight, enemyX } from '../state';
+import { compareItems, enemyHeight, enemyX, type Pop } from '../state';
 import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isNeonLighthouse, isTree, isWallPoster, itemLayer } from '../schedule';
 import { drawDealershipBeams } from './neon-dealership';
 import { BANNERS, BANNER_TIME, COLOR_T, NINJA_T, SECTIONS, VICTORIA_WAKE_T, WAKE_HOPS, WAKE_RISE, beatPhase, BOSS_AT, bossVisible, bossX, isNinja, lyricAt, sectionAt } from '../timeline';
@@ -19,6 +19,29 @@ import { drawFireworks } from './fireworks';
 
 const TITLE_LOGO = loadImage(titleLogoUrl);
 const TITLE_LOGO_LIGHT = loadImage(titleLogoLightUrl); // 16 px padding on every side
+
+function drawScorePopup(pop: Pop, at: number, elapsed = 0): void {
+  if (!pop.bossKill) {
+    if (pop.life > elapsed) text(pop.txt, pop.x, pop.y - elapsed * 20, pop.c, 6, 'center');
+    return;
+  }
+  const age = at - pop.bossKill.startsAt;
+  if (age < 0 || age >= pop.life) return;
+  const y = pop.y - age * 20;
+  ctx.save();
+  ctx.font = `bold 14px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#51033c';
+  const halfWidth = ctx.measureText(pop.txt).width / 2 + ctx.lineWidth;
+  const x = Math.round(Math.max(halfWidth, Math.min(W - halfWidth, pop.x)));
+  ctx.fillStyle = Math.floor(age * 8) % 2 === 0 ? pop.c : '#fff';
+  ctx.strokeText(pop.txt, x, Math.round(y));
+  ctx.fillText(pop.txt, x, Math.round(y));
+  ctx.restore();
+}
 
 export function drawGame(g: Game, t: number, dev: boolean): void {
   const s = g.s, sec = sectionAt(t), beatFlash = Math.max(0, 1 - beatPhase(t, BEAT) * 4);
@@ -171,7 +194,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   }, s.enemies);
   for (const effect of s.rainbowBoosts) drawRainbowBoost(effect, s.valkyrien.camera);
   if (s.bossDeath) drawBossDeath(s.bossDeath, t);
-  for (const q of s.pops) text(q.txt, q.x, q.y, q.c, 6, 'center');
+  for (const q of s.pops) drawScorePopup(q, t);
   resetTransform();
 
   if (t >= FINAL_HIT) { // «-STIL!»
@@ -304,7 +327,8 @@ export function drawCelebration(g: Game): void {
     }
   }
   ctx.restore();
-  for (const q of g.s.pops) if (q.life > c.elapsed) text(q.txt, q.x, q.y - c.elapsed * 20, q.c, 6, 'center');
+  const at = Math.max(g.s.lastT, FINAL_HIT + c.elapsed);
+  for (const q of g.s.pops) drawScorePopup(q, at, c.elapsed);
   resetTransform();
 }
 

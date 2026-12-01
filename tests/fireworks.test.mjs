@@ -10,6 +10,7 @@ const context = new Proxy({
   createLinearGradient: () => gradient,
   createRadialGradient: () => gradient,
   createConicGradient: () => gradient,
+  measureText: text => ({ width: text.length * 8 }),
   fillRect(x, y, w, h) { rectangles.push([x, y, w, h, this.fillStyle]); },
 }, { get: (target, key) => key in target ? target[key] : () => {} });
 const canvas = { getContext: () => context };
