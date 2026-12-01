@@ -74,7 +74,7 @@ Dev games start with 100 tickets and 100 firecrackers, including after a positio
 | V / L | fire a collected firecracker (shown in the top row). It tumbles, explodes on impact and deals three times normal shot damage to Kaos-trikken and the Kollektivkaos monsters. Place pickups from the editor's Power-ups palette; their Ammo stat sets the firecrackers collected. |
 | ← → | move |
 | P / Esc | pause; P or Enter resumes, Esc returns to the intro |
-| M | soundtrack on/off (starts off; sound effects always play) |
+| M | soundtrack on/off (starts off in dev mode, on in release; sound effects always play) |
 | 1 | toggle dev panel (dev builds only) |
 | 2 | mark the current time with the dev panel enabled (dev builds only) |
 | 3 / 4 | nudge the audio/visual sync -/+50 ms, saved in the browser (dev builds only) |

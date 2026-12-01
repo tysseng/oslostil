@@ -55,7 +55,7 @@ This is the handover for whoever (human or AI) writes the game code. Read it ful
    - attack, throw, combo-based scoring, dying and respawning (`die`, `respawn`);
    - the triple-throw power-up from the terminal;
    - the friend's assist from chorus 1, boss damage, the final hit and the win.
-7. `src/audio.ts`: song playback is the **master clock** (`time() = ctx.currentTime − t0 − outputLatency + syncOffset`), plus synth sound effects. The song plays through its own `music` gain node, so **M** toggles only the soundtrack (`toggleMusic`, `musicMuted`, starts muted); the title screen shows its current state. The effects always play, and the muted song keeps running as the clock.
+7. `src/audio.ts`: song playback is the **master clock** (`time() = ctx.currentTime − t0 − outputLatency + syncOffset`), plus synth sound effects. The song plays through its own `music` gain node, so **M** toggles only the soundtrack (`toggleMusic`, `musicMuted`, starts muted in dev mode and on in release); the title screen shows its current state. The effects always play, and the muted song keeps running as the clock.
 8. `src/main.ts`: wiring, the frame loop, dev-mode key, resize/fit, resume-after-reload, the `window.__oslo` test hook.
 9. `src/render/`:
    - **`draw.ts`:** `RES = 4` canvas px per game px. `R()` snaps to game pixels; also `text`, `flash`, `resetTransform`, `drawHiRes` and `loadImage`/`ready`.

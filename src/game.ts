@@ -123,6 +123,7 @@ export class Game {
   }
 
   edit(t = this.s.lastT): void {
+    if (!__DEV_MODE_DEFAULT__) return;
     this.audio.pause();
     this.keys.clear();
     this.s = createState(this.level, this.debug);

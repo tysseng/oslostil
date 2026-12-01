@@ -214,7 +214,10 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   text('×' + s.ammo, 177, 3, s.ammo > 0 ? '#ffd84a' : '#ff6060', 6);
   drawFirecracker('firecracker', 216, 10, 0, 0.5);
   text('V ×' + s.firecrackers, 225, 3, s.firecrackers > 0 ? '#ffd84a' : '#ff6060', 6);
-  R(286, 5, 30, 4, '#333'); R(286, 5, 30 * Math.min(1, t / FINAL_HIT), 4, '#2bf0ff');
+  if (dev) {
+    R(286, 3, 30, 6, '#333');
+    R(286, 4, 30 * Math.min(1, t / FINAL_HIT), 4, '#2bf0ff');
+  }
   if (dev) text('DEV', 286, 11, '#ff2bd6', 4, 'left', null);
   // banner: only the newest one, so a new beat replaces the previous at once
   let banner: (typeof BANNERS)[number] | undefined;

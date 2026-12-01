@@ -825,7 +825,7 @@ export class LevelEditor {
   tick(): void {
     const mode = this.game.mode, editing = mode === 'editor';
     this.panel.hidden = !editing;
-    this.entry.hidden = !(mode === 'title' || mode === 'play' || mode === 'pause');
+    this.entry.hidden = !__DEV_MODE_DEFAULT__ || !(mode === 'title' || mode === 'play' || mode === 'pause');
     this.intro.hidden = mode === 'loading' || mode === 'title' || editing;
     document.body.classList.toggle('editing', editing);
     canvas.style.touchAction = editing ? 'none' : '';

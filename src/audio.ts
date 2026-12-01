@@ -29,8 +29,8 @@ export class AudioEngine {
   /** fallback clock (performance.now based) when there's no song */
   private clock0: number | null = null;
   private pausedAt: number | null = null;
-  /** soundtrack muted (effects still play); starts muted */
-  musicMuted = true;
+  /** soundtrack muted (effects still play); starts muted only in dev mode */
+  musicMuted = __DEV_MODE_DEFAULT__;
   /** user-adjustable audio/visual offset, seconds */
   syncOffset = 0;
 
