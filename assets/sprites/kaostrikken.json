@@ -18,6 +18,10 @@
   "hit": {
    "start": 14,
    "count": 2
+  },
+  "die": {
+   "start": 16,
+   "count": 4
   }
  }
 }

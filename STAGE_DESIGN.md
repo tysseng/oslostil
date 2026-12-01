@@ -119,7 +119,7 @@ Each stage below lists what is in the game now and what is proposed; the Propose
 |  | Now | Proposed |
 | --- | --- | --- |
 | Location | Sandvika station platform | — |
-| Background | Higher station canopy in sections with «OSLO S» boards; green local train overtakes, brakes and stops at the machines; tomato-soup train at 0:50; houses and snow behind | Someone installing a new ticket machine in the background; the squirrel from the machine's screen as an easter egg |
+| Background | Higher station canopy in sections with centered «NEXT TRAIN» signs; green local train overtakes, brakes and stops at the machines; tomato-soup train at 0:50; houses and snow behind | Someone installing a new ticket machine in the background; the squirrel from the machine's screen as an easter egg |
 | Foreground | Three ticket machines roll in at 0:21.7; Victoria (left) wakes at 0:26.4, hops three times and follows | Turn around and jump on Victoria to reach high things |
 | Enemies | Suitcases or snow on the downbeat (75 %), pigeons on beat 3 (55 %); lots of tickets at 12–70 px height | Prams and scooters instead of snow; pigeons bob up and down but never below slide height |
 | Platforms and mechanics | Tickets are the only ammo source in the game: low rows, jump arcs, staircases, double-jump pairs | Benches, bins and the machines themselves as platforms |

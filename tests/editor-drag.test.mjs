@@ -38,6 +38,7 @@ after(() => server.close());
 const { LevelEditor } = await server.ssrLoadModule('/src/ui/editor.ts');
 const { createEnemy, enemyHeight, enemyX, eventArrival } = await server.ssrLoadModule('/src/state.ts');
 const { FILLER_SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/filler-skyline.ts');
+const { NEON_STREET_PROP_IMAGES } = await server.ssrLoadModule('/src/render/neon-street-props.ts');
 const { SKYLINE_IMAGES } = await server.ssrLoadModule('/src/render/barcode.ts');
 const { ASSET_STATS, applyAssetStats, loadDefaultAssetStats } = await server.ssrLoadModule('/src/asset-stats.ts');
 const { parseLevel, loadDefaultLevel } = await server.ssrLoadModule('/src/level.ts');
@@ -51,6 +52,40 @@ const { scrollAt, STATION_ROOF_PARALLAX } = await server.ssrLoadModule('/src/tim
 function pointer(x, y, pointerId = 1) {
   return { clientX: x, clientY: y, pointerId, button: 0, preventDefault() {} };
 }
+
+test('Trafikanten can be placed, dragged, saved and rendered in the editor and game', () => {
+  const t = barT(34), editor = Object.create(LevelEditor.prototype);
+  Object.assign(editor, {
+    game: { mode: 'editor', level: [], s: { lastT: t, bgx: scrollAt(t), p: {} } },
+    panel: { querySelector: () => ({ hidden: false }) },
+    hopInput: { value: '' }, status: { textContent: '' },
+    cameraY: 0, drag: null, hovered: null, selected: 'neon_trafikanten', showOutlines: false,
+  });
+  editor.pointerDown(pointer(160, GROUND - 62));
+  const event = editor.game.level[0];
+  assert.equal(event.type, 'neon_trafikanten');
+  assert.equal(event.y, 0);
+  assert.equal(editor.hit(160, GROUND - 62), event);
+  editor.pointerDown(pointer(160, GROUND - 62));
+  editor.pointerMove(pointer(200, GROUND - 62));
+  editor.finishDrag(pointer(200, GROUND - 62), false);
+  assert.ok(Math.abs(enemyX(createEnemy(event), t) - 200) < 1e-8);
+  assert.equal(parseLevel(JSON.parse(JSON.stringify([event])))[0].type, event.type);
+  const { sprite, glow, front } = NEON_STREET_PROP_IMAGES.neon_trafikanten;
+  for (const image of [sprite, glow, front]) {
+    image.complete = true;
+    image.naturalWidth = 1;
+  }
+  calls.length = 0;
+  editor.draw();
+  assert.deepEqual(calls.filter(image => [sprite, glow, front].includes(image)), [glow, sprite, front]);
+  const game = new Game({ sfx() {} });
+  game.s = createState([event]);
+  game.s.enemies = [createEnemy(event)];
+  calls.length = 0;
+  drawGame(game, t, false);
+  assert.deepEqual(calls.filter(image => [sprite, glow, front].includes(image)), [glow, sprite, front]);
+});
 
 test('burning trams retain their original placements and background parallax', () => {
   const trams = loadDefaultLevel().filter(event => event.type === 'burning_tram');

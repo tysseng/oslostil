@@ -3,8 +3,7 @@
 
 Same family as the departure board (boards.py): dark steel housing, a black dot-matrix screen with
 amber text in the 3 × 5 font (unlit matrix dots faintly visible), amber glow in props-light.png.
-It hangs on two rods; the rods' top ends are the top row of the sprite, so place the prop with its
-`y` raised until the rod tops meet the roof (props are bottom-centred like everything else).
+It hangs on two rods and is drawn as a fixed part of each Sandvika station canopy section.
 `top` 0: not standable. Drawn into the props sheet by props.py (SIGNS).
 """
 try:

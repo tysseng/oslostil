@@ -7,6 +7,11 @@
   24,
   38
  ],
+ "spin": [
+  24,
+  24
+ ],
+ "boss_damage": 3,
  "sprites": {
   "firecracker": {
    "row": 0,
@@ -33,6 +38,15 @@
    "w": 43,
    "h": 29,
    "loop": false,
+   "light": true
+  },
+  "firecracker_throw": {
+   "row": 3,
+   "frames": 8,
+   "fps": 16,
+   "w": 43,
+   "h": 37,
+   "loop": true,
    "light": true
   }
  }

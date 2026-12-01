@@ -4,6 +4,9 @@
   firecracker        one red cracker lying diagonally (bottom-left → top-right), gold end bands and
                      label, fuse out of the top end; 1 frame (static: inventory / pickup / thrown)
   firecracker_lit    the same with the fuse burning: 4 frames of sparks at 16 fps
+  firecracker_throw  thrown: the lit cracker tumbling (45° a frame), fuse sparking, sparks trailing
+                     behind; 8 frames at 16 fps, loop, spinning round `spin` (the cell centre, not
+                     the base); row 3. Then play firecracker_blow where it lands / hits
   firecracker_blow   the explosion, 8 frames at 16 fps (once): white flash → orange burst with spikes
                      → shreds of red paper and gold sparks flying out → grey smoke that thins out
 
@@ -12,7 +15,7 @@ row bottom-centred on the same point (base on the bottom row, centre x = 24), so
 where the cracker lay. firecrackers-light.png: same grid, a smooth glow for the lit fuse and the
 blast (draw with `screen` after the sprite). firecrackers.json:
 {cell: [48, 48], sprites: {name: {row, frames, fps, w, h, loop, light}}}; `blast` gives the blast
-centre in the cell. Girl scale: the cracker is 19 × 17 px incl. the wavy fuse (Joakim, 1 Dec: one cracker, diagonal).
+centre in the cell; `boss_damage` 3 = triple damage on Kaos-trikken. Girl scale: the cracker is 19 × 17 px incl. the wavy fuse (Joakim, 1 Dec: one cracker, diagonal).
 Usage: python3 tools/sprites/firecrackers.py
 """
 import json
@@ -178,6 +181,48 @@ def blast_light(f):
     return A
 
 
+THROW_FR = 8
+SPIN_C = (CX, 24)                                         # throw frames spin round the cell centre
+
+
+def firecracker_throw(f):
+    """Thrown: the lit cracker tumbling, 45° per frame, fuse sparking, a few sparks trailing."""
+    global FUSE_TIP
+    cv = Canvas(CELL, CELL)
+    a = -math.pi / 4 + f * 2 * math.pi / THROW_FR         # frame 0 = the resting diagonal
+    hx, hy = math.cos(a) * 5.5, math.sin(a) * 5.5
+    cx, cy = SPIN_C
+    tip = cracker(cv, cx - hx, cy - hy, cx + hx, cy + hy)
+    FUSE_TIP = (tip[0] + .5, tip[1] + .5)
+    cv.outline()
+    cv.soften()
+    for k, (x, y) in enumerate(cv.fuse):
+        cv.c(x, y, RAMP['fuse'][1 if k % 4 == 3 else 2], 'fuse')
+    r = random.Random(f * 7 + 1)
+    cv.c(tip[0], tip[1], FIRE[0], 'gold')
+    for _ in range(5):                                    # sparks round the burning tip
+        d, b = r.uniform(1.2, 3.2), r.uniform(0, 2 * math.pi)
+        x, y = round(tip[0] + math.cos(b) * d), round(tip[1] + math.sin(b) * d)
+        if cv.get(x, y) is None:
+            cv.c(x, y, FIRE[r.choice((0, 1, 1, 2))], 'gold')
+    for k in range(3):                                    # sparks left behind (it flies right, to the enemies)
+        x, y = round(tip[0] - 3 - k * 3 + r.uniform(-1, 1)), round(tip[1] + r.uniform(-1.5, 1.5))
+        if cv.get(x, y) is None:
+            cv.c(x, y, FIRE[2 + (k > 0)], 'gold')
+    return cv
+
+
+def throw_light(f):
+    firecracker_throw(f)
+    tx, ty = FUSE_TIP
+    A = [[0.0] * CELL for _ in range(CELL)]
+    for y in range(CELL):
+        for x in range(CELL):
+            d = math.hypot(x + .5 - tx, y + .5 - ty)
+            A[y][x] = max(0.0, 1 - d / 7) ** 1.5 * (0.55 if f % 2 else 0.45)
+    return A
+
+
 def fuse_light(f):
     tx, ty = FUSE_TIP
     A = [[0.0] * CELL for _ in range(CELL)]
@@ -193,7 +238,9 @@ KINDS = [  # name, frames, fps, loop, draw(f), light(f) or None
     ('firecracker', 1, 1, True, lambda f: firecracker(), None),
     ('firecracker_lit', 4, 16, True, lambda f: firecracker(f), fuse_light),
     ('firecracker_blow', 8, 16, False, blast, blast_light),
+    ('firecracker_throw', THROW_FR, 16, True, firecracker_throw, throw_light),
 ]
+BOSS_DAMAGE = 3        # Joakim, 1 Dec: a firecracker does triple damage to Kaos-trikken
 
 
 def build(root):
@@ -213,7 +260,8 @@ def build(root):
         w = max(b[2] for b in boxes) - min(b[0] for b in boxes)
         h = max(b[3] for b in boxes) - min(b[1] for b in boxes)
         sprites[name] = {'row': row, 'frames': n, 'fps': fps, 'w': w, 'h': h, 'loop': loop, 'light': lf is not None}
-    meta = {'cell': [CELL, CELL], 'blast': [CX, BASE - 9], 'sprites': sprites}
+    meta = {'cell': [CELL, CELL], 'blast': [CX, BASE - 9], 'spin': list(SPIN_C), 'boss_damage': BOSS_DAMAGE,
+            'sprites': sprites}
     sheet.save(root / 'firecrackers.png')
     light.save(root / 'firecrackers-light.png')
     (root / 'firecrackers.json').write_text(json.dumps(meta, indent=1) + '\n')

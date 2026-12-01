@@ -6,9 +6,10 @@ import { drawPlacedTrains, drawScene, neonBackgroundsVisible } from '../render/s
 import { drawEnemy, drawLampLights } from '../render/sprites';
 import { GHOST_IMAGES } from '../render/ghost';
 import { STATION_IMAGES } from '../render/station-assets';
-import { SKYLINES, FILLER_SKYLINES, DEALERSHIP, HIGHRISES, NEON_CARS, NEON_STREET_PROPS, STATION_ASSETS, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isNeonCar, isNeonStreetProp, isStationAsset, isWallPoster } from '../schedule';
+import { SKYLINES, FILLER_SKYLINES, DEALERSHIP, HIGHRISES, NEON_CARS, NEON_LIGHTHOUSE, NEON_STREET_PROPS, STATION_ASSETS, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, isBackgroundBuilding, isNeonLighthouse, isSkyline, isFillerSkyline, isDealership, isHighrise, isNeonCar, isNeonStreetProp, isStationAsset, isWallPoster } from '../schedule';
 import { NEON_CAR_IMAGES } from '../render/neon-cars';
 import { NEON_STREET_PROP_IMAGES } from '../render/neon-street-props';
+import { NEON_LIGHTHOUSE_IMAGES } from '../render/neon-lighthouse';
 import { VICE, isVice } from '../schedule';
 import { VICE_IMAGES } from '../render/vice';
 import { DEALERSHIP_IMAGES, drawDealershipBeams } from '../render/neon-dealership';
@@ -38,6 +39,7 @@ import powerupsUrl from '../../assets/sprites/powerups.png';
 import flamesUrl from '../../assets/sprites/flames.png';
 import flamesLightUrl from '../../assets/sprites/flames-light.png';
 import flamesMeta from '../../assets/sprites/flames.json';
+import { FIRECRACKERS, FIRECRACKER_SHEET } from '../firecrackers';
 import './editor.css';
 import { VALKYRIEN_CAMERA, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, stationPlacement } from '../valkyrien';
 import { drawValkyrien, drawValkyrienBalustrade, drawValkyrienDarkness, drawValkyrienHouse } from '../render/valkyrien';
@@ -49,11 +51,11 @@ type Category = (typeof categories)[number];
 
 function itemCategory(kind: EnemyKind): Category {
   if (isGhost(kind) || isStationAsset(kind)) return 'Tunnel';
-  if (isPowerup(kind) || kind === 'terminal') return 'Power-ups';
+  if (isPowerup(kind) || kind === 'terminal' || kind === 'firecracker') return 'Power-ups';
   if (isLamp(kind) || kind === 'neon_lamp_post') return 'Lights';
   if (isFlame(kind)) return 'Flames';
   if (isTree(kind)) return 'Trees';
-  if (isBackgroundBuilding(kind)) return 'Backgrounds';
+  if (isBackgroundBuilding(kind) || isNeonLighthouse(kind)) return 'Backgrounds';
   if (isProp(kind) || isNeonStreetProp(kind) || kind === 'board_broken') return 'Props & platforms';
   if (kind === 'tram' || kind === 'burning_tram' || kind === 'tomato_train' || kind === 'vice_scooter' || isNeonCar(kind)) return 'Vehicles';
   if (TYPES[kind].pickup) return 'Tickets & coins';
@@ -387,7 +389,7 @@ export class LevelEditor {
         draw();
         button.prepend(preview);
       } else if (isNeonStreetProp(kind)) {
-        const preview = document.createElement('canvas'), { sprite, glow, sign } = NEON_STREET_PROP_IMAGES[kind];
+        const preview = document.createElement('canvas'), { sprite, glow, sign, front } = NEON_STREET_PROP_IMAGES[kind];
         const { w, h, padding } = NEON_STREET_PROPS[kind];
         preview.width = 64; preview.height = 40;
         const draw = () => {
@@ -395,13 +397,32 @@ export class LevelEditor {
           const x = (preview.width - w * scale) / 2, y = (preview.height - h * scale) / 2;
           c.clearRect(0, 0, preview.width, preview.height);
           c.imageSmoothingEnabled = false;
-          for (const image of [glow, sprite, ...(sign ? [sign] : [])]) {
+          for (const image of [glow, sprite, ...(sign ? [sign] : []), ...(front ? [front] : [])]) {
             if (!image.complete || !image.naturalWidth) continue;
             const pad = image === sprite ? 0 : padding;
+            c.globalCompositeOperation = image === front ? 'screen' : 'source-over';
             c.drawImage(image, x - pad * scale, y - pad * scale, (w + 2 * pad) * scale, (h + 2 * pad) * scale);
           }
+          c.globalCompositeOperation = 'source-over';
         };
-        for (const image of [glow, sprite, ...(sign ? [sign] : [])]) image.addEventListener('load', draw, { once: true });
+        for (const image of [glow, sprite, ...(sign ? [sign] : []), ...(front ? [front] : [])]) image.addEventListener('load', draw, { once: true });
+        draw();
+        button.prepend(preview);
+      } else if (isNeonLighthouse(kind)) {
+        const preview = document.createElement('canvas'), { sprite, light } = NEON_LIGHTHOUSE_IMAGES;
+        preview.width = 64; preview.height = 40;
+        const draw = () => {
+          const c = preview.getContext('2d')!, scale = Math.min(32 / NEON_LIGHTHOUSE.w, 36 / NEON_LIGHTHOUSE.h);
+          const x = (preview.width - NEON_LIGHTHOUSE.w * scale) / 2, y = 38 - NEON_LIGHTHOUSE.h * scale;
+          c.clearRect(0, 0, preview.width, preview.height);
+          c.imageSmoothingEnabled = false;
+          if (light.complete && light.naturalWidth) c.drawImage(light, x - NEON_LIGHTHOUSE.pad * scale, y - NEON_LIGHTHOUSE.pad * scale,
+            (NEON_LIGHTHOUSE.w + 2 * NEON_LIGHTHOUSE.pad) * scale, (NEON_LIGHTHOUSE.h + 2 * NEON_LIGHTHOUSE.pad) * scale);
+          if (sprite.complete && sprite.naturalWidth) c.drawImage(sprite, x, y,
+            NEON_LIGHTHOUSE.w * scale, NEON_LIGHTHOUSE.h * scale);
+        };
+        sprite.addEventListener('load', draw, { once: true });
+        light.addEventListener('load', draw, { once: true });
         draw();
         button.prepend(preview);
       } else if (isStationAsset(kind)) {
@@ -439,6 +460,17 @@ export class LevelEditor {
         if (GHOST_IMAGE.complete && GHOST_IMAGE.naturalWidth) draw();
         else GHOST_IMAGE.addEventListener('load', draw, { once: true });
         GHOST_LIGHT_IMAGE.addEventListener('load', draw, { once: true });
+        button.prepend(preview);
+      } else if (kind === 'firecracker') {
+        const preview = document.createElement('canvas');
+        preview.width = 64; preview.height = 40;
+        const draw = () => {
+          const c = preview.getContext('2d')!, [w, h] = FIRECRACKERS.cell;
+          c.imageSmoothingEnabled = false;
+          c.drawImage(FIRECRACKER_SHEET, 0, FIRECRACKERS.sprites.firecracker.row * h, w, h, 8, -8, w, h);
+        };
+        if (FIRECRACKER_SHEET.complete && FIRECRACKER_SHEET.naturalWidth) draw();
+        else FIRECRACKER_SHEET.addEventListener('load', draw, { once: true });
         button.prepend(preview);
       } else if (isPowerup(kind)) {
         const preview = document.createElement('canvas');
@@ -814,7 +846,7 @@ export class LevelEditor {
     const drawEvent = (event: ScheduledEvent): void => {
       if (!showNeonBackgrounds && isBackgroundBuilding(event.type)) return;
       const b = this.bounds(event);
-      const padding = event.type === 'tomato_train' ? TOMATO_TRAIN.light.padding : isSkyline(event.type) ? SKYLINES[event.type].windows.light.padding : isNeonCar(event.type) ? NEON_CARS[event.type].light.padding : isNeonStreetProp(event.type) ? NEON_STREET_PROPS[event.type].padding : isDealership(event.type) ? DEALERSHIP.light.padding : isHighrise(event.type) ? HIGHRISES[event.type].light.padding : 0;
+      const padding = event.type === 'tomato_train' ? TOMATO_TRAIN.light.padding : isSkyline(event.type) ? SKYLINES[event.type].windows.light.padding : isNeonCar(event.type) ? NEON_CARS[event.type].light.padding : isNeonStreetProp(event.type) ? NEON_STREET_PROPS[event.type].padding : isNeonLighthouse(event.type) ? NEON_LIGHTHOUSE.pad : isDealership(event.type) ? DEALERSHIP.light.padding : isHighrise(event.type) ? HIGHRISES[event.type].light.padding : 0;
       if (b.x - padding > W + this.viewOffset || b.x + b.w + padding < -this.viewOffset) return;
       const enemy = createEnemy(event);
       drawEnemy(enemy, enemyX(enemy, t, this.game.s.bgx), t, this.game.s.p);

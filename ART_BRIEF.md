@@ -189,11 +189,13 @@ Automat Victoria and the platform machines are seen from the front. They have **
 ### Batch of 1 Dec (Joakim)
 
 - **Flexus logo is allowed** (an exception to «no real marks», like the Entur logo): the round logo from the old Flexus card reader, as a spinning pickup the size of the food power-ups (`flexus`, a full circle face-on, not an oval), drawn by hand on an 18 × 18 grid (`tools/sprites/flexus.py`). A tombstone with a curved top and «FLEXUS» in the 3 × 5 font goes under it (`tomb_flexus`, a standable prop).
-- **Firecrackers** («kinaputter», for a later weapon): **one single cracker, drawn diagonally** (not a bundle) with a **curvy, wavy fuse** (a thin 1 px line, no outline); a static frame, a sparking-fuse loop and an explosion (`tools/sprites/firecrackers.py`).
+- **Firecrackers** («kinaputter», for a later weapon): **one single cracker, drawn diagonally** (not a bundle) with a **curvy, wavy fuse** (a thin 1 px line, no outline); a static frame, a sparking-fuse loop, a **thrown** loop (tumbling 45° a frame with the lit fuse, used before the explosion when it's thrown at enemies) and an explosion (`tools/sprites/firecrackers.py`). It does triple damage to Kaos-trikken (`boss_damage` 3 in `firecrackers.json`).
 - **Gum bubble:** the zombie child blows a pink bubble that floats away and bursts when hit (`tools/sprites/gum.py`). It attaches at the child's mouth (`gum.json` `child_mouth`), so the child's sprites stay unchanged.
 - **Sandvika hanging sign** «NEXT TRAIN: / OSLO S»: hangs from the platform roof on two rods, in the departure board's amber dot-matrix style (`tools/sprites/hanging_signs.py`). The 3 × 5 font has no good N, so N is 4 px wide.
+- **Entur «Tavla» on the Sandvika platform:** a reduced Tavla on a big TV with two legs (`tools/sprites/tavla.py`, prop `tavla`). Keep: «TAVLA» in red on top and a clock; blue/pink line boxes at the start of each row (no writing in them); pretend letters in **three visibly separate columns** (destination, track, time). Leave out the white station heading and the wide black gap, so it stays narrow.
 - **Ninja fencing:** extra frames for the approach (`fence` ×4, `feint`, `parry`), appended after the old 14 columns so nothing else moves (`ninjas.py` `FENCE_COLS`). The thugs keep the old 14.
 - **Neon lighthouse** (Dyna fyr, Joakim's photo): neon style, a little taller than the tram shelter (84 vs 68 px), with **cyan light** in the lantern, its glow and the turning beam (`tools/sprites/neon_lighthouse.py`).
+- **Neon Trafikanten tower** (Joakim's photos, 1 Dec): 48 × 124, twice the neon lamp post. Clock on the top-left panel, pink (photo: red) lit rungs on the lower shaft, the top rungs unlit and drawn black, pale cyan posts, base building after the Oslo S photo without the «Ruter#» text or railway logo. Pink light over the rungs and clock is a separate front layer (`-front.png`, `screen`) because the opaque shaft hides the back glow (`tools/sprites/neon_trafikanten.py`).
 
 ### Glitch level (Joakim, 24 Nov)
 
@@ -275,7 +277,7 @@ Automat Victoria and the platform machines are seen from the front. They have **
 - **Cells:** 112 × 64, one prop per row, one column per frame; each prop bottom-centred (base on the bottom row, centre on x = 56).
 - **JSON:** `{name: {row, frames, fps, w, h, top}}`. `w × h` is the visible size; `top` is the walkable top surface above the base, in px.
 - **Jumps:** a single jump reaches about 50 px, a double about 85 px. Keep `top` ≤ 45 for one-jump props; the kiosk (61) needs a double jump.
-- **Props from other scripts:** `props.py` also draws the lists `TOKYO`, `OSLO`, `GLITCH`, `BOARDS`, `TOMB` (`flexus.py`) and `SIGNS` (`hanging_signs.py`), each `(name, frames(), fps, top, light)`; `top` None = the visible height. A hanging prop (the station sign) is still bottom-centred: the editor raises it with `y`.
+- **Props from other scripts:** `props.py` also draws the lists `TOKYO`, `OSLO`, `GLITCH`, `BOARDS`, `TOMB` (`flexus.py`), `SIGNS` (`hanging_signs.py`) and `TAVLA` (`tavla.py`), each `(name, frames(), fps, top, light)`; `top` None = the visible height. A hanging prop (the station sign) is still bottom-centred: the editor raises it with `y`.
 - **Scale rule:** girl scale (≈ 19 px/m, girl ≈ 30 px), 1 sprite px = 1 game px, never scaled, no smoothing, base on the bottom row.
 
 ### Flames (`assets/sprites/flames.png` + `flames-light.png` + `flames.json`)
@@ -339,6 +341,7 @@ pip install pillow playwright && python -m playwright install chromium
 | `python3 tools/sprites/firecrackers.py` | firecracker (static, lit, explosion) + light sheet + JSON |
 | `python3 tools/sprites/gum.py` | the child's gum bubble (blow, float, pop) + JSON |
 | `python3 tools/sprites/neon_lighthouse.py` | neon lighthouse sprite, glow, beam frames + JSON |
+| `python3 tools/sprites/neon_trafikanten.py` | neon Trafikanten tower sprite, back glow, front light + JSON |
 | `python3 tools/sprites/powerups.py` | health power-ups + the Flexus coin (`flexus.py`) |
 | `python3 tools/sprites/girls.py` | the girls' sheets (**overwrites** any hand edits to the PNGs) |
 
@@ -373,3 +376,11 @@ All generators run from the repo root and write into `assets/`.
   - Eplehuset with a tram crashing into it (`inspiration/eplehusetkrasj*.jpg`);
   - a pixelated Entur logo billboard (this is Joakim's own company, so his explicit wish overrides rule 1 here);
   - tickets as ammo, shown at the top of the screen.
+
+### Kaos-trikken death (1 Dec 2026)
+
+- `tools/sprites/boss_death.py` cuts the idle boss into its parts (head, jaw, chest, pelvis, shoulders, upper arms, forearms, thighs, shins, feet, hip plates, joint wheels) plus small `bit_*` debris (bolt, glass, plate, handrail, lamp), each re-outlined in `#080a10` like the boss. Same scale as the boss (no scaling).
+- `kaostrikken-parts.png`: one row per part, 62 × 62 cells, part centred; column k = turned k × 90° clockwise (exact pixel turns, so tumbling stays crisp). Drawn at their `cx, cy` (centre in the 144 × 128 boss cell) in `z` order they rebuild the idle frame exactly.
+- `kaostrikken-boom.png` (128², 12 frames, centred) and `kaostrikken-pops.png` (40², 7 frames × 3 rows): fireball → smoke, firecracker palette; `-light.png` with `screen`.
+- `kaostrikken-death.json`: `parts {cell, turns, gravity, list: [{name, row, w, h, cx, cy, z, vx, vy, spin} | {name, row, count, vx:[min,max], vy:[min,max], spin}]}`, `boom {…, at, parts_fly_on_frame}`, `pops {…}`. The flight itself is code.
+- `die` (4 frames) is appended to kaostrikken.png; frames 0–15 are untouched.

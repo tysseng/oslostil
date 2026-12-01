@@ -1,17 +1,21 @@
 // Game rules: spawning, physics, combat, scoring and keyboard controls.
 import { AudioEngine } from './audio';
 import { BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
-import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isFlame, isGhost, isLamp, isNeonCar, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
+import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isFlame, isGhost, isLamp, isNeonCar, isNeonLighthouse, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
 import { ASSET_STATS, MONSTER_STATS, defaultAssetStats } from './asset-stats';
-import { boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, hopPose, spawnTime, type Enemy, type GameState } from './state';
-import { isFighter, ninjaJump } from './ninjas';
+import { GUM_BUBBLE_HEIGHT, GUM_BUBBLE_WIDTH, boardImpactAt, boardTop, createEnemy, createState, enemyBodyHeight, enemyHeight, enemyExitX, enemyX, gumBubblePosition, hopPose, spawnTime, type Enemy, type GameState, type GumBubble, type Star } from './state';
+import firecrackersJson from '../assets/sprites/firecrackers.json';
+import { isFighter, isNinjaKind, ninjaJump } from './ninjas';
+import { GUM, GUM_BLOW_DURATION } from './gum';
+import { PASSENGERS, PASSENGER_CELL_H, PASSENGER_CELL_W } from './passengers';
 import { RAINBOW_BOOST_LABEL_DURATION, machinePosition, ribbonContact, seekRainbow, updateRainbow } from './rainbow';
 import { EXIT_HOUSE_ROOF, VALKYRIEN_FLOOR, belowSurface, clampStationY, enterValkyrien, playerFloor, resolveValkyrien, routeControlsPlayer } from './valkyrien';
 import { updateGhosts } from './ghosts';
 import { updateVice } from './vice';
 import { ACTORS, ACTOR_MONSTER, KAOS_END, KAOS_START, MONSTER_HP, monsterPose } from './kaos';
 import { MACHINE_HEIGHT, MACHINE_WIDTH, RAINBOW_T0, RAINBOW_T1, STATION_VX, VICTORIA_WAKE_T, WAKE_HOPS, bossVisible, bossX, isNinja, machineCenter, platformMachines, scrollAt, sectionAt, subwayTaggerX } from './timeline';
+import { advanceBossDeath, createBossDeath } from './kaostrikken-death';
 
 /** seconds she is gone after losing her last heart */
 const DEATH_TIME = 0.85;
@@ -92,6 +96,7 @@ export class Game {
       c.elapsed += dt;
       this.s.shake = Math.max(0, this.s.shake - dt);
       this.updateParticles(dt);
+      if (this.s.bossDeath) advanceBossDeath(this.s.bossDeath, Math.max(this.s.lastT, FINAL_HIT + c.elapsed));
       const braking = Math.min(1, c.elapsed / 0.25);
       this.s.bgx = c.bgx + sectionAt(FINAL_HIT).speed * 0.25 / 3 * (1 - (1 - braking) ** 3);
       if (c.elapsed >= 7) {
@@ -170,6 +175,7 @@ export class Game {
     }
     if ((c === 'KeyX' || c === 'KeyJ') && p.cd <= 0) { p.atk = 0.18; p.cd = 0.22; this.audio.sfx('slash'); this.attack(); }
     if ((c === 'KeyC' || c === 'KeyK') && p.star <= 0) this.throwStar();
+    if ((c === 'KeyV' || c === 'KeyL') && p.star <= 0) this.throwFirecracker();
   }
 
   keyUp(e: KeyboardEvent): void { this.keys.delete(e.code); }
@@ -177,11 +183,19 @@ export class Game {
   // ---------- combat ----------
   private attack(): void {
     const { s } = this, p = s.p, reach = isNinja(s.lastT) ? 30 : 20;
+    for (const bubble of s.gums) {
+      if (bubble.poppedAt !== undefined || s.lastT < bubble.bornAt) continue;
+      const { x, y } = gumBubblePosition(bubble, s.lastT);
+      if (x + GUM_BUBBLE_WIDTH / 2 >= p.x - 4 && x - GUM_BUBBLE_WIDTH / 2 <= p.x + reach + 8
+        && Math.abs(y - (p.y - 12)) <= GUM_BUBBLE_HEIGHT / 2 + 12) this.popGum(bubble, s.lastT, x, y);
+    }
     for (const e of s.enemies) {
       const ty = TYPES[e.type];
       if (e.dead || ty.pickup || ty.solid || (e.y < 0) !== belowSurface(s)) continue;
       const ex = enemyX(e, s.lastT), ey = GROUND - enemyHeight(e, s.lastT);
-      if (ex > p.x - 4 && ex < p.x + reach + 8 && Math.abs(ey - enemyBodyHeight(e, s.lastT) / 2 - (p.y - 12)) < 26) this.hitEnemy(e, ex, ey, 2);
+      if (ex > p.x - 4 && ex < p.x + reach + 8 && Math.abs(ey - enemyBodyHeight(e, s.lastT) / 2 - (p.y - 12)) < 26) {
+        this.hitEnemy(e, ex, ey, isNinjaKind(e.type) ? 1 : 2);
+      }
     }
   }
 
@@ -204,7 +218,60 @@ export class Game {
     e.hp -= dmg;
     this.audio.sfx('hit');
     if (e.hp <= 0) { this.killEnemy(e, x, y); this.award(x, y - 8, ASSET_STATS[e.type].points, 1, true); }
-    else this.burst(x, y - 8, '#fff', 4);
+    else {
+      if (isNinjaKind(e.type)) e.parryUntil = this.s.lastT + 0.35;
+      this.burst(x, y - 8, '#fff', 4);
+    }
+  }
+
+  private throwFirecracker(): void {
+    const { s } = this, p = s.p;
+    p.star = 0.3;
+    if (s.firecrackers <= 0) {
+      s.pops.push({ x: p.x, y: p.y - 34, txt: 'TOM!', life: 0.6, c: '#ff8080' });
+      return;
+    }
+    s.firecrackers--;
+    s.stars.push({ x: p.x + 8, y: p.y - (p.slide > 0 ? 6 : 14), vx: 300, vy: 0, a: 0, ninja: false, firecracker: true });
+    this.audio.sfx('star');
+  }
+
+  private consumeProjectile(star: Star): void {
+    star.gone = true;
+    if (star.firecracker) {
+      this.s.firecrackerBlasts.push({ x: star.x, y: star.y, age: 0 });
+      this.audio.sfx('hit');
+    }
+  }
+
+  private popGum(bubble: GumBubble, t: number, x: number, y: number): void {
+    if (bubble.poppedAt !== undefined || t < bubble.bornAt) return;
+    bubble.poppedAt = t;
+    bubble.popX = x;
+    bubble.popY = y;
+    this.s.score += 25;
+    this.s.pops.push({ x, y: y - 8, txt: '+25', life: 0.8, c: '#ffb8ec' });
+    this.audio.sfx('hit');
+  }
+
+  private updateChildGum(e: Enemy, t: number): void {
+    if (e.gumNext === undefined) {
+      e.gumNext = t;
+    }
+    if (e.gumNext > t || e.gumNext > e.arr + 0.1) return;
+    const start = e.gumNext;
+    e.gumStart = start;
+    e.gumNext = Infinity;
+    const bornAt = start + GUM_BLOW_DURATION;
+    const idleFrame = Math.floor(GUM_BLOW_DURATION * PASSENGERS.fps.idle) % PASSENGERS.anims.idle.length;
+    const [mouthX, mouthY] = GUM.child_mouth[`idle${idleFrame}` as keyof typeof GUM.child_mouth];
+    const childX = enemyX(e, bornAt);
+    const childTop = GROUND - enemyHeight(e, bornAt) - PASSENGER_CELL_H;
+    this.s.gums.push({
+      x: Math.round(childX - PASSENGER_CELL_W / 2) + mouthX,
+      y: Math.round(childTop) + mouthY,
+      bornAt,
+    });
   }
 
   private killEnemy(e: Enemy, x: number, y: number): void {
@@ -380,6 +447,9 @@ export class Game {
     s.rainbowBoosts = s.rainbowBoosts.filter(effect => effect.age < RAINBOW_BOOST_LABEL_DURATION);
     for (const pop of s.blobPops) { pop.x -= sectionAt(t).speed * dt; pop.age += dt; }
     s.blobPops = s.blobPops.filter(pop => pop.age < BLOB_POP.frames / BLOB_POP.fps);
+    for (const blast of s.firecrackerBlasts) { blast.x -= s.bgx - prevBgx; blast.age += dt; }
+    const explosion = firecrackersJson.sprites.firecracker_blow;
+    s.firecrackerBlasts = s.firecrackerBlasts.filter(blast => blast.age < explosion.frames / explosion.fps);
     this.syncToast = Math.max(0, this.syncToast - dt);
     this.musicToast = Math.max(0, this.musicToast - dt);
 
@@ -485,7 +555,7 @@ export class Game {
 
     for (const st of s.stars) { st.x += st.vx * dt; st.y += st.vy * dt; st.a += dt * 20; }
     const movedStars = s.stars;
-    s.stars = s.stars.filter((st) => st.x < W + 10 && st.y > 0 && st.y < H + s.valkyrien.camera && !st.gone);
+    s.stars = s.stars.filter((st) => !st.gone && (st.firecracker || st.x < W + 10 && st.y > 0 && st.y < H + s.valkyrien.camera));
     const taggerX = subwayTaggerX(t), previousTaggerX = subwayTaggerX(prevT) ?? taggerX;
     if (!belowSurface(s) && s.taggerStoppedAt === undefined && taggerX !== null && previousTaggerX !== null) {
       for (const star of s.stars) {
@@ -493,7 +563,7 @@ export class Game {
         const relative = star.x - taggerX, previousRelative = previousX - previousTaggerX;
         if (star.gone || Math.min(relative, previousRelative) > 13 || Math.max(relative, previousRelative) < -13
           || Math.max(star.y, previousY) < GROUND - 30 || Math.min(star.y, previousY) > GROUND) continue;
-        star.gone = true;
+        this.consumeProjectile(star);
         s.taggerStoppedAt = t;
         this.audio.sfx('hit');
         this.award(taggerX, GROUND - 30, 300, 1, true);
@@ -541,12 +611,60 @@ export class Game {
     }
     s.droppings = s.droppings.filter(drop => drop.life > 0 && drop.x > -12);
 
+    for (const bubble of s.gums) {
+      if (bubble.poppedAt !== undefined || t < bubble.bornAt) continue;
+      const current = gumBubblePosition(bubble, t), previous = gumBubblePosition(bubble, prevT);
+      for (const star of movedStars) {
+        if (star.gone) continue;
+        const previousX = star.x - star.vx * dt, previousY = star.y - star.vy * dt;
+        const hit = segmentBox(previousX - previous.x, previousY - previous.y,
+          (star.x - previousX) - (current.x - previous.x), (star.y - previousY) - (current.y - previous.y),
+          -GUM_BUBBLE_WIDTH / 2, -GUM_BUBBLE_HEIGHT / 2, GUM_BUBBLE_WIDTH / 2, GUM_BUBBLE_HEIGHT / 2);
+        if (hit !== null) {
+          if (star.firecracker) {
+            star.x = previousX + star.vx * dt * hit;
+            star.y = previousY + star.vy * dt * hit;
+          }
+          this.consumeProjectile(star);
+          this.popGum(bubble, t, current.x, current.y);
+          break;
+        }
+      }
+      if (bubble.poppedAt === undefined && s.down <= 0 && s.inv <= 0) {
+        const contact = segmentBox(prevX - previous.x, prevY - ph / 2 - previous.y,
+          (p.x - prevX) - (current.x - previous.x),
+          (p.y - prevY) - (current.y - previous.y),
+          -GUM_BUBBLE_WIDTH / 2 - 4, -GUM_BUBBLE_HEIGHT / 2 - ph / 2,
+          GUM_BUBBLE_WIDTH / 2 + 4, GUM_BUBBLE_HEIGHT / 2 + ph / 2);
+        if (contact !== null) this.hurt(ASSET_STATS.child.damage);
+      }
+    }
+    const popDuration = GUM.sprites.gum_pop.frames / GUM.sprites.gum_pop.fps;
+    s.gums = s.gums.filter(bubble => bubble.poppedAt === undefined
+      ? t - bubble.bornAt < 6
+      : t - bubble.poppedAt < popDuration);
+
     updateGhosts(s, t, dt);
     updateVice(s, t);
     // enemies
     for (const e of s.enemies) {
       if (e.dead) continue;
-      if (isFighter(e.type)) { e.y0 ??= e.y; e.y = e.y0 + ninjaJump(e.type, t - e.arr).lift; }
+      if (e.type === 'child') this.updateChildGum(e, t);
+      if (isFighter(e.type)) {
+        e.y0 ??= e.y;
+        const jump = ninjaJump(e.type, t - e.arr);
+        if (isNinjaKind(e.type)) {
+          if (!e.fighter) e.fighter = { x: enemyX(e, t), at: t };
+          else {
+            const distance = e.fighter.x - p.x;
+            const fencing = jump.lift === 0 && e.y0 === 0 && p.y >= playerFloor(s) - 0.5
+              && distance >= 60 && distance <= 100 && t < e.arr - 0.3;
+            e.fighter.x -= e.rel * (fencing ? 0.35 : 1) * Math.max(0, t - e.fighter.at);
+            e.fighter.at = t;
+          }
+        }
+        e.y = e.y0 + jump.lift;
+      }
       if (e.type === 'tomato_train' || e.type === 'burning_tram') continue;
       const ty = TYPES[e.type], x = enemyX(e, t), ey = GROUND - enemyHeight(e, t);
       if (e.type === 'gull' && x >= 0 && x <= W) {
@@ -584,7 +702,7 @@ export class Game {
         if (s.down <= 0 && s.inv <= 0 && overlapX && (landing || groundedContact)) this.hurt(ASSET_STATS[e.type].damage);
         continue;
       }
-      if (e.type === 'board_broken' || isProp(e.type) || isLamp(e.type) || isTree(e.type) || isStationAsset(e.type) || isNeonCar(e.type) || isNeonStreetProp(e.type) || isBackgroundBuilding(e.type)) {
+      if (e.type === 'board_broken' || isProp(e.type) || isLamp(e.type) || isTree(e.type) || isStationAsset(e.type) || isNeonCar(e.type) || isNeonLighthouse(e.type) || isNeonStreetProp(e.type) || isBackgroundBuilding(e.type)) {
         if (s.down <= 0 && Math.abs(x - p.x) < ty.w / 2 + 4 && ey > p.y - ph && ey - ty.h < p.y) {
           if (e.type !== 'vintage_scale') this.contactReward(e, x, ey);
           if (s.inv <= 0) this.hurt(ASSET_STATS[e.type].damage);
@@ -628,8 +746,14 @@ export class Game {
         continue;
       }
       for (const st of s.stars) {
-        if (!e.dead && !ty.pickup && !ty.solid && !st.gone && Math.abs(st.x - x) < ty.w / 2 + 4 && st.y > ey - h - 3 && st.y < ey + 3) {
-          st.gone = true; this.hitEnemy(e, x, ey, e.hp);
+        if (e.dead || ty.pickup || ty.solid || st.gone) continue;
+        const hit = st.firecracker
+          ? segmentBox(st.x - st.vx * dt, st.y - st.vy * dt, st.vx * dt, st.vy * dt,
+            x - ty.w / 2 - 4, ey - h - 3, x + ty.w / 2 + 4, ey + 3)
+          : Math.abs(st.x - x) < ty.w / 2 + 4 && st.y > ey - h - 3 && st.y < ey + 3 ? 1 : null;
+        if (hit !== null) {
+          if (st.firecracker) { st.x -= st.vx * dt * (1 - hit); st.y -= st.vy * dt * (1 - hit); }
+          this.consumeProjectile(st); this.hitEnemy(e, x, ey, e.hp);
         }
       }
       if (e.dead) continue;
@@ -643,14 +767,15 @@ export class Game {
         if (ty.pickup) {
           e.dead = true; this.audio.sfx('coin');
           const stats = ASSET_STATS[e.type];
-          s.ammo += stats.ammo;
+          if (e.type === 'firecracker') s.firecrackers += stats.ammo;
+          else s.ammo += stats.ammo;
           if (stats.powerSeconds > 0) {
             s.power = t + stats.powerSeconds;
             s.pops.push({ x, y: ey - 20, txt: 'PIP! ★★★', life: 1.2, c: '#7cf' });
           }
           if (isPowerup(e.type)) this.collectHealth(e.type, x, ey);
           else {
-            if (e.type !== 'terminal') s.tickets++;
+            if (e.type !== 'terminal' && e.type !== 'firecracker') s.tickets++;
             s.score += stats.points;
             s.hp = Math.min(PLAYER_MAX_HP, s.hp + stats.healing);
             if (stats.points > 0) s.pops.push({ x, y: ey - 8, txt: `+${stats.points}`, life: 0.5, c: '#ffd84a' });
@@ -680,9 +805,13 @@ export class Game {
         }).sort((a, b) => a.hit - b.hit);
         const target = targets[0];
         if (!target) continue;
-        st.gone = true;
+        if (st.firecracker) {
+          st.x = previousX + st.vx * dt * target.hit;
+          st.y = previousY + st.vy * dt * target.hit;
+        }
+        this.consumeProjectile(st);
         const monster = s.monsters[target.actor] ??= { hp: MONSTER_HP };
-        monster.hp--;
+        monster.hp = Math.max(0, monster.hp - (st.firecracker ? firecrackersJson.boss_damage : 1));
         monster.hitAt = t;
         this.audio.sfx('hit');
         if (monster.hp === 0) {
@@ -713,14 +842,23 @@ export class Game {
     if (bossVisible(t) && s.boss.hp > 0) {
       const bx = bossX(t);
       for (const st of s.stars) {
-        if (!st.gone && st.x > bx - 42 && st.x < bx + 42 && st.y > GROUND - 124 && st.y < GROUND) { // the robot's body
-          st.gone = true; s.boss.hp = Math.max(0, s.boss.hp - 2); s.boss.hit = 0.1; s.score += 30;
+        const hit = st.firecracker
+          ? segmentBox(st.x - st.vx * dt, st.y - st.vy * dt, st.vx * dt, st.vy * dt,
+            bx - 42, GROUND - 124, bx + 42, GROUND)
+          : st.x > bx - 42 && st.x < bx + 42 && st.y > GROUND - 124 && st.y < GROUND ? 1 : null;
+        if (!st.gone && s.boss.hp > 0 && hit !== null) {
+          if (st.firecracker) { st.x -= st.vx * dt * (1 - hit); st.y -= st.vy * dt * (1 - hit); }
+          this.consumeProjectile(st);
+          s.boss.hp = Math.max(0, s.boss.hp - 2 * (st.firecracker ? firecrackersJson.boss_damage : 1)); s.boss.hit = 0.1; s.score += 30;
           s.pops.push({ x: st.x, y: st.y - 8, txt: '+30', life: 0.7, c: '#ffe14a' });
           this.burst(st.x, st.y, '#ff0', 5);
         }
       }
       s.boss.hit = dec(s.boss.hit);
     }
+    if (bossVisible(t) && s.boss.hp === 0 && !s.bossDeath) s.bossDeath = createBossDeath(t);
+    if (s.bossDeath) advanceBossDeath(s.bossDeath, t, s.valkyrien.camera);
+    s.stars = s.stars.filter(st => !st.firecracker || !st.gone && st.x < W + 24 && st.y > -24 && st.y < H + s.valkyrien.camera + 24);
     if (t >= FINAL_HIT && !s.final) {
       s.final = true; s.shake = 0.6;
       const points = 2000 + (s.boss.hp === 0 ? 3000 : 0);

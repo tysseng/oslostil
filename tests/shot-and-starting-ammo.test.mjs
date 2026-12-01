@@ -18,16 +18,23 @@ test('starts and seeks reset ammo according to game mode, not the collected tick
   for (const [debug, expected] of [[false, 0], [true, 100]]) {
     const game = new Game(audio, debug);
     assert.equal(game.s.ammo, expected);
+    assert.equal(game.s.firecrackers, expected);
     game.s.ammo = 17;
+    game.s.firecrackers = 17;
     game.start();
     assert.equal(game.s.ammo, expected);
+    assert.equal(game.s.firecrackers, expected);
     assert.equal(game.s.tickets, 0);
     game.s.ammo = 7;
+    game.s.firecrackers = 7;
     game.seek(60);
     assert.equal(game.s.ammo, expected);
+    assert.equal(game.s.firecrackers, expected);
     assert.equal(game.s.tickets, 0);
+    game.s.firecrackers = 7;
     game.edit(80);
     assert.equal(game.s.ammo, expected);
+    assert.equal(game.s.firecrackers, expected);
   }
 });
 

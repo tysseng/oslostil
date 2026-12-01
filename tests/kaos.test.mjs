@@ -56,8 +56,8 @@ function gameAt(t, scroll) {
   return game;
 }
 
-function star(x, y, vx = 300, vy = 0) {
-  return { x, y, vx, vy, a: 0, ninja: true };
+function star(x, y, vx = 300, vy = 0, firecracker = false) {
+  return { x, y, vx, vy, a: 0, ninja: true, firecracker };
 }
 
 test('damage follows beat hits, clamps at three and reproduces identically after seeking', () => {
@@ -195,6 +195,22 @@ test('each monster is defeated by one projectile and awards points only once', (
     assert.equal(game.s.score, score, actor);
     assert.equal(game.s.kills, 1, actor);
   }
+});
+
+test('a firecracker deals triple damage to rampage monsters', () => {
+  const { t, scroll, x, y } = encounter('wolf');
+  const game = gameAt(t, scroll);
+  game.s.monsters.wolf = { hp: 4 };
+  game.s.stars = [star(x, y, 300, 0, true)];
+  game.update(t, 0);
+  assert.equal(game.s.monsters.wolf.hp, 1);
+  assert.equal(game.s.monsters.wolf.defeatedAt, undefined);
+  assert.equal(game.s.firecrackerBlasts.length, 1);
+  game.s.stars = [star(x, y, 300, 0, true)];
+  game.update(t, 0);
+  assert.equal(game.s.monsters.wolf.hp, 0);
+  assert.equal(game.s.monsters.wolf.defeatedAt, t);
+  assert.equal(game.s.kills, 1);
 });
 
 test('monster kill points are configurable and the award popup shows the actual score', () => {

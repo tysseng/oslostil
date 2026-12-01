@@ -61,6 +61,9 @@ const LINE_ON: Record<number, number> = {
 };
 export const lineT = (bar: number): number => LINE_ON[bar] ?? barT(bar) - 0.3;
 
+export const neonBackgroundsVisible = (scene: SceneName, t: number): boolean =>
+  scene !== 'glitch' && !(scene === 'map' && t < COLOR_T);
+
 /**
  * «tre blå maskiner»: three ticket machines stand on the platform at Sandvika and roll past with the station.
  * The left one is Automat Victoria. When the girls pass her («Den ene har mitt navn») she gets a face and arms

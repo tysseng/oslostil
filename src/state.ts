@@ -1,15 +1,18 @@
 import { BACKGROUND_BUILDING_LIFT, BEAT, GROUND, PH, PLAYER_MAX_HP, PX, W, rng } from './config';
-import { VICE, SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, BURNING_TRAM_PARALLAX, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TOMATO_TRAIN_WAIT, TRAIN_WHEEL_OFFSET, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
+import { VICE, SKYLINES, FILLER_SKYLINES, BLOB_HOP, BROKEN_BOARD, BURNING_TRAM_PARALLAX, DEALERSHIP, HIGHRISES, isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isHighrise, isNeonLighthouse, isGhost, isPowerup, isTree, isWallPoster, itemLayer, treeDepth, TOMATO_TRAIN_WAIT, TRAIN_WHEEL_OFFSET, TRAM_WARN, TYPES, type ScheduledEvent } from './schedule';
 import { loadDefaultLevel } from './level';
 import { ASSET_STATS, speedAdjustment } from './asset-stats';
-import { scrollAt, sectionAt, STATION_ROOF_PARALLAX } from './timeline';
+import { scrollAt, sectionAt, SECTIONS, STATION_ROOF_PARALLAX } from './timeline';
 import type { ValkyrienState } from './valkyrien';
 import { VALKYRIEN_CEILING, VALKYRIEN_FLOOR } from './valkyrien';
 import type { MonsterStates } from './kaos';
+import { GUM } from './gum';
+import type { BossDeath } from './kaostrikken-death';
 
 /** Throws available before collecting tickets. */
 export const START_AMMO = 0;
 export const DEBUG_START_AMMO = 100;
+export const DEBUG_START_FIRECRACKERS = 100;
 
 export interface DeathFlight { x: number; y: number; vx: number; vy: number; angle: number }
 
@@ -29,9 +32,15 @@ export interface Enemy extends ScheduledEvent {
   ghost?: { x: number; base: number; vx: number; following: boolean; gaveUp?: boolean };
   vice?: { x: number; throwAt: number; released: boolean };
   flight?: { x: number; y: number; vx: number; vy: number; at: number; floor: number };
+  gumNext?: number;
+  gumStart?: number;
+  fighter?: { x: number; at: number };
+  parryUntil?: number;
 }
 
-export interface Star { x: number; y: number; vx: number; vy: number; a: number; ninja: boolean; gone?: boolean }
+export interface Star { x: number; y: number; vx: number; vy: number; a: number; ninja: boolean; firecracker?: boolean; gone?: boolean }
+export interface FirecrackerBlast { x: number; y: number; age: number }
+export interface GumBubble { x: number; y: number; bornAt: number; poppedAt?: number; popX?: number; popY?: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; c: string }
 export interface Pop { x: number; y: number; txt: string; life: number; c: string }
 export interface KnockedEnemy { enemy: Enemy; x: number; y: number; vx: number; vy: number; splash: boolean; squash?: number }
@@ -80,11 +89,14 @@ export interface GameState {
   ei: number;
   enemies: Enemy[];
   stars: Star[];
+  firecrackers: number;
+  firecrackerBlasts: FirecrackerBlast[];
   parts: Particle[];
   pops: Pop[];
   knocked: KnockedEnemy[];
   droppings: Dropping[];
   blobPops: BlobPop[];
+  gums: GumBubble[];
   boardShake: number;
   taggerStoppedAt?: number;
   monsters: MonsterStates;
@@ -121,6 +133,7 @@ export interface GameState {
   /** seconds left of the white respawn flashing (also invincible) */
   respawn: number;
   boss: { hp: number; max: number; hit: number };
+  bossDeath?: BossDeath;
   final: boolean;
   won: boolean;
   celebration?: {
@@ -133,11 +146,15 @@ export interface GameState {
   best?: number;
 }
 
+const isNearNeonScenery = (e: ScheduledEvent): boolean => isNeonLighthouse(e.type) || e.type === 'neon_trafikanten';
 const speedFactor = (e: ScheduledEvent): number =>
-  e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : 1;
+  e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : isNearNeonScenery(e) ? 0.8 : 1;
 export const authoredEventSpeed = (e: ScheduledEvent): number => {
   const speed = sectionAt(e.arr).speed + TYPES[e.type].own;
   if ((isHighrise(e.type) && e.rel === speed * 0.6) || (isDealership(e.type) && e.rel === speed * 0.75)) return speed * 0.35;
+  // Older editor placements saved the foreground section speed, even when arrival falls in another section.
+  if (isNearNeonScenery(e) && (e.y ?? 0) >= 0 && e.rel !== undefined
+    && SECTIONS.some(section => e.rel === section.speed + TYPES[e.type].own)) return e.rel * 0.8;
   return e.rel ?? speed * speedFactor(e);
 };
 export const eventSpeed = (e: ScheduledEvent): number => {
@@ -166,7 +183,7 @@ export function compareItems(a: Enemy, b: Enemy): number {
 export function createState(events: ScheduledEvent[] = loadDefaultLevel(), debug = false): GameState {
   return {
     valkyrien: { phase: 'surface', camera: 0 },
-    ev: events.slice().sort((a, b) => spawnTime(a) - spawnTime(b)), ei: 0, enemies: [], stars: [], parts: [], pops: [], knocked: [], droppings: [], blobPops: [], rainbowBoosts: [], boardShake: 0, monsters: {},
+    ev: events.slice().sort((a, b) => spawnTime(a) - spawnTime(b)), ei: 0, enemies: [], stars: [], firecrackers: debug ? DEBUG_START_FIRECRACKERS : 0, firecrackerBlasts: [], parts: [], pops: [], knocked: [], droppings: [], blobPops: [], gums: [], rainbowBoosts: [], boardShake: 0, monsters: {},
     score: 0, kills: 0, tickets: 0, ammo: debug ? DEBUG_START_AMMO : START_AMMO, continues: 0, combo: 0, bounceChain: 0,
     hp: PLAYER_MAX_HP, inv: 0, healFlash: 0, fx: PX - 22, mx: PX - 46,
     p: { x: PX, y: GROUND, vy: 0, jumps: 0, slide: 0, slideDirection: 1, rainbowCooldown: 0, offscreenTime: 0, atk: 0, cd: 0, star: 0 },
@@ -185,6 +202,7 @@ function tomatoTrainX(e: Enemy, t: number, bgx?: number): number {
 /** Where an enemy is on screen at song time t. */
 export const enemyX = (e: Enemy, t: number, bgx?: number): number => e.flight ? e.flight.x + e.flight.vx * Math.max(0, t - e.flight.at)
   : e.vice ? e.vice.x - e.rel * Math.max(0, t - e.vice.throwAt - VICE.vice_thrower.anims.throw.length / VICE.vice_thrower.fps.throw)
+  : e.fighter ? e.fighter.x
   : e.type === 'tomato_train' ? tomatoTrainX(e, t, bgx)
   : e.type === 'burning_tram' ? (e.anchorX ?? PX) - ((bgx ?? scrollAt(t)) - (e.anchorScroll ?? scrollAt(e.arr))) * BURNING_TRAM_PARALLAX
   : e.ghost?.x ?? PX + (e.arr - t) * e.rel
@@ -204,6 +222,15 @@ export function hopPose(e: ScheduledEvent, t: number): { frame: number; lift: nu
 }
 
 export const boardImpactAt = (e: Enemy): number => (e.crumbledAt ?? Infinity) + BEAT / 2;
+export function gumBubblePosition(bubble: GumBubble, t: number): { x: number; y: number } {
+  const age = Math.max(0, t - bubble.bornAt);
+  return {
+    x: bubble.x + 12 * age + 2 * Math.sin(age * 2.8),
+    y: bubble.y - 17 * age + 2 * Math.sin(age * 2.1),
+  };
+}
+export const GUM_BUBBLE_WIDTH = GUM.sprites.gum_float.w;
+export const GUM_BUBBLE_HEIGHT = GUM.sprites.gum_float.h;
 export function boardFrame(e: Enemy, t: number): number {
   const since = t - (e.crumbledAt ?? Infinity), { glitch, fall, rest } = BROKEN_BOARD.phases;
   if (since <= 0) return glitch.frames[Math.floor(Math.max(0, t) * glitch.fps) % glitch.frames.length];

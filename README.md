@@ -60,7 +60,7 @@ The panel and its shortcuts are available only in `pnpm dev` and the dev build, 
 - time marks: press **2** while playing, paused or editing to note the current song time (with the panel enabled), which is handy for timing lyrics and events by ear;
 - a small DEV tag in the HUD.
 
-Dev games start with 100 tickets, including after a position jump. Release games start with none.
+Dev games start with 100 tickets and 100 firecrackers, including after a position jump. Release games start with none.
 
 ## Controls
 
@@ -71,6 +71,7 @@ Dev games start with 100 tickets, including after a position jump. Release games
 | ↓ | slide (or fast fall in the air) |
 | X | hit |
 | C | throw a ticket, or a shuriken in ninja mode. Every throw uses a ticket: collect them at Sandvika stasjon. |
+| V / L | fire a collected firecracker (shown in the top row). It tumbles, explodes on impact and deals three times normal shot damage to Kaos-trikken and the Kollektivkaos monsters. Place pickups from the editor's Power-ups palette; their Ammo stat sets the firecrackers collected. |
 | ← → | move |
 | P / Esc | pause; P or Enter resumes, Esc returns to the intro |
 | M | soundtrack on/off (starts off; sound effects always play) |

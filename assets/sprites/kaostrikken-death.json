@@ -1,0 +1,391 @@
+{
+ "boss_cell": [
+  144,
+  128
+ ],
+ "anchorX": 84,
+ "parts": {
+  "file": "kaostrikken-parts.png",
+  "cell": 62,
+  "turns": 4,
+  "gravity": 420,
+  "note": "cx, cy = part centre in the boss cell (facing left; mirror x if the boss is flipped). Column k = turned k \u00d7 90\u00b0 clockwise. Draw in z order. bit_* have no place: spawn `count` of each at random body points with vx, vy picked in the ranges.",
+  "list": [
+   {
+    "name": "arm_far_upper",
+    "row": 0,
+    "w": 18,
+    "h": 24,
+    "cx": 51.0,
+    "cy": 66.0,
+    "z": 0,
+    "vx": -114,
+    "vy": -279,
+    "spin": 7.5
+   },
+   {
+    "name": "arm_far_fore",
+    "row": 1,
+    "w": 18,
+    "h": 29,
+    "cx": 46.0,
+    "cy": 86.5,
+    "z": 1,
+    "vx": -83,
+    "vy": -204,
+    "spin": 5.9
+   },
+   {
+    "name": "wheel_far_elbow",
+    "row": 2,
+    "w": 13,
+    "h": 13,
+    "cx": 47.5,
+    "cy": 74.5,
+    "z": 2,
+    "vx": -152,
+    "vy": -242,
+    "spin": 13.9
+   },
+   {
+    "name": "shoulder_far",
+    "row": 3,
+    "w": 23,
+    "h": 23,
+    "cx": 54.5,
+    "cy": 52.5,
+    "z": 3,
+    "vx": -114,
+    "vy": -221,
+    "spin": 5.7
+   },
+   {
+    "name": "leg_far_thigh",
+    "row": 4,
+    "w": 17,
+    "h": 19,
+    "cx": 66.5,
+    "cy": 105.5,
+    "z": 4,
+    "vx": -62,
+    "vy": -139,
+    "spin": 8.6
+   },
+   {
+    "name": "leg_far_shin",
+    "row": 5,
+    "w": 16,
+    "h": 15,
+    "cx": 63.0,
+    "cy": 116.5,
+    "z": 5,
+    "vx": -50,
+    "vy": -218,
+    "spin": 7.6
+   },
+   {
+    "name": "wheel_far_knee",
+    "row": 6,
+    "w": 13,
+    "h": 13,
+    "cx": 63.5,
+    "cy": 111.5,
+    "z": 6,
+    "vx": -49,
+    "vy": -218,
+    "spin": -10.7
+   },
+   {
+    "name": "foot_far",
+    "row": 7,
+    "w": 27,
+    "h": 11,
+    "cx": 58.5,
+    "cy": 122.5,
+    "z": 7,
+    "vx": -46,
+    "vy": -215,
+    "spin": -7.1
+   },
+   {
+    "name": "leg_near_thigh",
+    "row": 8,
+    "w": 17,
+    "h": 19,
+    "cx": 92.5,
+    "cy": 105.5,
+    "z": 8,
+    "vx": 29,
+    "vy": -144,
+    "spin": 9.6
+   },
+   {
+    "name": "leg_near_shin",
+    "row": 9,
+    "w": 18,
+    "h": 17,
+    "cx": 97.0,
+    "cy": 116.5,
+    "z": 9,
+    "vx": 34,
+    "vy": -166,
+    "spin": 9.8
+   },
+   {
+    "name": "wheel_near_knee",
+    "row": 10,
+    "w": 13,
+    "h": 13,
+    "cx": 95.5,
+    "cy": 111.5,
+    "z": 10,
+    "vx": 45,
+    "vy": -195,
+    "spin": 13.0
+   },
+   {
+    "name": "foot_near",
+    "row": 11,
+    "w": 27,
+    "h": 11,
+    "cx": 94.5,
+    "cy": 122.5,
+    "z": 11,
+    "vx": 26,
+    "vy": -162,
+    "spin": -6.3
+   },
+   {
+    "name": "pelvis",
+    "row": 12,
+    "w": 39,
+    "h": 22,
+    "cx": 79.5,
+    "cy": 92.0,
+    "z": 12,
+    "vx": -25,
+    "vy": -130,
+    "spin": -6.6
+   },
+   {
+    "name": "hip_plate_far",
+    "row": 13,
+    "w": 13,
+    "h": 15,
+    "cx": 63.5,
+    "cy": 101.5,
+    "z": 13,
+    "vx": -89,
+    "vy": -178,
+    "spin": 8.7
+   },
+   {
+    "name": "hip_plate_near",
+    "row": 14,
+    "w": 14,
+    "h": 16,
+    "cx": 95.0,
+    "cy": 102.0,
+    "z": 14,
+    "vx": 44,
+    "vy": -198,
+    "spin": 13.5
+   },
+   {
+    "name": "chest",
+    "row": 15,
+    "w": 62,
+    "h": 38,
+    "cx": 87.0,
+    "cy": 67.0,
+    "z": 15,
+    "vx": 26,
+    "vy": -132,
+    "spin": 5.5
+   },
+   {
+    "name": "head",
+    "row": 16,
+    "w": 57,
+    "h": 44,
+    "cx": 75.5,
+    "cy": 22.0,
+    "z": 16,
+    "vx": -11,
+    "vy": -162,
+    "spin": -4.5
+   },
+   {
+    "name": "jaw",
+    "row": 17,
+    "w": 38,
+    "h": 9,
+    "cx": 66.0,
+    "cy": 46.5,
+    "z": 17,
+    "vx": -83,
+    "vy": -307,
+    "spin": 13.1
+   },
+   {
+    "name": "shoulder_near",
+    "row": 18,
+    "w": 34,
+    "h": 29,
+    "cx": 110.0,
+    "cy": 50.5,
+    "z": 18,
+    "vx": 61,
+    "vy": -205,
+    "spin": -8.8
+   },
+   {
+    "name": "arm_near_upper",
+    "row": 19,
+    "w": 18,
+    "h": 23,
+    "cx": 118.0,
+    "cy": 67.5,
+    "z": 19,
+    "vx": 119,
+    "vy": -260,
+    "spin": -11.5
+   },
+   {
+    "name": "arm_near_fore",
+    "row": 20,
+    "w": 18,
+    "h": 31,
+    "cx": 120.0,
+    "cy": 89.5,
+    "z": 20,
+    "vx": 121,
+    "vy": -216,
+    "spin": 9.6
+   },
+   {
+    "name": "wheel_near_elbow",
+    "row": 21,
+    "w": 13,
+    "h": 13,
+    "cx": 121.5,
+    "cy": 76.5,
+    "z": 21,
+    "vx": 108,
+    "vy": -298,
+    "spin": 14.8
+   },
+   {
+    "name": "bit_bolt",
+    "row": 22,
+    "w": 6,
+    "h": 6,
+    "count": 6,
+    "vx": [
+     -160,
+     160
+    ],
+    "vy": [
+     -260,
+     -120
+    ],
+    "spin": -8.8
+   },
+   {
+    "name": "bit_glass",
+    "row": 23,
+    "w": 9,
+    "h": 10,
+    "count": 6,
+    "vx": [
+     -160,
+     160
+    ],
+    "vy": [
+     -260,
+     -120
+    ],
+    "spin": 14.4
+   },
+   {
+    "name": "bit_plate",
+    "row": 24,
+    "w": 13,
+    "h": 9,
+    "count": 5,
+    "vx": [
+     -160,
+     160
+    ],
+    "vy": [
+     -260,
+     -120
+    ],
+    "spin": 8.5
+   },
+   {
+    "name": "bit_rail",
+    "row": 25,
+    "w": 5,
+    "h": 12,
+    "count": 3,
+    "vx": [
+     -160,
+     160
+    ],
+    "vy": [
+     -260,
+     -120
+    ],
+    "spin": -10.8
+   },
+   {
+    "name": "bit_lamp",
+    "row": 26,
+    "w": 7,
+    "h": 7,
+    "count": 2,
+    "vx": [
+     -160,
+     160
+    ],
+    "vy": [
+     -260,
+     -120
+    ],
+    "spin": -7.2
+   }
+  ]
+ },
+ "boom": {
+  "file": "kaostrikken-boom.png",
+  "light": "kaostrikken-boom-light.png",
+  "w": 128,
+  "h": 128,
+  "frames": 12,
+  "fps": 14,
+  "centre": [
+   64,
+   64
+  ],
+  "at": [
+   84,
+   72
+  ],
+  "parts_fly_on_frame": 2
+ },
+ "pops": {
+  "file": "kaostrikken-pops.png",
+  "light": "kaostrikken-pops-light.png",
+  "w": 40,
+  "h": 40,
+  "rows": 3,
+  "frames": 7,
+  "fps": 16,
+  "centre": [
+   20,
+   20
+  ]
+ },
+ "sequence": "play kaostrikken.png `die` (shudder, 8 fps, pops at random body points), then `boom` at `at`; on `parts_fly_on_frame` hide the boss and launch the parts; they fall off screen."
+}

@@ -9,8 +9,9 @@ export const PASSENGER_CELL_W = passengersJson.cell[0], PASSENGER_CELL_H = passe
 export const isPassenger = (kind: string): kind is PassengerKind => Object.hasOwn(PASSENGERS.kinds, kind);
 
 /** Sheet column at song time t (u = t − arr): a shambling walk, and a lunge (the senior swats) as they reach the girls. */
-export function passengerColumn(u: number, t: number, seed: number): number {
+export function passengerColumn(u: number, t: number, seed: number, idleFrame?: number): number {
   const a = PASSENGERS.anims;
+  if (idleFrame !== undefined) return a.idle[idleFrame % a.idle.length];
   if (u > -0.3 && u < 0.3) return a.attack[Math.min(1, Math.floor((u + 0.3) / 0.3))];
   return a.walk[Math.floor(t * PASSENGERS.fps.walk + seed * 5) % a.walk.length];
 }

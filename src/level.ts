@@ -32,10 +32,21 @@ function isEvent(value: unknown): value is ScheduledEvent {
 
 /** Validate external data and keep only fields understood by the game. */
 export function parseLevel(value: unknown): ScheduledEvent[] {
-  if (!Array.isArray(value) || !value.every(isEvent)) {
+  if (!Array.isArray(value)) {
     throw new Error('Expected a JSON array of level items with a valid type, arrival time and optional height/speed.');
   }
-  return value.map(({ type, arr, y, rel, label, fromBoss, depth, hop, departAt, trainWait, trainX, trainScroll, anchorX, anchorScroll, burningPhase }) => {
+  // Previously placeable signs are now part of the canopy; retain the rest of older saved layouts.
+  const items = value.filter(item => {
+    if (!item || typeof item !== 'object' || item.type !== 'sign_next_train') return true;
+    if (!isEvent({ ...item, type: 'tomb_flexus' })) {
+      throw new Error('Expected a JSON array of level items with a valid type, arrival time and optional height/speed.');
+    }
+    return false;
+  });
+  if (!items.every(isEvent)) {
+    throw new Error('Expected a JSON array of level items with a valid type, arrival time and optional height/speed.');
+  }
+  return items.map(({ type, arr, y, rel, label, fromBoss, depth, hop, departAt, trainWait, trainX, trainScroll, anchorX, anchorScroll, burningPhase }) => {
     const e: ScheduledEvent = { type, arr, y, rel, label, fromBoss, hop, departAt, trainX, trainScroll, anchorX, anchorScroll, burningPhase };
     if (type === 'tomato_train') {
       // Older drafts used a three-second stop and did not store its duration.

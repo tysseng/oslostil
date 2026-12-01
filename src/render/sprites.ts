@@ -1,14 +1,15 @@
 // Characters and enemies from sprite sheets; the boss and the tram are still drawn rectangle by rectangle.
 import { BEAT, GROUND, PH, W } from '../config';
-import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind, type TreeKind } from '../schedule';
+import { POWERUPS, isSkyline, isFillerSkyline, isDealership, isHighrise, isGhost, isNeonCar, isNeonLighthouse, isNeonStreetProp, isPowerup, BLOB_POP, BROKEN_BOARD, TREES, TREE_CELL_W, TREE_CELL_H, isTree, LAMPS, LAMP_CELL_W, LAMP_CELL_H, isLamp, FLAMES, FLAME_CELL_W, FLAME_CELL_H, isFlame, PROPS, PROP_CELL_W, PROP_CELL_H, isProp, SHEET, SHEET_CELL, TOMATO_TRAIN, type SheetKind, type TreeKind } from '../schedule';
 import { drawDealership } from './neon-dealership';
 import { drawHighrise } from './neon-highrise';
 import { drawSkyline } from './barcode';
 import { drawFillerSkyline } from './filler-skyline';
-import { boardFrame, enemyHeight, enemyX, hopPose, type BlobPop, type Enemy, type RainbowState } from '../state';
+import { boardFrame, enemyHeight, enemyX, gumBubblePosition, hopPose, type BlobPop, type Enemy, type GumBubble, type RainbowState } from '../state';
 import { ribbonLength, ribbonPoints } from '../rainbow';
-import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn } from '../ninjas';
+import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn, ninjaJump } from '../ninjas';
 import { PASSENGER_CELL_W, PASSENGER_CELL_H, PASSENGERS, isPassenger, passengerColumn } from '../passengers';
+import { GUM, GUM_BLOW_DURATION } from '../gum';
 import { R, canvas, ctx, horizontalBounds, loadImage, ready, text } from './draw';
 
 import friendUrl from '../../assets/sprites/friend.png';
@@ -48,9 +49,15 @@ import tokyoTramMeta from '../../assets/vehicles/pixel/tram-tokyo.json';
 import tomatoTrainUrl from '../../assets/vehicles/pixel/local-train-tomato-soup.png';
 import tomatoTrainGlowUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-glow.png';
 import tomatoTrainLightUrl from '../../assets/vehicles/pixel/local-train-tomato-soup-light.png';
-import { COLOR_T, sectionAt } from '../timeline';
+import { COLOR_T, bossX, neonBackgroundsVisible, sectionAt } from '../timeline';
 import bossUrl from '../../assets/sprites/kaostrikken.png';
 import bossMeta from '../../assets/sprites/kaostrikken.json';
+import bossPartsUrl from '../../assets/sprites/kaostrikken-parts.png';
+import bossBoomUrl from '../../assets/sprites/kaostrikken-boom.png';
+import bossBoomLightUrl from '../../assets/sprites/kaostrikken-boom-light.png';
+import bossPopsUrl from '../../assets/sprites/kaostrikken-pops.png';
+import bossPopsLightUrl from '../../assets/sprites/kaostrikken-pops-light.png';
+import { bossDeathMeta, bossDeathPartPosition, type BossDeath } from '../kaostrikken-death';
 import celebrationUrl from '../../assets/sprites/celebrate.png';
 import automatCelebrationUrl from '../../assets/sprites/automat-celebrate.png';
 import celebrationMeta from '../../assets/sprites/celebrate.json';
@@ -62,6 +69,11 @@ import rainbowMeta from '../../assets/sprites/rainbow.json';
 import flamesUrl from '../../assets/sprites/flames.png';
 import flamesLightUrl from '../../assets/sprites/flames-light.png';
 import flamesMeta from '../../assets/sprites/flames.json';
+import gumUrl from '../../assets/sprites/gum.png';
+import { drawNeonLighthouse, drawNeonLighthouseBeam } from './neon-lighthouse';
+export { FIRECRACKERS, FIRECRACKER_LIGHT_SHEET, FIRECRACKER_SHEET, firecrackerMeta } from '../firecrackers';
+import { drawFirecracker } from '../firecrackers';
+export type { FirecrackerKind } from '../firecrackers';
 
 // The girls are pixel-art sprite sheets (made by tools/sprites/girls.py, editable in any pixel editor):
 // 24×32 frames, row 0 = normal clothes, row 1 = ninja; feet on the bottom row, body centred on x = 12.
@@ -294,6 +306,7 @@ const POWERUP_IMAGE = loadImage(powerupsUrl), POWERUP_LIGHT = loadImage(powerupL
 const PROP_IMAGE = loadImage(propsUrl);
 const LAMP_IMAGE = loadImage(lampsUrl), LIGHT_IMAGE = loadImage(lightsUrl);
 const FLAME_IMAGE = loadImage(flamesUrl), FLAME_LIGHT_IMAGE = loadImage(flamesLightUrl);
+const GUM_IMAGE = loadImage(gumUrl);
 
 export function drawLampLights(enemies: Enemy[], t: number): void {
   ctx.save();
@@ -306,7 +319,11 @@ export function drawLampLights(enemies: Enemy[], t: number): void {
     ctx.rect(Math.round(enemyX(e, t)), Math.round(GROUND - e.y) - m.h, m.w, m.h);
     ctx.clip('evenodd');
   }
-  for (const e of enemies) if (!e.dead) drawLampLight(e, enemyX(e, t), t);
+  for (const e of enemies) if (!e.dead) {
+    if (isNeonLighthouse(e.type)) {
+      if (neonBackgroundsVisible(sectionAt(t).scene, t)) drawNeonLighthouseBeam(enemyX(e, t), GROUND - enemyHeight(e, t), t);
+    } else drawLampLight(e, enemyX(e, t), t);
+  }
   ctx.restore();
   for (const e of enemies) if (!e.dead && e.type === 'tram') drawTramLight(e, enemyX(e, t), t);
 }
@@ -386,6 +403,10 @@ export function drawBlobPop(pop: BlobPop): void {
 
 export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; y: number }): void {
   const y = GROUND - enemyHeight(e, t);
+  if (e.type === 'firecracker') {
+    drawFirecracker('firecracker', x, y, t);
+    return;
+  }
   if (e.type === 'burning_tram') {
     drawBurningTram(x, y, t, e.burningPhase);
     return;
@@ -420,7 +441,11 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
     return;
   }
   if (isNeonStreetProp(e.type)) {
-    drawNeonStreetProp(e.type, x, y);
+    if (e.type !== 'neon_trafikanten' || neonBackgroundsVisible(sectionAt(t).scene, t)) drawNeonStreetProp(e.type, x, y);
+    return;
+  }
+  if (isNeonLighthouse(e.type)) {
+    if (neonBackgroundsVisible(sectionAt(t).scene, t)) drawNeonLighthouse(x, y);
     return;
   }
   if (isStationAsset(e.type)) {
@@ -472,7 +497,15 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
   }
   if (isFighter(e.type)) { // ninjas and thugs: run, crouch, jump and attack frames (src/ninjas.ts)
     const img = isNinjaKind(e.type) ? NINJA_IMAGE : THUG_IMAGE;
-    if (ready(img)) ctx.drawImage(img, ninjaColumn(e.type, t - e.arr, t, e.arr) * NINJA_CELL_W,
+    const jump = ninjaJump(e.type, t - e.arr);
+    const duel = player ? {
+      x,
+      playerX: player.x,
+      playerGrounded: player.y >= GROUND - 0.5,
+      enemyGrounded: e.y === (e.y0 ?? e.y) && jump.lift === 0,
+      parryUntil: e.parryUntil,
+    } : undefined;
+    if (ready(img)) ctx.drawImage(img, ninjaColumn(e.type, t - e.arr, t, e.arr, duel) * NINJA_CELL_W,
       fighterRow(e.type) * NINJA_CELL_H, NINJA_CELL_W, NINJA_CELL_H,
       Math.round(x - NINJA_CELL_W / 2), Math.round(y - NINJA_CELL_H), NINJA_CELL_W, NINJA_CELL_H);
     return;
@@ -484,9 +517,21 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
     return;
   }
   if (isPassenger(e.type)) { // zombie travellers; the label (ADULT, CHILD …) stays above them
-    if (ready(PASSENGER_IMAGE)) ctx.drawImage(PASSENGER_IMAGE, passengerColumn(t - e.arr, t, e.arr) * PASSENGER_CELL_W,
+    const gumStart = e.gumStart ?? Infinity;
+    const gumAge = t - gumStart, blowing = e.type === 'child' && gumAge >= 0 && gumAge < GUM_BLOW_DURATION;
+    const idleFrame = blowing ? Math.floor(gumAge * PASSENGERS.fps.idle) % PASSENGERS.anims.idle.length : undefined;
+    const cellX = Math.round(x - PASSENGER_CELL_W / 2), cellY = Math.round(y - PASSENGER_CELL_H);
+    if (ready(PASSENGER_IMAGE)) ctx.drawImage(PASSENGER_IMAGE, passengerColumn(t - e.arr, t, e.arr, idleFrame) * PASSENGER_CELL_W,
       PASSENGERS.kinds[e.type].row * PASSENGER_CELL_H, PASSENGER_CELL_W, PASSENGER_CELL_H,
-      Math.round(x - PASSENGER_CELL_W / 2), Math.round(y - PASSENGER_CELL_H), PASSENGER_CELL_W, PASSENGER_CELL_H);
+      cellX, cellY, PASSENGER_CELL_W, PASSENGER_CELL_H);
+    if (blowing && ready(GUM_IMAGE)) {
+      const idleName = `idle${idleFrame ?? 0}` as keyof typeof GUM.child_mouth;
+      const [mouthX, mouthY] = GUM.child_mouth[idleName];
+      const [anchorX, anchorY] = GUM.mouth, { gum_blow: blow } = GUM.sprites;
+      const frame = Math.floor(gumAge * blow.fps);
+      ctx.drawImage(GUM_IMAGE, frame * GUM.cell[0], blow.row * GUM.cell[1], GUM.cell[0], GUM.cell[1],
+        cellX + mouthX - anchorX, cellY + mouthY - anchorY, GUM.cell[0], GUM.cell[1]);
+    }
     text(e.label ?? PASSENGERS.kinds[e.type].label, x, y - PASSENGERS.kinds[e.type].h - 6, '#ff4040', 4, 'center');
     return;
   }
@@ -514,12 +559,31 @@ export function drawEnemy(e: Enemy, x: number, t: number, player?: { x: number; 
   if (e.type === 'bot' && e.label) text(e.label, x, y - SHEET.bot.h - 6, '#ffb000', 4, 'center');
 }
 
+export function drawGumBubble(bubble: GumBubble, t: number): void {
+  if (t < bubble.bornAt || !ready(GUM_IMAGE)) return;
+  const poppedAt = bubble.poppedAt, popped = poppedAt !== undefined;
+  const animation = popped ? GUM.sprites.gum_pop : GUM.sprites.gum_float;
+  const age = popped ? t - poppedAt : t - bubble.bornAt;
+  const frame = Math.floor(age * animation.fps);
+  if (popped && frame >= animation.frames) return;
+  const position = popped
+    ? { x: bubble.popX ?? bubble.x, y: bubble.popY ?? bubble.y }
+    : gumBubblePosition(bubble, t);
+  const [anchorX, anchorY] = GUM.centre;
+  ctx.drawImage(GUM_IMAGE, (frame % animation.frames) * GUM.cell[0], animation.row * GUM.cell[1],
+    GUM.cell[0], GUM.cell[1], Math.round(position.x - anchorX), Math.round(position.y - anchorY),
+    GUM.cell[0], GUM.cell[1]);
+}
+
 /**
  * Kaos-trikken: the new light-blue tram transformed into a robot, facing left (sprite sheet + animation
  * table from tools/sprites/boss.py). Cells are bossMeta.w × bossMeta.h, feet on the bottom row,
  * the body centred on bossMeta.anchorX.
  */
 const BOSS = loadImage(bossUrl);
+const BOSS_PARTS = loadImage(bossPartsUrl);
+const BOSS_BOOM = loadImage(bossBoomUrl), BOSS_BOOM_LIGHT = loadImage(bossBoomLightUrl);
+const BOSS_POPS = loadImage(bossPopsUrl), BOSS_POPS_LIGHT = loadImage(bossPopsLightUrl);
 export type BossAnim = keyof typeof bossMeta.anims;
 
 // Upper-body offsets baked into each frame by tools/sprites/boss.py.
@@ -528,6 +592,7 @@ const BOSS_HEAD_OFFSETS: Record<BossAnim, readonly (readonly [number, number])[]
   idle: [[0, 0], [0, 0], [0, 1], [0, 1]],
   attack: [[1, 0], [2, 0], [3, 0], [1, 0]],
   hit: [[3, 0], [2, 1]],
+  die: [[0, 0], [0, 0], [0, 0], [0, 0]],
 };
 
 export function drawBoss(x: number, hit: boolean, hp: number, max: number, anim: BossAnim = 'idle', at = 0): void {
@@ -537,8 +602,56 @@ export function drawBoss(x: number, hit: boolean, hp: number, max: number, anim:
   const frame = Math.min(a.count - 1, Math.max(0, Math.floor(at * a.count)));
   const f = a.start + frame, [headX, headY] = BOSS_HEAD_OFFSETS[pose][frame];
   if (ready(BOSS)) ctx.drawImage(BOSS, f * w, 0, w, h, Math.round(x) - anchorX + shake, y - h, w, h);
+  if (pose === 'die') return;
   const center = Math.round(x) + shake - 9 + headX, barY = y - h - 7 + headY, barWidth = 64;
   R(center - barWidth / 2 - 1, barY, barWidth + 2, 7, '#64b8f2');
   R(center - barWidth / 2, barY + 1, barWidth, 5, '#300');
   R(center - barWidth / 2, barY + 1, barWidth * Math.max(0, Math.min(1, hp / max)), 5, '#ff3366');
+}
+
+export function drawBossDeath(death: BossDeath, at: number): void {
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  const { boom, pops, parts } = bossDeathMeta, originY = GROUND - bossMeta.h;
+  const boomElapsed = at - death.boomAt;
+  const boomFrame = Math.floor(boomElapsed * boom.fps);
+  const bodyVisible = at < death.partsAt;
+  const bossXAt = at < death.boomAt ? bossX(at) : bossX(death.boomAt);
+  if (bodyVisible) {
+    const dieAt = at < death.boomAt ? Math.floor((at - death.startedAt) * 8) % 4 : 3;
+    drawBoss(bossXAt, false, 0, 1, 'die', dieAt / 4);
+  }
+  for (const pop of death.pops) {
+    const frame = Math.floor((at - pop.at) * pops.fps);
+    if (frame < 0 || frame >= pops.frames) continue;
+    const x = Math.round(pop.x) - pops.centre[0], y = Math.round(pop.y) - pops.centre[1];
+    if (ready(BOSS_POPS)) ctx.drawImage(BOSS_POPS, frame * pops.w, pop.row * pops.h, pops.w, pops.h, x, y, pops.w, pops.h);
+    if (ready(BOSS_POPS_LIGHT)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(BOSS_POPS_LIGHT, frame * pops.w, pop.row * pops.h, pops.w, pops.h, x, y, pops.w, pops.h);
+      ctx.restore();
+    }
+  }
+  if (boomFrame >= 0 && boomFrame < boom.frames) {
+    const left = Math.round(bossX(death.boomAt) - bossMeta.anchorX + boom.at[0] - boom.centre[0]);
+    const top = Math.round(originY + boom.at[1] - boom.centre[1]);
+    if (ready(BOSS_BOOM)) ctx.drawImage(BOSS_BOOM, boomFrame * boom.w, 0, boom.w, boom.h, left, top, boom.w, boom.h);
+    if (ready(BOSS_BOOM_LIGHT)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(BOSS_BOOM_LIGHT, boomFrame * boom.w, 0, boom.w, boom.h, left, top, boom.w, boom.h);
+      ctx.restore();
+    }
+  }
+  if (ready(BOSS_PARTS)) {
+    const ordered = death.parts.slice().sort((a, b) => a.z - b.z);
+    for (const part of ordered) {
+      const position = bossDeathPartPosition(part, at, death.mirrored);
+      const left = Math.round(position.x - parts.cell / 2), top = Math.round(position.y - parts.cell / 2);
+      ctx.drawImage(BOSS_PARTS, position.turn * parts.cell, part.row * parts.cell, parts.cell, parts.cell,
+        left, top, parts.cell, parts.cell);
+    }
+  }
+  ctx.restore();
 }

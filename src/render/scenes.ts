@@ -28,10 +28,13 @@ import sunLightUrl from '../../assets/backgrounds/sun-light.png';
 import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
 import sunBossLightUrl from '../../assets/backgrounds/sun-boss-light.png';
 import sunMeta from '../../assets/backgrounds/sun.json';
+import propsUrl from '../../assets/sprites/props.png';
+import propsLightUrl from '../../assets/sprites/props-light.png';
+import propsMeta from '../../assets/sprites/props.json';
 import { HIRES_PPM, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, ready, text } from './draw';
 import { drawEnemy, drawPlatformMachine, drawTomatoTrain } from './sprites';
 import { createEnemy, enemyX, type Enemy } from '../state';
-import { TRAIN_WHEEL_OFFSET } from '../schedule';
+import { PROP_CELL_H, PROP_CELL_W, TRAIN_WHEEL_OFFSET } from '../schedule';
 import { ENTRANCE_SPRITE_WIDTH, stationEntryX } from '../valkyrien';
 import { drawKaos, drawKaosDust } from './kaos';
 import type { MonsterStates } from '../kaos';
@@ -287,12 +290,13 @@ function drawBuses(t: number, bx: number): void {
  * or in front of it. During the intro it is the lower roof of the bus terminal (no signs; its last section is as
  * high as the station's, to make room for the arriving train). Sandvika stasjon's
  * higher platform canopy starts right after it: its first section scrolls in from the right as verse 1 begins
- * and the tomato soup train arrives, and it has «OSLO S» departure boards hanging under every section.
+ * and the tomato soup train arrives.
  */
-interface RoofKind { y: number; section: number; gap: number; boards: boolean }
-const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, boards: false }; // clears the buses (top ≈ 48 px up)
-const STATION: RoofKind = { y: 76, section: 250, gap: 70, boards: true };
-const ROOF_PARALLAX = STATION_ROOF_PARALLAX, PILLAR_EVERY = 62, BOARD_EVERY = 84, LAMP_EVERY = 48;
+interface RoofKind { y: number; section: number; gap: number; sign: boolean }
+const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, sign: false }; // clears the buses (top ≈ 48 px up)
+const STATION: RoofKind = { y: 76, section: 250, gap: 70, sign: true };
+const STATION_SIGN = loadImage(propsUrl), STATION_SIGN_LIGHT = loadImage(propsLightUrl);
+const ROOF_PARALLAX = STATION_ROOF_PARALLAX, PILLAR_EVERY = 62, LAMP_EVERY = 48;
 const SUBWAY_ROOF_TOP = TERMINAL.y + 10, SUBWAY_ROOF_HEIGHT = 8;
 /** Roof-layer x where the station canopy starts. The intro scrolls at a constant speed, so it's exact. */
 const STATION_START = SECTIONS[0].speed * barT(10) * ROOF_PARALLAX + W;
@@ -365,11 +369,16 @@ function roofSection(k: RoofKind, x: number): void {
   R(x, y + 7, L, 3, '#1f2547');
   for (let lx = x + 10; lx < x + L - 6; lx += LAMP_EVERY) R(lx, y + 10, 4, 1, '#ffe9a8');
   R(x - 2, y - 3, 2, 13, '#2a3160'); R(x + L, y - 3, 2, 13, '#2a3160'); // end caps
-  if (k.boards) { // «OSLO S» departure boards hanging under the roof
-    for (let b = x + 20; b + 44 < x + L - 4; b += BOARD_EVERY) {
-      R(b + 6, y + 10, 1, 4, '#252b52'); R(b + 36, y + 10, 1, 4, '#252b52');
-      R(b, y + 14, 44, 12, '#111');
-      text('OSLO S', b + 3, y + 17, '#ffb000', 4, 'left', null);
+  if (k.sign) {
+    const sign = propsMeta.sign_next_train;
+    const left = Math.round(x + L / 2 - PROP_CELL_W / 2);
+    const top = y + 10 + sign.h - PROP_CELL_H;
+    if (ready(STATION_SIGN)) ctx.drawImage(STATION_SIGN, 0, sign.row * PROP_CELL_H, PROP_CELL_W, PROP_CELL_H, left, top, PROP_CELL_W, PROP_CELL_H);
+    if (ready(STATION_SIGN_LIGHT)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(STATION_SIGN_LIGHT, 0, sign.row * PROP_CELL_H, PROP_CELL_W, PROP_CELL_H, left, top, PROP_CELL_W, PROP_CELL_H);
+      ctx.restore();
     }
   }
 }
@@ -450,8 +459,7 @@ export function sky(c: [string, string]): void {
   ctx.fillStyle = g; ctx.fillRect(left, 0, right - left, GROUND);
 }
 
-export const neonBackgroundsVisible = (scene: SceneName, t: number): boolean =>
-  scene !== 'glitch' && !(scene === 'map' && t < COLOR_T);
+export { neonBackgroundsVisible } from '../timeline';
 
 function drawNeonBackgroundShade(left: number, right: number, top: number, bottom: number, opacity: number): void {
   const gradient = ctx.createLinearGradient(0, top, 0, bottom);

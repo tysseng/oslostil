@@ -493,11 +493,22 @@ def hit(i) -> Pose:
     return Pose(eyes='squint', ux=2, uy=1, jaw=1, sparks=True, glow=0.5)
 
 
+def die(i) -> Pose:
+    """Death shudder before the big explosion: jerks, flaring/flickering eyes, sparks, steam, white flashes."""
+    return [
+        Pose(eyes='flare', ux=2, jaw=2, sparks=True, vent=4, led=3),
+        Pose(eyes='squint', ux=-1, uy=1, jaw=3, sparks=True, white=0.5, glow=0.4, smoke=[(96, 70, 3), (40, 60, 2)]),
+        Pose(eyes='flare', ux=3, uy=-1, jaw=4, sparks=True, vent=3, smoke=[(94, 64, 3), (38, 54, 3), (60, 96, 2)]),
+        Pose(eyes='squint', uy=2, jaw=2, white=0.85, glow=0.2, sparks=True),
+    ][i]
+
+
 ANIMS = {
     'walk': [walk(i) for i in range(6)],
     'idle': [idle(i) for i in range(4)],
     'attack': [attack(i) for i in range(4)],
     'hit': [hit(i) for i in range(2)],
+    'die': [die(i) for i in range(4)],     # appended last so the older frame numbers stay the same
 }
 
 

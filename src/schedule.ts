@@ -13,6 +13,7 @@ import stationAssetsJson from '../assets/sprites/station-assets.json';
 import countachJson from '../assets/sprites/neon-countach.json';
 import testarossaJson from '../assets/sprites/neon-testarossa.json';
 import neonStreetPropsJson from '../assets/sprites/neon-street-props.json';
+import trafikantenJson from '../assets/sprites/neon-trafikanten.json';
 import viceJson from '../assets/sprites/vice.json';
 import dealershipJson from '../assets/backgrounds/neon-dealership.json';
 import highriseJson from '../assets/backgrounds/neon-highrise-1.json';
@@ -27,6 +28,8 @@ import fillerSkyline2Json from '../assets/backgrounds/filler-skyline-2.json';
 import fillerSkyline3Json from '../assets/backgrounds/filler-skyline-3.json';
 import tomatoTrainJson from '../assets/vehicles/pixel/local-train-tomato-soup.json';
 import burningTramJson from '../assets/vehicles/pixel/tram-tokyo-burning.json';
+import neonLighthouseJson from '../assets/sprites/neon-lighthouse.json';
+import firecrackersJson from '../assets/sprites/firecrackers.json';
 import { NINJAS, THUGS, type NinjaKind, type ThugKind } from './ninjas';
 import { PASSENGERS, type PassengerKind } from './passengers';
 
@@ -44,7 +47,7 @@ export const STATION_ASSETS = stationAssetsJson;
 export type StationAssetKind = keyof typeof STATION_ASSETS;
 export const isStationAsset = (kind: EnemyKind): kind is StationAssetKind => Object.hasOwn(STATION_ASSETS, kind);
 export const isWallPoster = (kind: EnemyKind): boolean => isStationAsset(kind) && STATION_ASSETS[kind].wall;
-export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : kind === 'burning_tram' ? -1.5 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : kind === 'tram' || isFlame(kind) ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
+export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : kind === 'burning_tram' ? -1.5 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : isNeonLighthouse(kind) || kind === 'neon_trafikanten' ? -0.5 : kind === 'tram' || isFlame(kind) ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
 export const BROKEN_BOARD = boardJson;
 export const BLOB_HOP = sheetJson.blob_hop;
 export const GHOST = ghostJson;
@@ -62,12 +65,18 @@ export const TREES = treesJson;
 export const TREE_CELL_W = 100, TREE_CELL_H = 100;
 export const isTree = (kind: EnemyKind): kind is TreeKind => Object.hasOwn(TREES, kind);
 
-export type PropKind = keyof typeof propsJson;
-export const PROPS = propsJson;
+const { sign_next_train: _stationSign, ...placeableProps } = propsJson;
+export type PropKind = keyof typeof placeableProps;
+export const PROPS = placeableProps;
 export const PROP_CELL_W = 112, PROP_CELL_H = 64;
 export const isProp = (kind: EnemyKind): kind is PropKind => Object.hasOwn(PROPS, kind);
+export const NEON_LIGHTHOUSE = neonLighthouseJson;
+export const isNeonLighthouse = (kind: EnemyKind): kind is 'neon_lighthouse' => kind === 'neon_lighthouse';
 
-export const NEON_STREET_PROPS = neonStreetPropsJson;
+export const NEON_STREET_PROPS = {
+  ...neonStreetPropsJson,
+  neon_trafikanten: { ...trafikantenJson, padding: trafikantenJson.pad, top_span: [0, 0] as [number, number] },
+};
 export type NeonStreetPropKind = keyof typeof NEON_STREET_PROPS;
 export const isNeonStreetProp = (kind: EnemyKind): kind is NeonStreetPropKind => Object.hasOwn(NEON_STREET_PROPS, kind);
 
@@ -97,9 +106,9 @@ export const isBackgroundBuilding = (kind: EnemyKind): kind is 'neon_dealership'
   isDealership(kind) || isHighrise(kind) || isSkyline(kind) || isFillerSkyline(kind);
 
 export type EnemyKind =
-  | ViceKind
+  | ViceKind | 'firecracker'
   | 'suitcase' | 'snow' | 'pigeon' | 'ticket' | 'blob' | 'blob_hop' | 'board_broken' | 'ninja' | 'drone' | 'gull' | 'ghost'
-  | 'tram' | 'burning_tram' | 'tomato_train' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | GhostKind | PowerupKind | PropKind | LampKind | FlameKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
+  | 'tram' | 'burning_tram' | 'tomato_train' | 'bot' | 'terminal' | 'fire' | 'coin' | 'shot' | 'fireball' | 'neon_lighthouse' | GhostKind | PowerupKind | PropKind | LampKind | FlameKind | NinjaKind | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind;
 
 /** One row of the enemy sprite sheet (assets/sprites/enemies.png, 32 × 32 bottom-centred cells). */
 export interface SheetRow {
@@ -113,7 +122,7 @@ export interface SheetRow {
   dy?: number;
 }
 /** Enemies and pickups use this sheet; trams and props have separate artwork. */
-export type SheetKind = Exclude<EnemyKind, ViceKind | GhostKind | 'tram' | 'burning_tram' | 'tomato_train' | 'board_broken' | PowerupKind | PropKind | LampKind | FlameKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
+export type SheetKind = Exclude<EnemyKind, ViceKind | GhostKind | 'firecracker' | 'tram' | 'burning_tram' | 'tomato_train' | 'board_broken' | 'neon_lighthouse' | PowerupKind | PropKind | LampKind | FlameKind | Exclude<NinjaKind, 'ninja'> | ThugKind | PassengerKind | 'tagger_spray' | TreeKind | StationAssetKind | NeonCarKind | NeonStreetPropKind | 'neon_dealership' | HighriseKind | SkylineKind | FillerSkylineKind>;
 export const SHEET: Record<SheetKind, SheetRow> = sheetJson;
 export const SHEET_CELL = 32;
 
@@ -164,6 +173,7 @@ function scenery<K extends string>(table: Record<K, { w: number; h: number }>): 
 const fromSheet = (k: SheetKind, rest: Omit<EnemyType, 'w' | 'h'>): EnemyType => ({ w: SHEET[k].w, h: SHEET[k].h, ...rest });
 
 export const TYPES: Record<EnemyKind, EnemyType> = {
+  firecracker: { w: firecrackersJson.sprites.firecracker.w, h: firecrackersJson.sprites.firecracker.h, y: 30, hp: 0, own: 0, pickup: true },
   vice_thrower: { w: VICE.vice_thrower.w, h: VICE.vice_thrower.h, y: 0, hp: 2, own: 25 },
   vice_scooter: { w: VICE.vice_scooter.w, h: VICE.vice_scooter.h, y: 0, hp: 2, own: 80 },
   suitcase_fly: { w: VICE.suitcase_fly.w, h: VICE.suitcase_fly.h, y: 40, hp: 1, own: 90 },
@@ -202,6 +212,7 @@ export const TYPES: Record<EnemyKind, EnemyType> = {
   fireball: fromSheet('fireball', { y: 28, hp: 1, own: 120 }),
   // Props, lamps, flame overlays and trees are non-attackable scenery.
   ...scenery(PROPS), ...scenery(LAMPS), ...scenery(FLAMES), ...scenery(TREES), ...scenery(STATION_ASSETS), ...scenery(NEON_CARS), ...scenery(NEON_STREET_PROPS),
+  ...scenery({ neon_lighthouse: { w: NEON_LIGHTHOUSE.w, h: NEON_LIGHTHOUSE.h } }),
   ...scenery({ neon_dealership: DEALERSHIP }), ...scenery(HIGHRISES),
   ...scenery(SKYLINES),
   ...scenery(FILLER_SKYLINES),

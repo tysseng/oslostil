@@ -1,0 +1,16 @@
+{
+ "file": "neon-trafikanten.png",
+ "w": 48,
+ "h": 124,
+ "top": 0,
+ "pad": 16,
+ "light": "neon-trafikanten-light.png",
+ "front": {
+  "file": "neon-trafikanten-front.png",
+  "blend": "screen"
+ },
+ "clock": [
+  15.0,
+  31.0
+ ]
+}
