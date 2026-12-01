@@ -20,6 +20,6 @@ body { background: var(--bg); color: var(--fg); margin: 0; display: flex; flex-d
 .fullscreen-toggle:disabled { opacity: .5; cursor: not-allowed; }
 .fullscreen-status { position: fixed; z-index: 10; bottom: 42px; right: 12px; color: var(--fg); background: var(--frame); font-size: 9px; line-height: 1.6; }
 .fullscreen-status:empty { display: none; }
-.front-page .note, .front-page .fullscreen-toggle, .front-page .fullscreen-status { display: none; }
+.front-page .note, .front-page .fullscreen-status { display: none; }
 :fullscreen .note { display: none; }
 @media (prefers-reduced-motion: reduce) { #game { box-shadow: 0 0 0 2px var(--glow); } }
