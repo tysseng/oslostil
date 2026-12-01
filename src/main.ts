@@ -56,6 +56,12 @@ addEventListener('keydown', (e) => {
   if (frontPage.active) {
     frontPage.keyDown(e);
     if (!frontPage.active) {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch((error) => {
+          console.error('Could not enter fullscreen', error);
+          fullscreenStatus.textContent = 'Kunne ikke endre fullskjerm.';
+        });
+      }
       document.body.classList.remove('front-page');
       if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
       resetTransform();
