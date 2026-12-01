@@ -3,6 +3,7 @@ import songUrl from '../assets/oslostil.mp3';
 import { AudioEngine } from './audio';
 import { H, W } from './config';
 import { Game } from './game';
+import { FrontPage } from './front-page';
 import { RES, canvas, resetTransform } from './render/draw';
 import { drawCelebration, drawGame, drawHighscore, drawPause, drawTitle, drawWin } from './render/screens';
 import { lyricAt } from './timeline';
@@ -14,6 +15,10 @@ import './style.css';
 
 const audio = new AudioEngine();
 const game = new Game(audio);
+const frontPage = new FrontPage(__DEV_MODE_DEFAULT__);
+document.body.classList.toggle('front-page', frontPage.active);
+const canvasLabel = canvas.getAttribute('aria-label');
+if (frontPage.active) canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
 
 // canvas + subtitle layer share a wrapper so the subtitles sit on top of the picture
 const screen = document.createElement('div');
@@ -48,6 +53,17 @@ if (__DEV_MODE_DEFAULT__) {
 }
 
 addEventListener('keydown', (e) => {
+  if (frontPage.active) {
+    frontPage.keyDown(e);
+    if (!frontPage.active) {
+      document.body.classList.remove('front-page');
+      if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
+      resetTransform();
+      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted);
+      canvas.focus();
+    }
+    return;
+  }
   if (e.code === 'Escape' && document.fullscreenElement) return;
   if (e.code === 'Home' && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault();
@@ -88,6 +104,10 @@ function fit(): void {
   subtitles.fit(canvas.getBoundingClientRect().width / W);
   screen.style.setProperty('--game-scale', String(canvas.clientWidth / W));
   document.documentElement.style.setProperty('--game-pixel', `${canvas.clientWidth / W}px`);
+  if (frontPage.active) {
+    resetTransform();
+    frontPage.draw();
+  }
 }
 addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', () => {
@@ -111,7 +131,8 @@ function frame(now: number): void {
     fit();
   }
   resetTransform();
-  if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted); }
+  if (frontPage.active) { subtitles.set(null); frontPage.draw(); }
+  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
   else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score)); }
   else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }
