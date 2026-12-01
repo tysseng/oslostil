@@ -1,8 +1,8 @@
 // Composes a full frame: game view + HUD, title screen, win screen.
-import { BAR, BEAT, FINAL_HIT, FONT, GROUND, H, PH, PLAYER_MAX_HP, W, barAt, barT } from '../config';
+import { BAR, BEAT, FINAL_HIT, FONT, GROUND, H, PH, PLAYER_MAX_HP, W, WIN_AT, barAt, barT } from '../config';
 import type { Game } from '../game';
 import { compareItems, enemyHeight, enemyX } from '../state';
-import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isTree, isWallPoster, itemLayer } from '../schedule';
+import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isNeonLighthouse, isTree, isWallPoster, itemLayer } from '../schedule';
 import { drawDealershipBeams } from './neon-dealership';
 import { BANNERS, BANNER_TIME, COLOR_T, NINJA_T, SECTIONS, VICTORIA_WAKE_T, WAKE_HOPS, WAKE_RISE, beatPhase, BOSS_AT, bossVisible, bossX, isNinja, lyricAt, sectionAt } from '../timeline';
 import { R, ctx, flash, loadImage, ready, resetTransform, text } from './draw';
@@ -15,6 +15,7 @@ import { machinePosition } from '../rainbow';
 import { drawUndergroundFill, drawValkyrien, drawValkyrienBalustrade, drawValkyrienDarkness, drawValkyrienHouse } from './valkyrien';
 import { drawRainbowBoost } from './rainbow-boost';
 import { drawFirecracker } from '../firecrackers';
+import { drawFireworks } from './fireworks';
 
 const TITLE_LOGO = loadImage(titleLogoUrl);
 const TITLE_LOGO_LIGHT = loadImage(titleLogoLightUrl); // 16 px padding on every side
@@ -37,6 +38,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   }, () => {
     for (const e of items) if (!e.dead && e.type === 'burning_tram') drawEnemy(e, enemyX(e, t, s.bgx), t);
   }, s.monsters);
+  if (s.bossDeath) drawFireworks(t, s.bossDeath.startedAt, g.audio.duration() ?? WIN_AT);
   drawValkyrien(t, 0, W, () => {
     for (const e of items) if (!e.dead && isWallPoster(e.type)) drawEnemy(e, enemyX(e, t), t);
   });
@@ -45,7 +47,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   if (prev && prev.scene !== sec.scene) flash(t, barT(sec.a), 0.25, '#fff'); // scene cut on the downbeat
   flash(t, COLOR_T, 0.35, '#ff2b4a'); // «skjermen skifter farge»
   flash(t, NINJA_T, 0.4, '#fff'); // ninja transformation
-  for (const e of items) if (!e.dead && e.type !== 'tomato_train' && e.type !== 'burning_tram' && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t, s.p);
+  for (const e of items) if (!e.dead && e.type !== 'tomato_train' && e.type !== 'burning_tram' && !isTree(e.type) && !isBackgroundBuilding(e.type) && !isWallPoster(e.type) && !isNeonLighthouse(e.type) && itemLayer(e.type) <= 1) drawEnemy(e, enemyX(e, t), t, s.p);
   if (!s.bossDeath && bossVisible(t) && s.boss.hp > 0) {
     // walks in for a bar, then fires its coupler cannon on every beat and idles in between
     const walking = t - BOSS_AT < BAR, ph = beatPhase(t, BEAT);
@@ -53,7 +55,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
       : ph < 0.4 ? ['attack', ph / 0.4] as const : ['idle', ((t * 4) % 4) / 4] as const;
     drawBoss(bossX(t), s.boss.hit > 0, s.boss.hp, s.boss.max, anim, at);
   }
-  for (const e of s.enemies) if (!e.dead && itemLayer(e.type) === 2) drawEnemy(e, enemyX(e, t), t);
+  for (const e of s.enemies) if (!e.dead && itemLayer(e.type) === 2 && !isNeonLighthouse(e.type)) drawEnemy(e, enemyX(e, t), t);
   for (const pop of s.blobPops) drawBlobPop(pop);
   for (const drop of s.droppings) {
     if (drop.landed) {
@@ -133,6 +135,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   if (s.down <= 0 && (s.healFlash > 0 || s.respawn > 0 || !(s.inv > 0 && Math.floor(t * 20) % 2))) {
     drawGirl('victoria', s.p.x, s.p.y, t, { white, ninja, air: s.p.y < playerFloor(s) && s.valkyrien.phase !== 'stairs' && !inChute, rising: s.p.vy < 0, slide: s.p.slide > 0, atk: s.p.atk > 0 });
   }
+  for (const e of items) if (!e.dead && isNeonLighthouse(e.type) && neonBackgroundsVisible(sec.scene, t)) drawEnemy(e, enemyX(e, t), t, s.p);
   ctx.restore();
   for (const st of s.stars) {
     if (st.gone) continue;
@@ -280,6 +283,7 @@ export function drawCelebration(g: Game): void {
   if (!c) return;
   if (g.s.shake > 0) resetTransform(Math.round((Math.random() - 0.5) * 24 * g.s.shake), Math.round((Math.random() - 0.5) * 24 * g.s.shake));
   drawScene(sectionAt(FINAL_HIT).scene, FINAL_HIT, g.s.bgx, 0, g.s.taggerStoppedAt);
+  if (g.s.bossDeath) drawFireworks(g.audio.time(), g.s.bossDeath.startedAt, g.audio.duration() ?? WIN_AT);
   for (const q of g.s.parts) R(q.x, q.y, 2, 2, q.c);
   for (const q of g.s.pops) if (q.life > c.elapsed) text(q.txt, q.x, q.y - c.elapsed * 20, q.c, 6, 'center');
   if (g.s.bossDeath) drawBossDeath(g.s.bossDeath, Math.max(g.s.lastT, FINAL_HIT + c.elapsed));
@@ -304,6 +308,7 @@ export function drawCelebration(g: Game): void {
 export function drawWin(g: Game, t: number, place: number): void {
   const s = g.s;
   sky(SKY.neon); R(0, GROUND, W, H - GROUND, '#160022');
+  if (s.bossDeath) drawFireworks(g.audio.time(), s.bossDeath.startedAt, g.audio.duration() ?? WIN_AT);
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2 + t;
     R(W / 2 + Math.cos(a) * (60 + Math.sin(t * 3 + i) * 10), 78 + Math.sin(a) * 40, 2, 2, ['#ff2bd6', '#2bf0ff', '#ffe14a'][i % 3]);

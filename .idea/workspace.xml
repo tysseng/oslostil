@@ -7,56 +7,24 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Firecracker animation">
-      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trafikanten-front.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trafikanten-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trafikanten.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/neon-trafikanten.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/firecracker-throw.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/tavla.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/firecrackers.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/gum.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/render/neon-lighthouse.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/firecrackers.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/gum.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/neon-near-parallax.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/neon-trafikanten.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/ninjas.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/station-sign.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/tavla.py" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Lots of fixes">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/STAGE_DESIGN.md" beforeDir="false" afterPath="$PROJECT_DIR$/STAGE_DESIGN.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/assets/sprites/firecrackers-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/firecrackers-light.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/assets/sprites/firecrackers.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/firecrackers.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/assets/sprites/firecrackers.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/firecrackers.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/kaostrikken.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/kaostrikken.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/kaostrikken.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/kaostrikken.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/props-light.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/props-light.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/props.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/props.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/props.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/props.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/level.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ninjas.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ninjas.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/passengers.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/passengers.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/neon-street-props.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/neon-street-props.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/sprites.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sprites.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/schedule.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/schedule.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/state.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/editor-drag.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/editor-drag.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/firecrackers.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/firecrackers.test.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/kaos.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/kaos.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/neon-street-props.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/neon-street-props.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/boss.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/boss.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/neon-near-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/neon-near-parallax.test.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tools/sprites/firecrackers.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/firecrackers.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/hanging_signs.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/hanging_signs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/props.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/props.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -73,23 +41,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0254690001584972" />
-      <entry key="MS500" value="1.921303061493126" />
-      <entry key="S2" value="3.8685226065412297" />
-      <entry key="S5" value="5.299101336842423" />
-      <entry key="S10" value="6.044036612726998" />
-      <entry key="S30" value="6.6539226954343675" />
-      <entry key="S60" value="6.8232483148453635" />
-      <entry key="M2" value="6.911160938234617" />
-      <entry key="M5" value="7.128935567143356" />
-      <entry key="M10" value="8.130532396772953" />
-      <entry key="M15" value="9.181440411722118" />
-      <entry key="M30" value="11.183979073990896" />
-      <entry key="H1" value="12.950337319835674" />
-      <entry key="H2" value="15.950741278786843" />
-      <entry key="H4" value="22.856584891851895" />
-      <entry key="D1" value="121.21533396545037" />
-      <entry key="W1" value="975.5577876437785" />
+      <entry key="MS100" value="1.0245293145351066" />
+      <entry key="MS500" value="1.8343202405637555" />
+      <entry key="S2" value="3.1052672021662513" />
+      <entry key="S5" value="3.5957091949084736" />
+      <entry key="S10" value="3.7890819846166957" />
+      <entry key="S30" value="3.9277610848118902" />
+      <entry key="S60" value="3.9931423437588727" />
+      <entry key="M2" value="4.436822542896184" />
+      <entry key="M5" value="6.393997451423923" />
+      <entry key="M10" value="8.715141560954791" />
+      <entry key="M15" value="10.385871312036668" />
+      <entry key="M30" value="13.327757083863043" />
+      <entry key="H1" value="15.827080056714845" />
+      <entry key="H2" value="19.24339190970255" />
+      <entry key="H4" value="26.344111924537014" />
+      <entry key="D1" value="124.75818930013384" />
+      <entry key="W1" value="979.031367114611" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -101,33 +69,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="4.915861E-317" />
-      <entry key="M15" value="1.3419400701094102E-211" />
-      <entry key="M30" value="3.663250018916774E-106" />
-      <entry key="H1" value="1.913961864540893E-53" />
-      <entry key="H2" value="4.374884986534905E-27" />
-      <entry key="H4" value="6.614291335082655E-14" />
-      <entry key="D1" value="0.006359366967384809" />
-      <entry key="W1" value="0.4855142530147852" />
+      <entry key="M10" value="2.8530745E-317" />
+      <entry key="M15" value="9.337031135217275E-212" />
+      <entry key="M30" value="3.0556555982664383E-106" />
+      <entry key="H1" value="1.748043362810689E-53" />
+      <entry key="H2" value="4.180960849865318E-27" />
+      <entry key="H4" value="6.466034990521904E-14" />
+      <entry key="D1" value="0.0063353849475063125" />
+      <entry key="W1" value="0.48525226658520265" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9907845811081916" />
-      <entry key="MS500" value="1.65847778773746" />
-      <entry key="S2" value="3.58189064568761" />
-      <entry key="S5" value="5.135746588108532" />
-      <entry key="S10" value="5.951688476290736" />
-      <entry key="S30" value="6.620469343210847" />
-      <entry key="S60" value="6.806167216695382" />
-      <entry key="M2" value="6.902530146174085" />
-      <entry key="M5" value="7.125459155664856" />
-      <entry key="M10" value="8.128783855804707" />
-      <entry key="M15" value="9.180269175466355" />
-      <entry key="M30" value="11.183388489170147" />
-      <entry key="H1" value="12.950037119783662" />
-      <entry key="H2" value="15.950574327175836" />
-      <entry key="H4" value="22.85646857951567" />
-      <entry key="D1" value="121.22062258406253" />
-      <entry key="W1" value="976.0427850800369" />
+      <entry key="MS100" value="0.9897859871783904" />
+      <entry key="MS500" value="1.822433005067097" />
+      <entry key="S2" value="3.1003708942870714" />
+      <entry key="S5" value="3.593455973499273" />
+      <entry key="S10" value="3.787897430311035" />
+      <entry key="S30" value="3.927351781552564" />
+      <entry key="S60" value="3.992862144607601" />
+      <entry key="M2" value="4.436150673390195" />
+      <entry key="M5" value="6.392784932063766" />
+      <entry key="M10" value="8.714105964066144" />
+      <entry key="M15" value="10.38504252743131" />
+      <entry key="M30" value="13.327257525254323" />
+      <entry key="H1" value="15.826802415330222" />
+      <entry key="H2" value="19.243230625761655" />
+      <entry key="H4" value="26.343997352886905" />
+      <entry key="D1" value="124.76345783025599" />
+      <entry key="W1" value="979.5161028226878" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -210,7 +178,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="So many things for valkyrien" />
     <MESSAGE value="Fixed parallax in valkyrien." />
     <MESSAGE value="Added neon cars" />
     <MESSAGE value="Added dealership" />
@@ -235,6 +202,7 @@
     <MESSAGE value="pixel old &#10;subway" />
     <MESSAGE value="Fixed staircase" />
     <MESSAGE value="firecracker, lighthouse, trafikanten, tavla" />
-    <option name="LAST_COMMIT_MESSAGE" value="firecracker, lighthouse, trafikanten, tavla" />
+    <MESSAGE value="Lots of fixes" />
+    <option name="LAST_COMMIT_MESSAGE" value="Lots of fixes" />
   </component>
 </project>

@@ -467,7 +467,8 @@ export class LevelEditor {
         const draw = () => {
           const c = preview.getContext('2d')!, [w, h] = FIRECRACKERS.cell;
           c.imageSmoothingEnabled = false;
-          c.drawImage(FIRECRACKER_SHEET, 0, FIRECRACKERS.sprites.firecracker.row * h, w, h, 8, -8, w, h);
+          c.drawImage(FIRECRACKER_SHEET, 0, FIRECRACKERS.sprites.firecracker.row * h, w, h,
+            (preview.width - w) / 2, preview.height - h, w, h);
         };
         if (FIRECRACKER_SHEET.complete && FIRECRACKER_SHEET.naturalWidth) draw();
         else FIRECRACKER_SHEET.addEventListener('load', draw, { once: true });

@@ -116,6 +116,11 @@ export class AudioEngine {
     return this.ctx.currentTime - this.t0 - (this.ctx.outputLatency || 0) + this.syncOffset;
   }
 
+  /** Duration of the loaded soundtrack, or null when running on the fallback clock. */
+  duration(): number | null {
+    return this.song?.duration ?? null;
+  }
+
   pause(): void {
     this.pausedAt = this.time();
     if (this.ctx) void this.ctx.suspend();

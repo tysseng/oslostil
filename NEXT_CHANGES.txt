@@ -2,14 +2,9 @@ Remove "Ticket" text when picking up a ticket
 
 USe the other firecracker for static version?
 
-Boss kill effect
-
 More plingy sounds
 
 A list of what gives what points, a graphic screen
-
-Next:
-- Entur tavla på Sandvika stasjon
 
 Asset fixes:
 - Better card terminal

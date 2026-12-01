@@ -13,7 +13,7 @@ import { RAINBOW_BOOST_LABEL_DURATION, machinePosition, ribbonContact, seekRainb
 import { EXIT_HOUSE_ROOF, VALKYRIEN_FLOOR, belowSurface, clampStationY, enterValkyrien, playerFloor, resolveValkyrien, routeControlsPlayer } from './valkyrien';
 import { updateGhosts } from './ghosts';
 import { updateVice } from './vice';
-import { ACTORS, ACTOR_MONSTER, KAOS_END, KAOS_START, MONSTER_HP, monsterPose } from './kaos';
+import { ACTORS, ACTOR_MONSTER, KAOS_END, KAOS_PARALLAX, KAOS_START, MONSTER_HP, monsterPose } from './kaos';
 import { MACHINE_HEIGHT, MACHINE_WIDTH, RAINBOW_T0, RAINBOW_T1, STATION_VX, VICTORIA_WAKE_T, WAKE_HOPS, bossVisible, bossX, isNinja, machineCenter, platformMachines, scrollAt, sectionAt, subwayTaggerX } from './timeline';
 import { advanceBossDeath, createBossDeath } from './kaostrikken-death';
 
@@ -236,10 +236,11 @@ export class Game {
     this.audio.sfx('star');
   }
 
-  private consumeProjectile(star: Star): void {
+  private consumeProjectile(star: Star, parallax?: number): void {
     star.gone = true;
     if (star.firecracker) {
-      this.s.firecrackerBlasts.push({ x: star.x, y: star.y, age: 0 });
+      const speed = belowSurface(this.s) ? 145 : sectionAt(this.s.lastT).speed;
+      this.s.firecrackerBlasts.push({ x: star.x, y: star.y, vx: -speed, age: 0, parallax });
       this.audio.sfx('hit');
     }
   }
@@ -447,7 +448,10 @@ export class Game {
     s.rainbowBoosts = s.rainbowBoosts.filter(effect => effect.age < RAINBOW_BOOST_LABEL_DURATION);
     for (const pop of s.blobPops) { pop.x -= sectionAt(t).speed * dt; pop.age += dt; }
     s.blobPops = s.blobPops.filter(pop => pop.age < BLOB_POP.frames / BLOB_POP.fps);
-    for (const blast of s.firecrackerBlasts) { blast.x -= s.bgx - prevBgx; blast.age += dt; }
+    for (const blast of s.firecrackerBlasts) {
+      blast.x += blast.parallax === undefined ? blast.vx * dt : -(s.bgx - prevBgx) * blast.parallax;
+      blast.age += dt;
+    }
     const explosion = firecrackersJson.sprites.firecracker_blow;
     s.firecrackerBlasts = s.firecrackerBlasts.filter(blast => blast.age < explosion.frames / explosion.fps);
     this.syncToast = Math.max(0, this.syncToast - dt);
@@ -809,7 +813,7 @@ export class Game {
           st.x = previousX + st.vx * dt * target.hit;
           st.y = previousY + st.vy * dt * target.hit;
         }
-        this.consumeProjectile(st);
+        this.consumeProjectile(st, KAOS_PARALLAX);
         const monster = s.monsters[target.actor] ??= { hp: MONSTER_HP };
         monster.hp = Math.max(0, monster.hp - (st.firecracker ? firecrackersJson.boss_damage : 1));
         monster.hitAt = t;

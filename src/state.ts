@@ -39,7 +39,7 @@ export interface Enemy extends ScheduledEvent {
 }
 
 export interface Star { x: number; y: number; vx: number; vy: number; a: number; ninja: boolean; firecracker?: boolean; gone?: boolean }
-export interface FirecrackerBlast { x: number; y: number; age: number }
+export interface FirecrackerBlast { x: number; y: number; vx: number; age: number; parallax?: number }
 export interface GumBubble { x: number; y: number; bornAt: number; poppedAt?: number; popX?: number; popY?: number }
 export interface Particle { x: number; y: number; vx: number; vy: number; life: number; c: string }
 export interface Pop { x: number; y: number; txt: string; life: number; c: string }
@@ -148,13 +148,13 @@ export interface GameState {
 
 const isNearNeonScenery = (e: ScheduledEvent): boolean => isNeonLighthouse(e.type) || e.type === 'neon_trafikanten';
 const speedFactor = (e: ScheduledEvent): number =>
-  e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : isNearNeonScenery(e) ? 0.8 : 1;
+  e.type === 'tram' ? 1.2 : isFillerSkyline(e.type) ? 0.1 : isSkyline(e.type) ? 0.15 : isDealership(e.type) || isHighrise(e.type) ? 0.35 : isNeonLighthouse(e.type) ? 0.9 : isNearNeonScenery(e) ? 0.8 : 1;
 export const authoredEventSpeed = (e: ScheduledEvent): number => {
   const speed = sectionAt(e.arr).speed + TYPES[e.type].own;
   if ((isHighrise(e.type) && e.rel === speed * 0.6) || (isDealership(e.type) && e.rel === speed * 0.75)) return speed * 0.35;
   // Older editor placements saved the foreground section speed, even when arrival falls in another section.
   if (isNearNeonScenery(e) && (e.y ?? 0) >= 0 && e.rel !== undefined
-    && SECTIONS.some(section => e.rel === section.speed + TYPES[e.type].own)) return e.rel * 0.8;
+    && SECTIONS.some(section => e.rel === section.speed + TYPES[e.type].own)) return e.rel * (isNeonLighthouse(e.type) ? 0.9 : 0.8);
   return e.rel ?? speed * speedFactor(e);
 };
 export const eventSpeed = (e: ScheduledEvent): number => {

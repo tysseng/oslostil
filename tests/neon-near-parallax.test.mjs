@@ -16,20 +16,22 @@ for (const kind of ['neon_trafikanten', 'neon_lighthouse']) {
   test(`${kind} moves and sorts between HQ and foreground`, () => {
     const t = 70, event = { type: kind, arr: t };
     const speed = sectionAt(t).speed;
-    assert.equal(eventSpeed(event), speed * 0.8);
+    const factor = kind === 'neon_lighthouse' ? 0.9 : 0.8;
+    assert.equal(eventSpeed(event), speed * factor);
     assert.ok(itemLayer('neon_highrise_1') < itemLayer(kind));
-    assert.ok(itemLayer(kind) < itemLayer('neon_bench'));
+    if (kind === 'neon_lighthouse') assert.equal(itemLayer(kind), 2);
+    else assert.ok(itemLayer(kind) < itemLayer('neon_bench'));
     event.arr = eventArrival(event, t, 200);
     const enemy = createEnemy(event);
     assert.ok(Math.abs(enemyX(enemy, t) - 200) < 1e-8);
-    assert.ok(Math.abs(enemyX(enemy, t + 1) - (200 - speed * 0.8)) < 1e-8);
-    assert.equal(eventSpeed(parseLevel(JSON.parse(JSON.stringify([event])))[0]), speed * 0.8);
+    assert.ok(Math.abs(enemyX(enemy, t + 1) - (200 - speed * factor)) < 1e-8);
+    assert.equal(eventSpeed(parseLevel(JSON.parse(JSON.stringify([event])))[0]), speed * factor);
   });
 
   test(`${kind} updates legacy saved foreground speeds without changing custom speeds`, () => {
     for (const section of SECTIONS) {
       const event = { type: kind, arr: 70, y: 0, rel: section.speed };
-      assert.equal(authoredEventSpeed(event), section.speed * 0.8);
+      assert.equal(authoredEventSpeed(event), section.speed * (kind === 'neon_lighthouse' ? 0.9 : 0.8));
     }
     assert.equal(authoredEventSpeed({ type: kind, arr: 70, rel: 123 }), 123);
     assert.equal(authoredEventSpeed({ type: kind, arr: 70, y: -1, rel: 145 }), 145);

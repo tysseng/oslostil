@@ -10,11 +10,11 @@
   firecracker_blow   the explosion, 8 frames at 16 fps (once): white flash → orange burst with spikes
                      → shreds of red paper and gold sparks flying out → grey smoke that thins out
 
-Sheet assets/sprites/firecrackers.png, cells 48 × 48, one kind per row, one column per frame, every
-row bottom-centred on the same point (base on the bottom row, centre x = 24), so the blast stands
-where the cracker lay. firecrackers-light.png: same grid, a smooth glow for the lit fuse and the
+Sheet assets/sprites/firecrackers.png, cells 64 × 64, one kind per row, one column per frame.
+Resting crackers are bottom-centred; the blast is centred in its cell so its burst, debris and
+glow have room on every side. firecrackers-light.png: same grid, a smooth glow for the lit fuse and the
 blast (draw with `screen` after the sprite). firecrackers.json:
-{cell: [48, 48], sprites: {name: {row, frames, fps, w, h, loop, light}}}; `blast` gives the blast
+{cell: [64, 64], sprites: {name: {row, frames, fps, w, h, loop, light}}}; `blast` gives the blast
 centre in the cell; `boss_damage` 3 = triple damage on Kaos-trikken. Girl scale: the cracker is 19 × 17 px incl. the wavy fuse (Joakim, 1 Dec: one cracker, diagonal).
 Usage: python3 tools/sprites/firecrackers.py
 """
@@ -37,9 +37,10 @@ RAMP.update({
 })
 FIRE = R('#fffbe0', '#fff07a', '#ffc23a', '#ff8a1e', '#e8481a', '#9a1e12')   # hot → cool
 SMOKE = R('#e4e2e6', '#bdbbc4', '#94929e', '#6c6a78')
-CELL = 48
+CELL = 64
 FUSE_TIP = (0, 0)   # set when the cracker is drawn
-CX, BASE = 24, 47
+CX, BASE = CELL // 2, CELL - 1
+BLAST_Y = CELL // 2
 
 
 def cracker(cv, x0, y0, x1, y1):
@@ -107,7 +108,7 @@ def firecracker(lit=None):
 def blast(f):
     """Explosion frame f (0–7), centred at (CX, BC)."""
     cv = Canvas(CELL, CELL)
-    BC = BASE - 9
+    BC = BLAST_Y
     r = random.Random(100 + f)
     rr = random.Random(7)                                    # fixed directions for spikes/shreds
     if f <= 4:                                               # fireball with spikes
@@ -170,7 +171,7 @@ def blast(f):
 
 
 def blast_light(f):
-    BC = BASE - 9
+    BC = BLAST_Y
     s = [1.0, 1.0, 0.85, 0.6, 0.35, 0.18, 0.08, 0.0][f]
     rad = [10, 16, 20, 22, 22, 22, 22, 22][f]
     A = [[0.0] * CELL for _ in range(CELL)]
@@ -182,7 +183,7 @@ def blast_light(f):
 
 
 THROW_FR = 8
-SPIN_C = (CX, 24)                                         # throw frames spin round the cell centre
+SPIN_C = (CX, CELL // 2)                                   # throw frames spin round the cell centre
 
 
 def firecracker_throw(f):
@@ -260,7 +261,7 @@ def build(root):
         w = max(b[2] for b in boxes) - min(b[0] for b in boxes)
         h = max(b[3] for b in boxes) - min(b[1] for b in boxes)
         sprites[name] = {'row': row, 'frames': n, 'fps': fps, 'w': w, 'h': h, 'loop': loop, 'light': lf is not None}
-    meta = {'cell': [CELL, CELL], 'blast': [CX, BASE - 9], 'spin': list(SPIN_C), 'boss_damage': BOSS_DAMAGE,
+    meta = {'cell': [CELL, CELL], 'blast': [CX, BLAST_Y], 'spin': list(SPIN_C), 'boss_damage': BOSS_DAMAGE,
             'sprites': sprites}
     sheet.save(root / 'firecrackers.png')
     light.save(root / 'firecrackers-light.png')

@@ -47,7 +47,7 @@ export const STATION_ASSETS = stationAssetsJson;
 export type StationAssetKind = keyof typeof STATION_ASSETS;
 export const isStationAsset = (kind: EnemyKind): kind is StationAssetKind => Object.hasOwn(STATION_ASSETS, kind);
 export const isWallPoster = (kind: EnemyKind): boolean => isStationAsset(kind) && STATION_ASSETS[kind].wall;
-export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : kind === 'burning_tram' ? -1.5 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : isNeonLighthouse(kind) || kind === 'neon_trafikanten' ? -0.5 : kind === 'tram' || isFlame(kind) ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
+export const itemLayer = (kind: EnemyKind): number => isFillerSkyline(kind) ? -4 : isSkyline(kind) ? -3 : isWallPoster(kind) ? -2 : kind === 'burning_tram' ? -1.5 : isTree(kind) ? -1 : isHighrise(kind) || isDealership(kind) ? -0.75 : isNeonLighthouse(kind) ? 2 : kind === 'neon_trafikanten' ? -0.5 : kind === 'tram' || isFlame(kind) ? 1 : isStationAsset(kind) || isNeonCar(kind) || isNeonStreetProp(kind) || isProp(kind) || isLamp(kind) || kind === 'board_broken' || kind === 'tomato_train' ? 0 : 2;
 export const BROKEN_BOARD = boardJson;
 export const BLOB_HOP = sheetJson.blob_hop;
 export const GHOST = ghostJson;

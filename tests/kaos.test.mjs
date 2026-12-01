@@ -27,7 +27,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 after(() => server.close());
 const { BEAT, GROUND, barT } = await server.ssrLoadModule('/src/config.ts');
 const { scrollAt } = await server.ssrLoadModule('/src/timeline.ts');
-const { ACTORS, ACTOR_MONSTER, KAOS_START, KAOS_END, SINK, SINK_DURATION, cellRect, climbingPose, collapseAt, damageAt, fallingFeet, hitsThrough, monsterPose } = await server.ssrLoadModule('/src/kaos.ts');
+const { ACTORS, ACTOR_MONSTER, KAOS_PARALLAX, KAOS_START, KAOS_END, SINK, SINK_DURATION, cellRect, climbingPose, collapseAt, damageAt, fallingFeet, hitsThrough, monsterPose } = await server.ssrLoadModule('/src/kaos.ts');
 const { MONSTER_STATS } = await server.ssrLoadModule('/src/asset-stats.ts');
 const { drawKaos, drawKaosDust } = await server.ssrLoadModule('/src/render/kaos.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
@@ -211,6 +211,30 @@ test('a firecracker deals triple damage to rampage monsters', () => {
   assert.equal(game.s.monsters.wolf.hp, 0);
   assert.equal(game.s.monsters.wolf.defeatedAt, t);
   assert.equal(game.s.kills, 1);
+});
+
+test('rampage firecracker impacts scroll with the building layer, even after a kill', () => {
+  for (const hp of [4, 3]) {
+    const { t, scroll, x, y } = encounter('wolf');
+    const game = gameAt(t, scroll);
+    game.s.monsters.wolf = { hp };
+    game.s.stars = [star(x, y, 300, 0, true)];
+    game.update(t, 0);
+    const blast = game.s.firecrackerBlasts[0];
+    assert.ok(blast);
+    assert.equal(game.s.monsters.wolf.hp, hp - 3);
+    const initialX = blast.x, initialY = blast.y, initialScroll = game.s.bgx;
+    const initialPose = monsterPose('wolf', t, initialScroll);
+    const dt = 0.1, next = t + dt;
+    game.update(next, dt);
+    const scrollDelta = game.s.bgx - initialScroll;
+    assert.ok(Math.abs(blast.x - (initialX - scrollDelta * KAOS_PARALLAX)) < 1e-8);
+    assert.ok(Math.abs((blast.x - initialX) - (monsterPose('wolf', next, game.s.bgx).x - initialPose.x)) <= 1);
+    assert.equal(blast.y, initialY);
+    assert.equal(blast.age, dt);
+    game.update(next + 0.5, 0.5);
+    assert.equal(game.s.firecrackerBlasts.length, 0);
+  }
 });
 
 test('monster kill points are configurable and the award popup shows the actual score', () => {

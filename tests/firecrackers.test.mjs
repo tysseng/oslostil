@@ -32,9 +32,9 @@ globalThis.Image = class { complete = false; naturalWidth = 0; };
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
 const { Game } = await server.ssrLoadModule('/src/game.ts');
-const { createEnemy, eventArrival } = await server.ssrLoadModule('/src/state.ts');
-const { GROUND, PX, BAR } = await server.ssrLoadModule('/src/config.ts');
-const { BOSS_AT, bossX } = await server.ssrLoadModule('/src/timeline.ts');
+const { createEnemy, enemyX, eventArrival } = await server.ssrLoadModule('/src/state.ts');
+const { GROUND, PX, BAR, barT } = await server.ssrLoadModule('/src/config.ts');
+const { BOSS_AT, bossX, sectionAt } = await server.ssrLoadModule('/src/timeline.ts');
 const { ASSET_KINDS, ASSET_STATS, assetGroup } = await server.ssrLoadModule('/src/asset-stats.ts');
 const { parseLevel } = await server.ssrLoadModule('/src/level.ts');
 const { FIRECRACKERS, FIRECRACKER_SHEET, FIRECRACKER_LIGHT_SHEET, drawFirecracker } = await server.ssrLoadModule('/src/firecrackers.ts');
@@ -98,7 +98,7 @@ test('editor placement survives saving, renders the pickup, and HUD shows fireab
   labels.length = 0;
   drawGame(game, 5, false);
   assert.ok(labels.some(({ label, y }) => label === 'V ×2' && y < 14));
-  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET && call.args.at(-1) === 24));
+  assert.ok(calls.some(call => call.image === FIRECRACKER_SHEET && call.args.at(-1) === FIRECRACKERS.cell[1] / 2));
 });
 
 test('V/L fire one cracker without ticket ammo, respect cooldown and reset on seek', () => {
@@ -169,12 +169,33 @@ test('Kaos-trikken takes exactly three normal shots of damage per firecracker', 
   assert.equal(game.s.score - score, 30);
 });
 
+test('explosions keep pace with foreground objects across a section speed change', () => {
+  const boundary = barT(34);
+  const t = boundary - 0.1, dt = 0.2;
+  assert.notEqual(sectionAt(t).speed, sectionAt(t + dt).speed);
+  const game = gameAt(t);
+  const event = { type: 'bot', arr: t, y: 0 };
+  game.s.enemies = [createEnemy(event)];
+  const foreground = createEnemy({ type: 'firecracker', arr: t, y: 0 });
+  game.s.stars = [projectile(PX, GROUND - 10)];
+  game.update(t, 0);
+  const blast = game.s.firecrackerBlasts[0];
+  assert.ok(blast);
+  const offset = blast.x - enemyX(foreground, t);
+  const y = blast.y;
+  game.update(t + dt, dt);
+  assert.ok(Math.abs(blast.x - enemyX(foreground, t + dt) - offset) < 1e-8);
+  assert.equal(blast.y, y);
+  assert.equal(blast.age, dt);
+});
+
 test('thrown and explosion frames use sprite anchors and matching screen-blended lights', () => {
   for (const [kind, anchor] of [['firecracker_throw', FIRECRACKERS.spin], ['firecracker_blow', FIRECRACKERS.blast]]) {
     calls.length = 0;
     drawFirecracker(kind, 100, 80, 3 / 16);
     const row = FIRECRACKERS.sprites[kind].row;
-    const args = [3 * 48, row * 48, 48, 48, 100 - anchor[0], 80 - anchor[1], 48, 48];
+    const [w, h] = FIRECRACKERS.cell;
+    const args = [3 * w, row * h, w, h, 100 - anchor[0], 80 - anchor[1], w, h];
     assert.deepEqual(calls, [
       { image: FIRECRACKER_SHEET, args, blend: 'source-over' },
       { image: FIRECRACKER_LIGHT_SHEET, args, blend: 'screen' },
