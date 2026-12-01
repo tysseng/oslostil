@@ -1,0 +1,50 @@
+{
+ "cell": [
+  32,
+  32
+ ],
+ "mouth": [
+  24,
+  16
+ ],
+ "child_mouth": {
+  "idle0": [
+   14,
+   16
+  ],
+  "idle1": [
+   14,
+   17
+  ]
+ },
+ "centre": [
+  16,
+  16
+ ],
+ "sprites": {
+  "gum_blow": {
+   "row": 0,
+   "frames": 6,
+   "fps": 8,
+   "w": 17,
+   "h": 16,
+   "loop": false
+  },
+  "gum_float": {
+   "row": 1,
+   "frames": 4,
+   "fps": 6,
+   "w": 18,
+   "h": 16,
+   "loop": true
+  },
+  "gum_pop": {
+   "row": 2,
+   "frames": 5,
+   "fps": 16,
+   "w": 28,
+   "h": 26,
+   "loop": false
+  }
+ }
+}

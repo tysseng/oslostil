@@ -551,13 +551,15 @@ if __name__ == '__main__':
     import oslo_props
     import glitch_props
     import boards
+    import flexus
+    import hanging_signs
     # (name, frames, fps, top, light image) for every prop; Tokyoslo props come from tokyo_props.py
     entries = []
     for name, fn in PROPS:
         cv = fn()
         full = cv.image()
         entries.append((name, [full], 1, None, LIGHTS[name](full.width, full.height) if name in LIGHTS else None))
-    for name, fn, fps, top, lf in tokyo_props.TOKYO + oslo_props.OSLO + glitch_props.GLITCH + boards.BOARDS:
+    for name, fn, fps, top, lf in tokyo_props.TOKYO + oslo_props.OSLO + glitch_props.GLITCH + boards.BOARDS + flexus.TOMB + hanging_signs.SIGNS:
         frames = []
         for cv in fn():
             im = cv.image()

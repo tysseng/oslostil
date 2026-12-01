@@ -214,6 +214,11 @@ export class Game {
 
   private collectHealth(kind: PowerupKind, x: number, y: number): void {
     const s = this.s, previousHp = s.hp, stats = ASSET_STATS[kind];
+    if (kind === 'flexus') {
+      s.score += stats.points;
+      s.pops.push({ x, y: y - 8, txt: `+${stats.points}`, life: 0.8, c: '#fff2b0' });
+      return;
+    }
     if (previousHp >= PLAYER_MAX_HP) s.score += stats.points;
     else s.hp = kind === 'neon_heart' && nearBeat(s.lastT) ? PLAYER_MAX_HP
       : Math.min(PLAYER_MAX_HP, previousHp + stats.healing);

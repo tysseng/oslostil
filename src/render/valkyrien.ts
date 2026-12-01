@@ -344,14 +344,6 @@ export function drawValkyrienDarkness(t: number, drawWindowOccluders: () => void
   ctx.restore();
 }
 
-function polygon(points: [number, number][], color: string): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.closePath();
-  ctx.fill();
-}
-
 export function drawUndergroundFill(x = 0, y = GROUND, width = W, height = VALKYRIEN_DEPTH + 30): void {
   const gradient = ctx.createLinearGradient(0, GROUND, 0, H);
   gradient.addColorStop(0, '#0a2e33');
@@ -428,7 +420,9 @@ export function drawValkyrien(t: number, minX = 0, maxX = W, drawWallItems?: () 
   ctx.beginPath();
   ctx.rect(bottom, VALKYRIEN_CEILING, STAIRS_WIDTH + 10, VALKYRIEN_HEIGHT + 6);
   ctx.clip();
-  polygon([[bottom, VALKYRIEN_FLOOR], [exit, GROUND], [exit, GROUND + 6], [bottom, VALKYRIEN_FLOOR + 6]], '#73787b');
+  for (let x = 0; x < STAIRS_WIDTH; x++) {
+    R(bottom + x, VALKYRIEN_FLOOR - VALKYRIEN_DEPTH * x / STAIRS_WIDTH, 1, 6, '#73787b');
+  }
   for (let i = 0; i < 20; i++) {
     const u = i / 20;
     R(bottom + STAIRS_WIDTH * u, VALKYRIEN_FLOOR - VALKYRIEN_DEPTH * u, STAIRS_WIDTH / 20, 2, '#c2c5c4');
@@ -438,8 +432,9 @@ export function drawValkyrien(t: number, minX = 0, maxX = W, drawWallItems?: () 
   ctx.beginPath();
   ctx.rect(entry, VALKYRIEN_CEILING, STAIRS_WIDTH, VALKYRIEN_HEIGHT + 6);
   ctx.clip();
-  polygon([[entry, GROUND], [entry + STAIRS_WIDTH, VALKYRIEN_FLOOR],
-    [entry + STAIRS_WIDTH, VALKYRIEN_FLOOR + 6], [entry, GROUND + 6]], '#73787b');
+  for (let x = 0; x < STAIRS_WIDTH; x++) {
+    R(entry + x, GROUND + VALKYRIEN_DEPTH * x / STAIRS_WIDTH, 1, 6, '#73787b');
+  }
   for (let i = 0; i < 20; i++) {
     const u = i / 20;
     R(entry + STAIRS_WIDTH * u, GROUND + VALKYRIEN_DEPTH * u, STAIRS_WIDTH / 20, 2, '#c2c5c4');
@@ -458,22 +453,65 @@ export function drawValkyrien(t: number, minX = 0, maxX = W, drawWallItems?: () 
   }
 }
 
+const balustrades: Partial<Record<'entry' | 'exit', HTMLCanvasElement>> = {};
+
+function balustrade(side: 'entry' | 'exit'): HTMLCanvasElement {
+  const cached = balustrades[side];
+  if (cached) return cached;
+  const cap = side === 'entry' ? 50 : 45;
+  const bitmap = document.createElement('canvas');
+  bitmap.width = STAIRS_WIDTH + cap;
+  bitmap.height = VALKYRIEN_HEIGHT + 6;
+  const c = bitmap.getContext('2d')!;
+  const rampLeft = side === 'entry' ? cap : 0;
+  const topAt = (x: number): number => {
+    const progress = x / STAIRS_WIDTH;
+    return (side === 'entry' ? GROUND + VALKYRIEN_DEPTH * progress
+      : VALKYRIEN_FLOOR - VALKYRIEN_DEPTH * progress) - 12 - VALKYRIEN_CEILING;
+  };
+  c.fillStyle = '#93989a';
+  c.fillRect(side === 'entry' ? 0 : STAIRS_WIDTH, 0, cap, bitmap.height);
+  for (let x = 0; x < STAIRS_WIDTH; x++) {
+    const top = Math.max(0, Math.round(topAt(x)));
+    c.fillRect(rampLeft + x, top, 1, Math.max(0, bitmap.height - top));
+  }
+  c.globalCompositeOperation = 'source-atop';
+  for (let panel = 4; panel < STAIRS_WIDTH - 4; panel += 27) {
+    for (let x = 0; x < 24; x++) {
+      const y = Math.round(topAt(panel + x)) + 4;
+      c.fillStyle = '#707577';
+      c.fillRect(rampLeft + panel + x, y, 1, 11);
+      if (x > 0 && x < 23) {
+        c.fillStyle = '#93989a';
+        c.fillRect(rampLeft + panel + x, y + 1, 1, 9);
+        c.fillStyle = '#b2b7b6';
+        c.fillRect(rampLeft + panel + x, y + 1, 1, x === 1 ? 9 : 1);
+      }
+    }
+  }
+  c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#d1d3d2';
+  for (let x = 0; x < STAIRS_WIDTH; x++) {
+    c.fillRect(rampLeft + x, Math.round(topAt(x) - 1.5), 1, 3);
+  }
+  balustrades[side] = bitmap;
+  return bitmap;
+}
+
 export function drawValkyrienBalustrade(t: number, minX = 0, maxX = W): void {
-  const top = exitX(t), bottom = top - STAIRS_WIDTH;
-  const entry = stationEntryX(t), landing = platformStartX(t);
+  const top = exitX(t), entry = stationEntryX(t);
   if (top + 45 < minX || entry - 50 > maxX) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(minX, VALKYRIEN_CEILING, maxX - minX, VALKYRIEN_HEIGHT + 6);
   ctx.clip();
-  ctx.fillStyle = '#93989a';
-  ctx.beginPath();
-  stairSilhouette(t);
-  ctx.fill();
-  ctx.strokeStyle = '#d1d3d2';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(bottom, VALKYRIEN_FLOOR - 12); ctx.lineTo(top, GROUND - 12); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(entry, GROUND - 12); ctx.lineTo(landing, VALKYRIEN_FLOOR - 12); ctx.stroke();
+  ctx.imageSmoothingEnabled = false;
+  if (entry + STAIRS_WIDTH >= minX && entry - 50 <= maxX) {
+    ctx.drawImage(balustrade('entry'), Math.round(entry - 50), VALKYRIEN_CEILING);
+  }
+  if (top + 45 >= minX && top - STAIRS_WIDTH <= maxX) {
+    ctx.drawImage(balustrade('exit'), Math.round(top - STAIRS_WIDTH), VALKYRIEN_CEILING);
+  }
   ctx.restore();
 }
 

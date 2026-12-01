@@ -1,0 +1,20 @@
+{
+ "file": "neon-lighthouse.png",
+ "w": 36,
+ "h": 84,
+ "top": 0,
+ "pad": 16,
+ "light": "neon-lighthouse-light.png",
+ "lamp": [
+  18.0,
+  20.0
+ ],
+ "beam": {
+  "file": "neon-lighthouse-beam.png",
+  "w": 240,
+  "h": 40,
+  "frames": 8,
+  "fps": 6,
+  "blend": "screen"
+ }
+}

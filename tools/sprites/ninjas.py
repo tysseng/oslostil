@@ -34,6 +34,13 @@ COLS = ['idle0', 'idle1', 'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'crouc
 ANIMS = {'idle': [0, 1], 'run': [2, 3, 4, 5, 6, 7], 'crouch': [8], 'jumpUp': [9], 'jumpDown': [10],
          'attack': [11, 12, 13]}
 FPS = {'idle': 3, 'run': 12, 'attack': 10}
+# Fencing (Joakim, 1 Dec): extra columns after the 14 above, for the approach (thugs keep COLS only)
+#  14–17 fence0…3  advancing in an en-garde stance, blade point forward-up, back arm raised; loop
+#  18 feint (a short thrust)   19 parry (blade up in front)
+# The Shadow ninja holds a short blade for these (its other frames stay star-throwing).
+FENCE_COLS = ['fence0', 'fence1', 'fence2', 'fence3', 'feint', 'parry']
+FENCE_ANIMS = {'fence': [14, 15, 16, 17], 'feint': [18], 'parry': [19]}
+FENCE_FPS = {'fence': 8}
 
 R = lambda *c: [rgb(x) for x in c]
 RAMP.update({
@@ -113,6 +120,19 @@ def pose(col):
     elif col == 'jumpDown':
         P.update(legF=((-5, 25), (-7, 29)), legB=((4, 25), (6, 28)),
                  armF=((-6, 16), (-8, 15)), armB=((5, 16), (7, 15)), scarf=1)
+    elif col.startswith('fence'):
+        i = int(col[5:])
+        legF = [((-5, 26), (-8, 30)), ((-6, 25), (-9, 28)), ((-6, 26), (-9, 30)), ((-5, 26), (-8, 30))][i]
+        legB = [((4, 26), (6, 30)), ((4, 26), (6, 30)), ((2, 26), (3, 29)), ((3, 26), (5, 30))][i]
+        hy = [16, 15, 16, 17][i]                             # the blade tip circles a little
+        P.update(lean=-1, bob=[0, -1, 0, 0][i], legF=legF, legB=legB,
+                 armF=((-6, 16), (-9, hy)), armB=((5, 14), (6, 11)), wep='guard', scarf=i % 3)
+    elif col == 'feint':
+        P.update(lean=-2, legF=((-7, 26), (-10, 30)), legB=((4, 26), (6, 30)),
+                 armF=((-8, 17), (-12, 17)), armB=((5, 15), (7, 13)), wep='thrust', scarf=2)
+    elif col == 'parry':
+        P.update(lean=0, legF=((-4, 26), (-6, 30)), legB=((4, 26), (6, 30)),
+                 armF=((-5, 16), (-6, 14)), armB=((5, 15), (6, 12)), wep='parry', scarf=1)
     elif col == 'atk0':
         P.update(lean=1, legF=((-4, 26), (-6, 30)), legB=((3, 26), (4, 30)),
                  armF=((-2, 16), (2, 14)), armB=((4, 16), (6, 14)), wep='wind')
@@ -178,6 +198,8 @@ def draw(kind, col):
     # weapon behind the body (wind-up / rest on the back)
     def weapon(stage, hand):
         w = K['weapon']
+        if w == 'star' and stage in ('guard', 'thrust', 'parry'):
+            w = 'short'
         if w == 'star':
             if stage in ('wind', 'strike'):
                 hx, hy = round(hand[0]), round(hand[1])
@@ -195,6 +217,12 @@ def draw(kind, col):
             d = (0.75, -0.65)
         elif stage == 'strike':      # straight forward
             d = (-1, -0.05)
+        elif stage == 'guard':       # en garde: point forward and up at the girls
+            d = (-0.85, -0.5)
+        elif stage == 'thrust':      # feint: straight out, no streak
+            d = (-1, 0.0)
+        elif stage == 'parry':       # blade up in front of the body
+            d = (-0.3, -0.95)
         else:                        # follow-through, low forward
             d = (-0.8, 0.6)
         # grip (2 px) behind the hand, guard, then the blade
@@ -302,11 +330,12 @@ ORDER = ['ninja', 'ninja_oni', 'ninja_kasa']
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[2] / 'assets' / 'sprites'
-    sheet = Image.new('RGBA', (CELL_W * len(COLS), CELL_H * len(ORDER)), (0, 0, 0, 0))
+    ALL = COLS + FENCE_COLS
+    sheet = Image.new('RGBA', (CELL_W * len(ALL), CELL_H * len(ORDER)), (0, 0, 0, 0))
     kinds = {}
     for row, kind in enumerate(ORDER):
         boxes = []
-        for c, col in enumerate(COLS):
+        for c, col in enumerate(ALL):
             im = draw(kind, col).image()
             sheet.alpha_composite(im, (c * CELL_W, row * CELL_H))
             if col.startswith('run'):
@@ -314,6 +343,6 @@ if __name__ == '__main__':
         x0 = min(b[0] for b in boxes); x1 = max(b[2] for b in boxes); y0 = min(b[1] for b in boxes)
         kinds[kind] = {'row': row, 'w': min(x1 - x0, 18), 'h': CELL_H - y0}
     sheet.save(root / 'ninjas.png')
-    meta = {'cell': [CELL_W, CELL_H], 'anims': ANIMS, 'fps': FPS, 'kinds': kinds}
+    meta = {'cell': [CELL_W, CELL_H], 'anims': {**ANIMS, **FENCE_ANIMS}, 'fps': {**FPS, **FENCE_FPS}, 'kinds': kinds}
     (root / 'ninjas.json').write_text(json.dumps(meta, indent=1) + '\n')
     print('wrote', root / 'ninjas.png', sheet.size, kinds)

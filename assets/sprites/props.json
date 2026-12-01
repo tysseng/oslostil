@@ -190,5 +190,21 @@
   "w": 54,
   "h": 46,
   "top": 45
+ },
+ "tomb_flexus": {
+  "row": 24,
+  "frames": 1,
+  "fps": 1,
+  "w": 37,
+  "h": 32,
+  "top": 32
+ },
+ "sign_next_train": {
+  "row": 25,
+  "frames": 1,
+  "fps": 1,
+  "w": 53,
+  "h": 29,
+  "top": 0
  }
 }

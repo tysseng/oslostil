@@ -1,5 +1,4 @@
 Remove "Ticket" text when picking up a ticket
-
 Red subway pixel improvements
 
 Boss kill effect

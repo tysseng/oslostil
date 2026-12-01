@@ -7,6 +7,7 @@ clearly at 1:1: 13–20 px against the girls' 30 px (Joakim: 66 % of the first, 
   bun         British Oslo: a «skolebolle» – sweet bun, white icing ring, custard middle, coconut; sparkles
   nigiri      Tokyoslo: salmon nigiri, a draped slice of salmon on rice (+2); sparkles
   bubble_tea  Tokyoslo: a clear cup of milk tea, tapioca pearls, domed lid, fat pink straw (+1); pearls drift
+  flexus      the spinning Flexus card-reader logo (drawn in flexus.py), 8 frames, hearts 0
 
 Sheet assets/sprites/powerups.png: one row per power-up, 4 frames each, cells 32 × 32, bottom-centred
 (base on the bottom row, centre on x = 16). powerups-light.png: the same grid, a glow for every frame.
@@ -18,6 +19,7 @@ import math
 from pathlib import Path
 from PIL import Image
 from props import Canvas, RAMP, rgb, mix, field_image
+from flexus import flexus_coin, FRAMES_COIN
 
 CELL = 32
 R = lambda *c: [rgb(x) for x in c]
@@ -228,17 +230,20 @@ ITEMS = [  # name, draw(frame), fps, hearts, light(w, h, frame) or None
     ('bun', bun, 6, 1, None),
     ('nigiri', nigiri, 6, 2, None),
     ('bubble_tea', bubble_tea, 6, 1, None),
+    ('flexus', flexus_coin, 12, 0, None),
 ]
 FRAMES = 4
+NFRAMES = {'flexus': FRAMES_COIN}   # rows with another frame count than FRAMES
 
 
 def main():
     root = Path(__file__).resolve().parents[2] / 'assets' / 'sprites'
-    sheet = Image.new('RGBA', (CELL * FRAMES, CELL * len(ITEMS)), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (CELL * max([FRAMES, *NFRAMES.values()]), CELL * len(ITEMS)), (0, 0, 0, 0))
     light = Image.new('RGBA', sheet.size, (0, 0, 0, 0))
     meta = {}
     for row, (name, fn, fps, hearts, lf) in enumerate(ITEMS):
-        ims = [fn(f).image() for f in range(FRAMES)]
+        n = NFRAMES.get(name, FRAMES)
+        ims = [fn(f).image() for f in range(n)]
         boxes = [im.getbbox() for im in ims]
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         w, h = box[2] - box[0], box[3] - box[1]
@@ -248,7 +253,7 @@ def main():
             if lf:
                 A, col = lf(CELL, CELL, c, CELL / 2, CELL - h / 2)     # glow on the whole cell, centred on the item
                 light.alpha_composite(field_image(A, col, blur=1.8), (c * CELL, row * CELL))
-        meta[name] = {'row': row, 'frames': FRAMES, 'fps': fps, 'w': w, 'h': h, 'hearts': hearts}
+        meta[name] = {'row': row, 'frames': n, 'fps': fps, 'w': w, 'h': h, 'hearts': hearts}
     sheet.save(root / 'powerups.png')
     light.save(root / 'powerups-light.png')
     (root / 'powerups.json').write_text(json.dumps(meta, indent=1) + '\n')

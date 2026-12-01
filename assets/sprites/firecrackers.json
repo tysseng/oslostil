@@ -1,0 +1,39 @@
+{
+ "cell": [
+  48,
+  48
+ ],
+ "blast": [
+  24,
+  38
+ ],
+ "sprites": {
+  "firecracker": {
+   "row": 0,
+   "frames": 1,
+   "fps": 1,
+   "w": 19,
+   "h": 17,
+   "loop": true,
+   "light": false
+  },
+  "firecracker_lit": {
+   "row": 1,
+   "frames": 4,
+   "fps": 16,
+   "w": 23,
+   "h": 22,
+   "loop": true,
+   "light": true
+  },
+  "firecracker_blow": {
+   "row": 2,
+   "frames": 8,
+   "fps": 16,
+   "w": 43,
+   "h": 29,
+   "loop": false,
+   "light": true
+  }
+ }
+}

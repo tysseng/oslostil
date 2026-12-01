@@ -186,6 +186,15 @@ Automat Victoria and the platform machines are seen from the front. They have **
 - **Heights relative to a girl (30 px):** round trash bin ≈ 55 % (17 px), recycling bin > girl (36 px), phone booth between recycling and kiosk (44 px), kiosk ≈ 2 × girl (61 px).
 - No real marks: the kiosk is a generic «KIOSK» (after narvesen 3, colours from the other kiosk photos); the textile bin is plain red with dots for writing, no Red Cross logo.
 
+### Batch of 1 Dec (Joakim)
+
+- **Flexus logo is allowed** (an exception to «no real marks», like the Entur logo): the round logo from the old Flexus card reader, as a spinning pickup the size of the food power-ups (`flexus`, a full circle face-on, not an oval), drawn by hand on an 18 × 18 grid (`tools/sprites/flexus.py`). A tombstone with a curved top and «FLEXUS» in the 3 × 5 font goes under it (`tomb_flexus`, a standable prop).
+- **Firecrackers** («kinaputter», for a later weapon): **one single cracker, drawn diagonally** (not a bundle) with a **curvy, wavy fuse** (a thin 1 px line, no outline); a static frame, a sparking-fuse loop and an explosion (`tools/sprites/firecrackers.py`).
+- **Gum bubble:** the zombie child blows a pink bubble that floats away and bursts when hit (`tools/sprites/gum.py`). It attaches at the child's mouth (`gum.json` `child_mouth`), so the child's sprites stay unchanged.
+- **Sandvika hanging sign** «NEXT TRAIN: / OSLO S»: hangs from the platform roof on two rods, in the departure board's amber dot-matrix style (`tools/sprites/hanging_signs.py`). The 3 × 5 font has no good N, so N is 4 px wide.
+- **Ninja fencing:** extra frames for the approach (`fence` ×4, `feint`, `parry`), appended after the old 14 columns so nothing else moves (`ninjas.py` `FENCE_COLS`). The thugs keep the old 14.
+- **Neon lighthouse** (Dyna fyr, Joakim's photo): neon style, a little taller than the tram shelter (84 vs 68 px), with **cyan light** in the lantern, its glow and the turning beam (`tools/sprites/neon_lighthouse.py`).
+
 ### Glitch level (Joakim, 24 Nov)
 
 - In level 2 Automat Victoria goes rainbow (Joakim, 24 Nov): she flies free on a rubber band tied to the player, trailing a stepped six-band pixel rainbow with sparkles, and returns to normal at Neon Oslo. Our own design: plain rainbow ribbon, no cat or other borrowed character.
@@ -266,6 +275,8 @@ Automat Victoria and the platform machines are seen from the front. They have **
 - **Cells:** 112 × 64, one prop per row, one column per frame; each prop bottom-centred (base on the bottom row, centre on x = 56).
 - **JSON:** `{name: {row, frames, fps, w, h, top}}`. `w × h` is the visible size; `top` is the walkable top surface above the base, in px.
 - **Jumps:** a single jump reaches about 50 px, a double about 85 px. Keep `top` ≤ 45 for one-jump props; the kiosk (61) needs a double jump.
+- **Props from other scripts:** `props.py` also draws the lists `TOKYO`, `OSLO`, `GLITCH`, `BOARDS`, `TOMB` (`flexus.py`) and `SIGNS` (`hanging_signs.py`), each `(name, frames(), fps, top, light)`; `top` None = the visible height. A hanging prop (the station sign) is still bottom-centred: the editor raises it with `y`.
+- **Scale rule:** girl scale (≈ 19 px/m, girl ≈ 30 px), 1 sprite px = 1 game px, never scaled, no smoothing, base on the bottom row.
 
 ### Flames (`assets/sprites/flames.png` + `flames-light.png` + `flames.json`)
 
@@ -325,6 +336,10 @@ pip install pillow playwright && python -m playwright install chromium
 | `python3 tools/sprites/burning_trees_contact.py OUT.png` | contact sheet + GIF of the burning trees |
 | `python3 tools/sprites/celebrate.py` | celebration sheets for the ending (girls in ninja outfits + Automat), from the girls' and Automat's own parts and palettes; never touches victoria.png/friend.png/automat.png |
 | `python3 tools/kaos/buildings.py`, `monsters.py`, `fx.py`, `contact.py out.png` | Kaos Rampage homage: smashable landmarks (4 damage stages + JSON), monsters, dust/impact/debris, contact sheet |
+| `python3 tools/sprites/firecrackers.py` | firecracker (static, lit, explosion) + light sheet + JSON |
+| `python3 tools/sprites/gum.py` | the child's gum bubble (blow, float, pop) + JSON |
+| `python3 tools/sprites/neon_lighthouse.py` | neon lighthouse sprite, glow, beam frames + JSON |
+| `python3 tools/sprites/powerups.py` | health power-ups + the Flexus coin (`flexus.py`) |
 | `python3 tools/sprites/girls.py` | the girls' sheets (**overwrites** any hand edits to the PNGs) |
 
 All generators run from the repo root and write into `assets/`.
