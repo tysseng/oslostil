@@ -7,10 +7,7 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved boss scoring">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
-    </list>
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Level and scoring pretty good" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -26,23 +23,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0188423962818647" />
-      <entry key="MS500" value="1.5259239824469502" />
-      <entry key="S2" value="2.7563232400336197" />
-      <entry key="S5" value="3.7619850531777943" />
-      <entry key="S10" value="4.300324610956341" />
-      <entry key="S30" value="4.745834832331636" />
-      <entry key="S60" value="4.894245978437347" />
-      <entry key="M2" value="5.374392574239797" />
-      <entry key="M5" value="7.481224818111265" />
-      <entry key="M10" value="9.465856765469523" />
-      <entry key="M15" value="10.430511527203898" />
-      <entry key="M30" value="11.832173728599525" />
-      <entry key="H1" value="14.402882912818534" />
-      <entry key="H2" value="20.489030008289127" />
-      <entry key="H4" value="31.249153120851" />
-      <entry key="D1" value="132.15599974846464" />
-      <entry key="W1" value="984.1115754524802" />
+      <entry key="MS100" value="1.13515916668856" />
+      <entry key="MS500" value="2.11708512281436" />
+      <entry key="S2" value="5.049656363319512" />
+      <entry key="S5" value="8.259175948886845" />
+      <entry key="S10" value="10.222974179390876" />
+      <entry key="S30" value="11.962985627524393" />
+      <entry key="S60" value="12.46611583513989" />
+      <entry key="M2" value="12.755390858253085" />
+      <entry key="M5" value="13.782804734602324" />
+      <entry key="M10" value="16.214040616358837" />
+      <entry key="M15" value="18.097517193035646" />
+      <entry key="M30" value="21.28295518830369" />
+      <entry key="H1" value="25.05478681311646" />
+      <entry key="H2" value="31.747152461356386" />
+      <entry key="H4" value="42.892689794782136" />
+      <entry key="D1" value="144.18342341744182" />
+      <entry key="W1" value="996.0740264165945" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -55,32 +52,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="1.0372760748717373E-217" />
-      <entry key="M30" value="3.22067706371146E-109" />
-      <entry key="H1" value="5.675100936293144E-55" />
-      <entry key="H2" value="7.53332658013246E-28" />
-      <entry key="H4" value="2.7446906164689195E-14" />
-      <entry key="D1" value="0.005492232321205037" />
-      <entry key="W1" value="0.4754523361466195" />
+      <entry key="M15" value="5.105697339430942E-218" />
+      <entry key="M30" value="2.2595790181869705E-109" />
+      <entry key="H1" value="4.7535029380310904E-55" />
+      <entry key="H2" value="6.894565206038003E-28" />
+      <entry key="H4" value="2.6257504081763143E-14" />
+      <entry key="D1" value="0.005451829186011598" />
+      <entry key="W1" value="0.47495109302163" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9841368950963215" />
-      <entry key="MS500" value="1.5154754564834443" />
-      <entry key="S2" value="2.751647207499948" />
-      <entry key="S5" value="3.7594067484907754" />
-      <entry key="S10" value="4.298843234652739" />
-      <entry key="S30" value="4.745287417201207" />
-      <entry key="S60" value="4.893914648575528" />
-      <entry key="M2" value="5.373798579673293" />
-      <entry key="M5" value="7.4801460400814985" />
-      <entry key="M10" value="9.464918183943343" />
-      <entry key="M15" value="10.429756861867057" />
-      <entry key="M30" value="11.831710670913457" />
-      <entry key="H1" value="14.40259120356363" />
-      <entry key="H2" value="20.488820985189168" />
-      <entry key="H4" value="31.24899503749767" />
-      <entry key="D1" value="132.16054454347025" />
-      <entry key="W1" value="984.5865183027295" />
+      <entry key="MS100" value="1.1108833981852941" />
+      <entry key="MS500" value="2.106612300714573" />
+      <entry key="S2" value="5.038404331772897" />
+      <entry key="S5" value="8.247286030925453" />
+      <entry key="S10" value="10.214262747818902" />
+      <entry key="S30" value="11.959195085742117" />
+      <entry key="S60" value="12.4640874367472" />
+      <entry key="M2" value="12.754338549915863" />
+      <entry key="M5" value="13.782247623218565" />
+      <entry key="M10" value="16.21350078842716" />
+      <entry key="M15" value="18.09700159987227" />
+      <entry key="M30" value="21.28255808381619" />
+      <entry key="H1" value="25.054506319124407" />
+      <entry key="H2" value="31.74694307311461" />
+      <entry key="H4" value="42.89252951507906" />
+      <entry key="D1" value="144.18793327088832" />
+      <entry key="W1" value="996.5484683453806" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -163,7 +160,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Added all HQs" />
     <MESSAGE value="Lots of improvements, not least on the first page." />
     <MESSAGE value="Added tailstrike" />
     <MESSAGE value="Almost finished backgrounds for Neon oslo" />
@@ -188,6 +184,7 @@
     <MESSAGE value="Better valka" />
     <MESSAGE value="Almost finished placing assets" />
     <MESSAGE value="Improved boss scoring" />
-    <option name="LAST_COMMIT_MESSAGE" value="Improved boss scoring" />
+    <MESSAGE value="Level and scoring pretty good" />
+    <option name="LAST_COMMIT_MESSAGE" value="Level and scoring pretty good" />
   </component>
 </project>

@@ -186,7 +186,7 @@ export const BANNERS: Banner[] = [
   [VICTORIA_WAKE_T + 0.4, 'AUTOMAT VICTORIA', 'AUTOMATEN BLIR MED!'],
   [barT(26) - 0.05, 'LEVEL 2', 'TEKST-TIL-TALE GLITCH'],
   [barT(33) - 0.05, 'INSERT CARD', '▶ ▶ ▶'],
-  [barT(34) - 0.05, 'LEVEL 3', 'INN I SPILLET · OSLO NEON'],
+  [barT(34) - 0.05, 'LEVEL 3', 'NEON-OSLO'],
   [lineT(42), 'LEVEL 4', 'LANGUAGE CHANGED TO ENGLISH'],
   [lineT(50), 'KORT MOT TERMINALEN', 'PIP! BLINK!'],
   [lineT(52), 'THANK YOU', 'FOR THE PURCHASE! ★★★'],
