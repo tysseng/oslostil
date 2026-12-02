@@ -219,6 +219,7 @@ export const JUMPS: [string, number][] = [
   ['Chorus 2', barT(66) - 1],
   ['Boss', BOSS_AT - 1],
   ['Finale', FINAL_HIT - 4],
+  ['Ending', FINAL_HIT + 0.15],
 ];
 
 export const beatPhase = (t: number, beat: number): number => (((t - PH) / beat) % 1 + 1) % 1;

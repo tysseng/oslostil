@@ -104,7 +104,9 @@ export class Game {
       }
       return;
     }
-    if (this.mode !== 'win' || now < this.winReturnAt) return;
+    if (this.mode !== 'win') return;
+    if (this.s.celebration) this.s.celebration.elapsed += dt;
+    if (now < this.winReturnAt) return;
     this.audio.pause();
     this.keys.clear();
     this.mode = 'highscore';

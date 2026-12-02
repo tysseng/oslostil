@@ -1,0 +1,90 @@
+{
+ "cell": [
+  128,
+  64
+ ],
+ "ppm": 28.5,
+ "scale_vs_girls": 1.5,
+ "note": "nose left; tyre bottoms on the bottom row of each cell; layers stack in the order wells, wheels, body, (person), door",
+ "sprites": {
+  "car_door": {
+   "row": 0,
+   "frames": 7,
+   "fps": 8,
+   "w": 120,
+   "h": 55,
+   "x": 4
+  },
+  "car_wheels": {
+   "row": 1,
+   "frames": 5,
+   "fps": 8,
+   "w": 120,
+   "h": 35,
+   "x": 4
+  },
+  "layer_body": {
+   "row": 2,
+   "frames": 2,
+   "fps": 0,
+   "w": 120,
+   "h": 35,
+   "x": 4
+  },
+  "layer_door": {
+   "row": 3,
+   "frames": 7,
+   "fps": 8,
+   "w": 41,
+   "h": 55,
+   "x": 44
+  },
+  "layer_wheels": {
+   "row": 4,
+   "frames": 5,
+   "fps": 8,
+   "w": 88,
+   "h": 19,
+   "x": 19
+  },
+  "layer_wells": {
+   "row": 5,
+   "frames": 1,
+   "fps": 0,
+   "w": 90,
+   "h": 21,
+   "x": 19
+  }
+ },
+ "car": {
+  "w": 120,
+  "h": 35,
+  "x": 4,
+  "door_angles": [
+   0,
+   18,
+   36,
+   54,
+   72,
+   90,
+   104
+  ],
+  "wheel_angles": [
+   0,
+   25,
+   50,
+   70,
+   90
+  ]
+ },
+ "light": {
+  "file": "delorean-light.png",
+  "pad": 16,
+  "blend": "screen",
+  "rows": [
+   "car_wheels",
+   "layer_wheels"
+  ],
+  "note": "hub glow, same rows/cols as the sheet; cell (128+2*pad) x (64+2*pad), draw at (x - pad, y - pad) right after the wheels/car with screen"
+ }
+}

@@ -16,6 +16,7 @@ import { drawUndergroundFill, drawValkyrien, drawValkyrienBalustrade, drawValkyr
 import { drawRainbowBoost } from './rainbow-boost';
 import { drawFirecracker } from '../firecrackers';
 import { drawFireworks } from './fireworks';
+import { drawDelorean } from './delorean';
 
 const TITLE_LOGO = loadImage(titleLogoUrl);
 const TITLE_LOGO_LIGHT = loadImage(titleLogoLightUrl); // 16 px padding on every side
@@ -316,8 +317,17 @@ export function drawCelebration(g: Game): void {
   ctx.save();
   resetTransform();
   text('OSLOSTIL!', W / 2, 45, '#ff2bd6', 20, 'center', '#2bf0ff');
+  drawEndingCast(c);
+  ctx.restore();
+  const at = Math.max(g.s.lastT, FINAL_HIT + c.elapsed);
+  for (const q of g.s.pops) drawScorePopup(q, at, c.elapsed);
+  resetTransform();
+}
+
+function drawEndingCast(c: NonNullable<Game['s']['celebration']>): void {
+  drawDelorean(c.elapsed);
   const walkTime = 1.8, walk = Math.min(1, c.elapsed / walkTime);
-  for (const [member, target, delay] of [['friend', 134, 0.15], ['victoria', 160, 0], ['machine', 186, 0.3]] as const) {
+  for (const [member, target, delay] of [['friend', 72, 0.15], ['victoria', 98, 0], ['machine', 126, 0.3]] as const) {
     const start = c[member], x = start.x + (target - start.x) * walk;
     const y = start.y + (GROUND - start.y) * Math.min(1, c.elapsed / 0.45);
     if (c.elapsed >= walkTime) drawCelebrating(member, x, GROUND, Math.max(0, c.elapsed - walkTime - delay));
@@ -329,10 +339,6 @@ export function drawCelebration(g: Game): void {
       ctx.restore();
     }
   }
-  ctx.restore();
-  const at = Math.max(g.s.lastT, FINAL_HIT + c.elapsed);
-  for (const q of g.s.pops) drawScorePopup(q, at, c.elapsed);
-  resetTransform();
 }
 
 export function drawWin(g: Game, t: number, place: number): void {
@@ -343,17 +349,15 @@ export function drawWin(g: Game, t: number, place: number): void {
     const a = (i / 24) * Math.PI * 2 + t;
     R(W / 2 + Math.cos(a) * (60 + Math.sin(t * 3 + i) * 10), 78 + Math.sin(a) * 40, 2, 2, ['#ff2bd6', '#2bf0ff', '#ffe14a'][i % 3]);
   }
+  if (s.celebration) drawEndingCast(s.celebration);
   text('DU VANT!', W / 2, 16, '#ffe14a', 16, 'center', '#ff2bd6');
   const rows: [string, number][] = [
     ['SCORE', s.score], ['FIENDER', s.kills], ['BILLETTER', s.tickets],
     ['CONTINUES', s.continues], ['BEST', s.best ?? s.score],
   ];
-  rows.forEach(([k, v], i) => { text(k, 70, 58 + i * 11, '#ccc', 6); text(String(v), 250, 58 + i * 11, '#fff', 6, 'right'); });
+  rows.forEach(([k, v], i) => { text(k, 10, 55 + i * 11, '#ccc', 6); text(String(v), 155, 55 + i * 11, '#fff', 6, 'right'); });
   const rank = s.continues === 0 && s.score > 30000 ? 'OSLOSTIL-MESTER' : s.continues <= 1 ? 'TIGERSTADEN-NINJA' : 'TRIKKETURIST';
-  text(rank, W / 2, 128, '#ff2bd6', 8, 'center');
-  drawCelebrating('friend', 16, GROUND, t);
-  drawCelebrating('victoria', 42, GROUND, t + 0.2);
-  drawCelebrating('machine', 286, GROUND, t + 0.4);
+  text(rank, W / 2, 38, '#ff2bd6', 8, 'center');
   text(place > 10 ? 'GAME OVER' : place === 1 ? 'NEW HIGHSCORE!' : `YOU PLACED #${place}`, W / 2, 154, place === 1 ? '#ffe14a' : '#ccc', 6, 'center');
 }
 

@@ -8,8 +8,54 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added fullscreen">
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean-light.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean@4x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/joakim.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/joakim.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-glow.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-joakim.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-pixel.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-vector.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean-hover.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean-open.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/body-open.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-0.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-1.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-2.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-3.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-4.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-5.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-6.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-0.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-1.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-2.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-3.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-4.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-5.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-6.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-0.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-1.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-2.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-3.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-4.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/render/delorean.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/delorean-ending.test.mjs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_contact.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_glow_contact.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_pixel.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_pixel_contact.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/joakim.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/sprites/joakim_contact.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -110,27 +156,27 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "JavaScript Debug.Oslostil debug.executor": "Debug",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "main",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
-    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;JavaScript Debug.Oslostil debug.executor&quot;: &quot;Debug&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src" />
