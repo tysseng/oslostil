@@ -15,6 +15,13 @@ import bellC6Url from '../assets/sfx/bell-C6.wav';
 export type Sfx = 'jump' | 'hit' | 'slash' | 'coin' | 'hurt' | 'star' | 'die' | 'respawn' | 'ding';
 const SYNC_KEY = 'oslostil-sync';
 export const AUDIO_TEST_BEAT = 60 / 120;
+// Supplied four-bar phrase, without the opening four-bar rest.
+const TEST_BAR = [[0, 0], [1, 0], [2, 0], [2.5, -2], [3, 0], [3.5, 3]] as const;
+export const AUDIO_TEST_NOTES: readonly (readonly [number, number])[] = [
+  ...[0, 4, 8].flatMap(bar => TEST_BAR.map(([beat, pitch]) => [bar + beat, pitch] as const)),
+  [12, -7], [13, -7], [14, -5], [14.5, -7], [15, -5], [15.5, -2],
+];
+export const AUDIO_TEST_LENGTH = 16 * AUDIO_TEST_BEAT;
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -99,9 +106,22 @@ export class AudioEngine {
       const response = await fetch(dieOrchestraUrl);
       if (!response.ok) throw new Error(`audio test failed to load: ${response.status}`);
       const hit = await ctx.decodeAudioData(await response.arrayBuffer());
-      this.testBuffer = ctx.createBuffer(hit.numberOfChannels, Math.round(ctx.sampleRate * AUDIO_TEST_BEAT), ctx.sampleRate);
+      this.testBuffer = ctx.createBuffer(hit.numberOfChannels, Math.round(ctx.sampleRate * AUDIO_TEST_LENGTH), ctx.sampleRate);
       for (let channel = 0; channel < hit.numberOfChannels; channel++) {
-        this.testBuffer.copyToChannel(hit.getChannelData(channel).subarray(0, this.testBuffer.length), channel);
+        const input = hit.getChannelData(channel);
+        const output = this.testBuffer.getChannelData(channel);
+        for (const [index, [beat, pitch]] of AUDIO_TEST_NOTES.entries()) {
+          const start = Math.round(beat * AUDIO_TEST_BEAT * ctx.sampleRate);
+          const endBeat = AUDIO_TEST_NOTES[index + 1]?.[0] ?? 16;
+          const length = Math.round((endBeat - beat) * AUDIO_TEST_BEAT * ctx.sampleRate);
+          const rate = 2 ** (pitch / 12);
+          const fade = Math.round(0.005 * ctx.sampleRate);
+          for (let i = 0; i < length && i * rate < input.length - 1; i++) {
+            const position = i * rate, sample = Math.floor(position), fraction = position - sample;
+            const value = input[sample] * (1 - fraction) + input[sample + 1] * fraction;
+            output[start + i] = value * Math.min(1, (length - 1 - i) / fade);
+          }
+        }
       }
       return this.testBuffer;
     })();
@@ -110,7 +130,7 @@ export class AudioEngine {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopEnd = AUDIO_TEST_BEAT;
+    source.loopEnd = AUDIO_TEST_LENGTH;
     // Unity gain, like the unmuted soundtrack; no SFX envelope or attenuation.
     source.connect(this.gain!);
     this.testStart = ctx.currentTime + 0.05;

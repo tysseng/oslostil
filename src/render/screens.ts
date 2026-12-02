@@ -301,6 +301,7 @@ export function drawTitle(t: number, loading: boolean, musicMuted: boolean): voi
   const promptY = Math.round((80 + 6 + GROUND - 32 - 7) / 2);
   if (loading) text('LASTER SPILL …', W / 2, promptY, '#fff', 6, 'center');
   else if (t % 1.5 < 1) text('Trykk enter for å aktivere tekst-til-tale.', W / 2, promptY, '#fff', 7, 'center');
+  if (__DEV_MODE_DEFAULT__ && !loading) text('E: TESTLYD', W / 2, promptY + 10, '#ccc', 5, 'center');
   text('SPACE/↑ HOPP   ↓ SKLI/NED   LØP   ESC PAUSE/INTRO', W / 2, GROUND + 8, '#ccc', 5, 'center');
   drawTitleControls(musicMuted);
 }

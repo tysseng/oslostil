@@ -1,5 +1,5 @@
 import { H, W } from './config';
-import { AUDIO_TEST_BEAT, type AudioEngine } from './audio';
+import { AUDIO_TEST_BEAT, AUDIO_TEST_LENGTH, AUDIO_TEST_NOTES, type AudioEngine } from './audio';
 import { R, text } from './render/draw';
 
 export class FrontPage {
@@ -52,6 +52,15 @@ export class FrontPage {
     this.status.textContent = '';
   }
 
+  openFromTitle(e: KeyboardEvent, mode: string, devMode: boolean): boolean {
+    if (!devMode || mode !== 'title' || this.active || e.code !== 'KeyE'
+      || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
+    e.preventDefault();
+    this.active = true;
+    this.controls.hidden = false;
+    return true;
+  }
+
   keyDown(e: KeyboardEvent): boolean {
     if (!this.active) return false;
     if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -65,7 +74,11 @@ export class FrontPage {
 
   draw(): void {
     const time = this.audio.audioTestTime();
-    const flash = time !== null && time >= 0 && time % AUDIO_TEST_BEAT < 0.08;
+    const phase = time === null ? -1 : time % AUDIO_TEST_LENGTH;
+    const flash = time !== null && time >= 0 && AUDIO_TEST_NOTES.some(([beat]) => {
+      const elapsed = phase - beat * AUDIO_TEST_BEAT;
+      return elapsed >= 0 && elapsed < 0.08;
+    });
     R(0, 0, W, H, flash ? '#fff' : '#000');
     text('E', W / 2, H / 2 - 8, flash ? '#000' : '#fff', 16, 'center', null);
   }

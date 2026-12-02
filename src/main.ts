@@ -48,7 +48,7 @@ fullscreenButton.addEventListener('click', async () => {
 });
 if (__DEV_MODE_DEFAULT__) {
   const help = document.createElement('span');
-  help.innerHTML = ' · <b>1</b> devpanel · <b>2</b> marker tid · <b>3 / 4</b> synk · <b>5</b> ren pause';
+  help.innerHTML = ' · <b>1</b> devpanel · <b>2</b> marker tid · <b>3 / 4</b> synk · <b>5</b> ren pause · <b>E</b> testlyd fra intro';
   document.querySelector('.note')?.append(help);
 }
 
@@ -86,6 +86,12 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('textarea, input:not([type="range"])'))) return;
+  if (frontPage.openFromTitle(e, game.mode, __DEV_MODE_DEFAULT__)) {
+    document.body.classList.add('front-page');
+    canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
+    canvas.focus();
+    return;
+  }
   const devWasEnabled = dev.enabled;
   if (dev.keyDown(e)) {
     if (dev.enabled !== devWasEnabled) fit();

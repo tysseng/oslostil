@@ -84,14 +84,14 @@ test('dev mode skips the front page and does not intercept keys', () => {
   assert.equal(page.keyDown(key('Enter')), false);
 });
 
-test('audio test flashes on every quarter-note beat at 120 BPM and stop resets it', async () => {
+test('audio test flashes on melody notes including eighth notes, and stop resets it', async () => {
   const { page, audio, start, stop } = setup();
   start.listeners.click();
   await Promise.resolve();
   assert.equal(start.disabled, true);
   assert.equal(start.attributes['aria-pressed'], 'true');
   assert.equal(stop.disabled, false);
-  for (const [time, color] of [[-0.01, '#000'], [0, '#fff'], [0.09, '#000'], [0.5, '#fff'], [1, '#fff'], [1.5, '#fff'], [2, '#fff']]) {
+  for (const [time, color] of [[-0.01, '#000'], [0, '#fff'], [0.09, '#000'], [0.25, '#000'], [0.5, '#fff'], [1, '#fff'], [1.25, '#fff'], [1.5, '#fff'], [1.75, '#fff'], [2, '#fff'], [7.75, '#fff'], [8, '#fff']]) {
     audio.time = time;
     calls.length = 0;
     page.draw();
@@ -102,6 +102,28 @@ test('audio test flashes on every quarter-note beat at 120 BPM and stop resets i
   assert.equal(start.disabled, false);
   assert.equal(stop.disabled, true);
   assert.equal(start.attributes['aria-pressed'], 'false');
+});
+
+test('E reopens entry from the dev startup screen, but not gameplay or release', () => {
+  const { page, controls } = setup(true);
+  for (const [event, mode, dev] of [
+    [key('KeyE'), 'play', true], [key('KeyE'), 'pause', true],
+    [key('KeyE'), 'editor', true], [key('KeyE'), 'loading', true],
+    [key('KeyE'), 'title', false], [key('KeyE', { repeat: true }), 'title', true],
+    [key('KeyE', { ctrlKey: true }), 'title', true], [key('Enter'), 'title', true],
+  ]) {
+    assert.equal(page.openFromTitle(event, mode, dev), false);
+    assert.equal(page.active, false);
+  }
+  const event = key('KeyE');
+  assert.equal(page.openFromTitle(event, 'title', true), true);
+  assert.equal(event.prevented, true);
+  assert.equal(page.active, true);
+  assert.equal(controls.hidden, false);
+  page.keyDown(key('KeyE'));
+  assert.equal(page.active, false);
+  assert.equal(controls.hidden, true);
+  assert.equal(page.openFromTitle(key('KeyE'), 'title', true), true);
 });
 
 test('pressing E stops an active test and hides its controls', async () => {
