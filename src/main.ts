@@ -15,16 +15,16 @@ import './style.css';
 
 const audio = new AudioEngine();
 const game = new Game(audio);
-const frontPage = new FrontPage(__DEV_MODE_DEFAULT__);
-document.body.classList.toggle('front-page', frontPage.active);
-const canvasLabel = canvas.getAttribute('aria-label');
-if (frontPage.active) canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
 
 // canvas + subtitle layer share a wrapper so the subtitles sit on top of the picture
 const screen = document.createElement('div');
 screen.className = 'screen';
 canvas.before(screen);
 screen.append(canvas);
+const frontPage = new FrontPage(__DEV_MODE_DEFAULT__, audio, screen);
+document.body.classList.toggle('front-page', frontPage.active);
+const canvasLabel = canvas.getAttribute('aria-label');
+if (frontPage.active) canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
 const subtitles = new Subtitles(screen);
 const dev = new DevPanel(game, screen, canvas, __DEV_MODE_DEFAULT__);
 const editor = new LevelEditor(game, screen);

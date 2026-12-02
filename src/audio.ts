@@ -14,6 +14,7 @@ import bellC6Url from '../assets/sfx/bell-C6.wav';
 
 export type Sfx = 'jump' | 'hit' | 'slash' | 'coin' | 'hurt' | 'star' | 'die' | 'respawn' | 'ding';
 const SYNC_KEY = 'oslostil-sync';
+export const AUDIO_TEST_BEAT = 60 / 120;
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -24,6 +25,10 @@ export class AudioEngine {
   private song: AudioBuffer | null = null;
   private sfxBuffers: Partial<Record<Sfx, AudioBuffer | AudioBuffer[]>> = {};
   private src: AudioBufferSourceNode | null = null;
+  private testSrc: AudioBufferSourceNode | null = null;
+  private testBuffer: AudioBuffer | null = null;
+  private testRequest = 0;
+  private testStart = 0;
   /** context time at which song time 0 plays */
   private t0 = 0;
   /** fallback clock (performance.now based) when there's no song */
@@ -82,6 +87,50 @@ export class AudioEngine {
         this.sfxBuffers[kind as Sfx] = buffers[0];
       }
     }));
+  }
+
+  async startAudioTest(): Promise<boolean> {
+    this.stopAudioTest();
+    const request = this.testRequest;
+    const ctx = this.ensure();
+    const resumed = ctx.resume();
+    const loaded = (async () => {
+      if (this.testBuffer) return this.testBuffer;
+      const response = await fetch(dieOrchestraUrl);
+      if (!response.ok) throw new Error(`audio test failed to load: ${response.status}`);
+      const hit = await ctx.decodeAudioData(await response.arrayBuffer());
+      this.testBuffer = ctx.createBuffer(hit.numberOfChannels, Math.round(ctx.sampleRate * AUDIO_TEST_BEAT), ctx.sampleRate);
+      for (let channel = 0; channel < hit.numberOfChannels; channel++) {
+        this.testBuffer.copyToChannel(hit.getChannelData(channel).subarray(0, this.testBuffer.length), channel);
+      }
+      return this.testBuffer;
+    })();
+    const [, buffer] = await Promise.all([resumed, loaded]);
+    if (request !== this.testRequest) return false;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopEnd = AUDIO_TEST_BEAT;
+    // Unity gain, like the unmuted soundtrack; no SFX envelope or attenuation.
+    source.connect(this.gain!);
+    this.testStart = ctx.currentTime + 0.05;
+    source.start(this.testStart);
+    this.testSrc = source;
+    return true;
+  }
+
+  stopAudioTest(): void {
+    this.testRequest++;
+    if (this.testSrc) {
+      this.testSrc.stop();
+      this.testSrc.disconnect();
+      this.testSrc = null;
+    }
+  }
+
+  audioTestTime(): number | null {
+    if (!this.ctx || !this.testSrc) return null;
+    return this.ctx.currentTime - this.testStart - (this.ctx.outputLatency || 0);
   }
 
   /** Start the song at `from` seconds. Falls back to a silent clock if the song didn't load. */

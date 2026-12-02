@@ -7,55 +7,14 @@
     <option name="selectedModelId" value="ensemble" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added fullscreen">
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean-light.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/delorean@4x.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/joakim.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/joakim.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-glow.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-joakim.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-pixel.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/preview-vector.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean-hover.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean-open.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/delorean.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/body-open.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-0.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-1.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-2.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-3.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-4.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-5.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-6.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-0.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-1.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-2.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-3.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-4.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-5.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/door-only-6.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-0.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-1.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-2.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-3.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/sprites/delorean/vector/frames/wheels-4.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/render/delorean.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/delorean-ending.test.mjs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_contact.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_glow_contact.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_pixel.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/delorean_pixel_contact.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/joakim.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/sprites/joakim_contact.py" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Delorean finished">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/front-page.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/front-page.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/front-page.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/front-page.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -72,23 +31,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0512041317211338" />
-      <entry key="MS500" value="2.117110624808377" />
-      <entry key="S2" value="3.3055163282231064" />
-      <entry key="S5" value="3.696190056731786" />
-      <entry key="S10" value="3.8433413079135605" />
-      <entry key="S30" value="3.9466818267586117" />
-      <entry key="S60" value="3.973202474615367" />
-      <entry key="M2" value="3.9890492690926163" />
-      <entry key="M5" value="4.38100491749218" />
-      <entry key="M10" value="6.981501336362236" />
-      <entry key="M15" value="10.375949392167547" />
-      <entry key="M30" value="18.501048550601435" />
-      <entry key="H1" value="27.460085532791393" />
-      <entry key="H2" value="37.74028637370554" />
-      <entry key="H4" value="51.16478205177331" />
-      <entry key="D1" value="154.695146957908" />
-      <entry key="W1" value="1006.6974009792646" />
+      <entry key="MS100" value="1.0894636819772563" />
+      <entry key="MS500" value="2.2296934876699357" />
+      <entry key="S2" value="4.905744788723323" />
+      <entry key="S5" value="6.471841301265655" />
+      <entry key="S10" value="7.175877629538816" />
+      <entry key="S30" value="7.710632747404717" />
+      <entry key="S60" value="7.853396181893269" />
+      <entry key="M2" value="7.928666784537096" />
+      <entry key="M5" value="8.35505821631853" />
+      <entry key="M10" value="10.962803918307717" />
+      <entry key="M15" value="14.358508755151165" />
+      <entry key="M30" value="22.486373162308595" />
+      <entry key="H1" value="31.449464482806146" />
+      <entry key="H2" value="41.73309218117074" />
+      <entry key="H4" value="55.15995514709122" />
+      <entry key="D1" value="158.6927618689388" />
+      <entry key="W1" value="1010.6952020488419" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -101,32 +60,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="1.0367491810773876E-218" />
-      <entry key="M30" value="1.0182088101550468E-109" />
-      <entry key="H1" value="3.1909384358759875E-55" />
-      <entry key="H2" value="5.64883920454098E-28" />
-      <entry key="H4" value="2.376728677098218E-14" />
-      <entry key="D1" value="0.005362038579600892" />
-      <entry key="W1" value="0.4738256445511102" />
+      <entry key="M15" value="1.0352308124416413E-218" />
+      <entry key="M30" value="1.0174629292714354E-109" />
+      <entry key="H1" value="3.1897694732871495E-55" />
+      <entry key="H2" value="5.647804417016475E-28" />
+      <entry key="H4" value="2.3765109755724963E-14" />
+      <entry key="D1" value="0.005361956718585723" />
+      <entry key="W1" value="0.4738246111461179" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0293386857781035" />
-      <entry key="MS500" value="2.106380006587042" />
-      <entry key="S2" value="3.301024428979553" />
-      <entry key="S5" value="3.694156110130284" />
-      <entry key="S10" value="3.8422797261912955" />
-      <entry key="S30" value="3.946317530414686" />
-      <entry key="S60" value="3.9730189869255708" />
-      <entry key="M2" value="3.9889562581037468" />
-      <entry key="M5" value="4.380926357893587" />
-      <entry key="M10" value="6.981344529127021" />
-      <entry key="M15" value="10.37573160119032" />
-      <entry key="M30" value="18.500777443029996" />
-      <entry key="H1" value="27.45983788419504" />
-      <entry key="H2" value="37.740081072445044" />
-      <entry key="H4" value="51.16461897344574" />
-      <entry key="D1" value="154.69957936840837" />
-      <entry key="W1" value="1007.1707182095232" />
+      <entry key="MS100" value="1.0343927239395079" />
+      <entry key="MS500" value="2.0042992944689515" />
+      <entry key="S2" value="4.764962662598565" />
+      <entry key="S5" value="6.40352241550486" />
+      <entry key="S10" value="7.13940921620823" />
+      <entry key="S30" value="7.697930966078124" />
+      <entry key="S60" value="7.846974938579196" />
+      <entry key="M2" value="7.92543748979282" />
+      <entry key="M5" value="8.35372112096479" />
+      <entry key="M10" value="10.962017353720439" />
+      <entry key="M15" value="14.3578710682289" />
+      <entry key="M30" value="22.485892072298522" />
+      <entry key="H1" value="31.449111816014348" />
+      <entry key="H2" value="41.73283435845851" />
+      <entry key="H4" value="55.159765803020875" />
+      <entry key="D1" value="158.69718983149735" />
+      <entry key="W1" value="1011.1685176210472" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -209,7 +168,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Almost finished whole neon oslo" />
     <MESSAGE value="Fixed green train windows" />
     <MESSAGE value="Added asset dashboard" />
     <MESSAGE value="Pixelated vehicles. Stationary train" />
@@ -234,6 +192,7 @@
     <MESSAGE value="Tiny text change" />
     <MESSAGE value="Fixes" />
     <MESSAGE value="Added fullscreen" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added fullscreen" />
+    <MESSAGE value="Delorean finished" />
+    <option name="LAST_COMMIT_MESSAGE" value="Delorean finished" />
   </component>
 </project>

@@ -8,7 +8,20 @@ const context = {
   fillRect(...args) { calls.push(['rect', this.fillStyle, ...args]); },
   fillText(...args) { calls.push(['text', this.fillStyle, this.textAlign, ...args]); },
 };
-globalThis.document = { getElementById: () => ({ getContext: () => context }) };
+class Element {
+  children = [];
+  listeners = {};
+  attributes = {};
+  disabled = false;
+  textContent = '';
+  append(...children) { this.children.push(...children); }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+}
+globalThis.document = {
+  getElementById: () => ({ getContext: () => context }),
+  createElement: () => new Element(),
+};
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
@@ -18,9 +31,28 @@ function key(code, options = {}) {
   return { code, repeat: false, ctrlKey: false, metaKey: false, altKey: false, preventDefault() { this.prevented = true; }, ...options };
 }
 
-test('release front page draws only a black canvas and centered E', () => {
-  const page = new FrontPage(false);
+function setup(devMode = false) {
+  const screen = new Element();
+  const audio = {
+    time: null,
+    stops: 0,
+    async startAudioTest() { this.time = 0; return true; },
+    stopAudioTest() { this.time = null; this.stops++; },
+    audioTestTime() { return this.time; },
+  };
+  const page = new FrontPage(devMode, audio, screen);
+  const controls = screen.children[0];
+  const [start, stop, status] = controls.children;
+  return { page, audio, controls, start, stop, status };
+}
+
+test('release front page draws a black canvas and centered E with controls below', () => {
+  const { page, controls, start, stop } = setup();
   assert.equal(page.active, true);
+  assert.equal(controls.hidden, false);
+  assert.equal(start.textContent, 'test audio');
+  assert.equal(stop.textContent, 'stop');
+  assert.equal(stop.disabled, true);
   calls.length = 0;
   page.draw();
   assert.deepEqual(calls, [
@@ -30,7 +62,7 @@ test('release front page draws only a black canvas and centered E', () => {
 });
 
 test('only an unmodified E dismisses the release front page once', () => {
-  const page = new FrontPage(false);
+  const { page, controls, audio } = setup();
   for (const event of [key('Enter'), key('Home'), key('KeyE', { repeat: true }), key('KeyE', { ctrlKey: true })]) {
     assert.equal(page.keyDown(event), true);
     assert.equal(page.active, true);
@@ -39,12 +71,76 @@ test('only an unmodified E dismisses the release front page once', () => {
   assert.equal(page.keyDown(event), true);
   assert.equal(event.prevented, true);
   assert.equal(page.active, false);
+  assert.equal(controls.hidden, true);
+  assert.equal(audio.stops, 1);
   assert.equal(page.keyDown(key('KeyE')), false);
 });
 
 test('dev mode skips the front page and does not intercept keys', () => {
-  const page = new FrontPage(true);
+  const { page, controls } = setup(true);
   assert.equal(page.active, false);
+  assert.equal(controls.hidden, true);
   assert.equal(page.keyDown(key('KeyE')), false);
   assert.equal(page.keyDown(key('Enter')), false);
+});
+
+test('audio test flashes on every quarter-note beat at 120 BPM and stop resets it', async () => {
+  const { page, audio, start, stop } = setup();
+  start.listeners.click();
+  await Promise.resolve();
+  assert.equal(start.disabled, true);
+  assert.equal(start.attributes['aria-pressed'], 'true');
+  assert.equal(stop.disabled, false);
+  for (const [time, color] of [[-0.01, '#000'], [0, '#fff'], [0.09, '#000'], [0.5, '#fff'], [1, '#fff'], [1.5, '#fff'], [2, '#fff']]) {
+    audio.time = time;
+    calls.length = 0;
+    page.draw();
+    assert.equal(calls[0][1], color, `at ${time}s`);
+  }
+  stop.listeners.click();
+  assert.equal(audio.time, null);
+  assert.equal(start.disabled, false);
+  assert.equal(stop.disabled, true);
+  assert.equal(start.attributes['aria-pressed'], 'false');
+});
+
+test('pressing E stops an active test and hides its controls', async () => {
+  const { page, audio, start, controls } = setup();
+  start.listeners.click();
+  page.keyDown(key('KeyE'));
+  await Promise.resolve();
+  assert.equal(audio.time, null);
+  assert.equal(controls.hidden, true);
+  assert.equal(start.attributes['aria-pressed'], 'false');
+});
+
+test('stopping while audio loads prevents a late start from updating controls', async () => {
+  const { audio, start, stop } = setup();
+  let finish;
+  audio.startAudioTest = () => new Promise(resolve => { finish = resolve; });
+  start.listeners.click();
+  stop.listeners.click();
+  finish(true);
+  await Promise.resolve();
+  assert.equal(start.disabled, false);
+  assert.equal(stop.disabled, true);
+  assert.equal(start.attributes['aria-pressed'], 'false');
+});
+
+test('audio failures display an error and allow retry', async () => {
+  const { audio, start, stop, status } = setup();
+  audio.startAudioTest = async () => { throw new Error('test failure'); };
+  const original = console.error;
+  const errors = [];
+  console.error = (...args) => errors.push(args);
+  try {
+    start.listeners.click();
+    await Promise.resolve();
+    assert.match(status.textContent, /Kunne ikke spille testlyd/);
+    assert.equal(start.disabled, false);
+    assert.equal(stop.disabled, true);
+    assert.equal(errors.length, 1);
+  } finally {
+    console.error = original;
+  }
 });

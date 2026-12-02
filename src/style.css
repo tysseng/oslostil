@@ -21,5 +21,12 @@ body { background: var(--bg); color: var(--fg); margin: 0; display: flex; flex-d
 .fullscreen-status { position: fixed; z-index: 10; bottom: 42px; right: 12px; color: var(--fg); background: var(--frame); font-size: 9px; line-height: 1.6; }
 .fullscreen-status:empty { display: none; }
 .front-page .note, .front-page .fullscreen-status { display: none; }
+.audio-test { position: absolute; top: 62%; left: 0; right: 0; text-align: center; line-height: 1.8; }
+.audio-test[hidden] { display: none; }
+.audio-test button { font: 9px/1.5 "Press Start 2P", ui-monospace, monospace; color: var(--fg); background: var(--frame); border: 1px solid var(--muted); padding: 10px; margin: 4px; cursor: pointer; }
+.audio-test button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.audio-test button:disabled { opacity: .5; cursor: not-allowed; }
+.audio-test p { font-size: 9px; color: #fff; background: #000; margin: 4px; }
+.audio-test p:empty { display: none; }
 :fullscreen .note { display: none; }
 @media (prefers-reduced-motion: reduce) { #game { box-shadow: 0 0 0 2px var(--glow); } }
