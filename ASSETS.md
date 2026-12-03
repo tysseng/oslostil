@@ -93,7 +93,7 @@ All in `drawEnemy` (`src/render/sprites.ts`).
 | Firecracker (`firecracker`, `firecracker_lit`, `firecracker_throw`, `firecracker_blow`) | ✅ | 19 × 17; lit 23 × 22; throw 43 × 37 (spin); blast 53 × 50, including debris | `firecrackers.png` + `-light.png` + `.json` (`tools/sprites/firecrackers.py`) | editor-placeable unlit pickup that floats gently; separate top-row ammo, V/L fires a tumbling cracker; impact explosion scrolls with the foreground or the Rampage monster's building layer, with unclipped burst and screen-blended light; 6 boss HP versus a normal shot's 2; request 11 |
 | Paper ticket (pickup) | 🎨 | 8 × 6 | `drawEnemy` | will also be the ammo (see IDEAS.md) |
 | Coin | 🎨 | 7 × 7 | `drawEnemy` | could spin |
-| Ticket terminal (power-up) | 🎨 | 10 × 14 | `drawEnemy` | «Kort mot terminalen» |
+| Ticket terminal (power-up) | ✅ | 21 × 26 | `enemies.png` row 8 (`tools/sprites/enemies.py`), `drawEnemy` | «Kort mot terminalen»; Verifone UX700-style bank terminal in three-quarter view: white shell, teal-to-blue wavy screen, card reader and the diagonal black card slot on the side; frame 1 pulses brighter; teal screen glow baked into the cell (hitbox excludes it) |
 | Thrown ticket | ⬜ | 6 × 4 | `drawGame` in `src/render/screens.ts` | rotates in flight |
 | Shuriken | ⬜ | 6 × 6 | `drawGame` | ninja-mode projectile |
 

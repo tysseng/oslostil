@@ -12,7 +12,7 @@ Usage: python3 tools/sprites/enemies.py
 import json
 import random
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 CELL = 32
 PAL = {
@@ -32,7 +32,13 @@ PAL = {
     # fire / coin / shots
     '1': '#ffd000', '2': '#ff7b00', '3': '#e03a00', '4': '#5a1a00', '5': '#fff3a0', '6': '#ffcf3a', '7': '#c99400', '8': '#ff2b6b', '9': '#ffd0e0', '0': '#ff5a00',
     '!': '#fff07a',
+    # bank terminal: shell, bezel, card slot, screen (dark blue → teal) and its wave highlight
+    '#': '#eef1f4', '+': '#c4cad1', '=': '#a3aab3', '-': '#7a818b', '@': '#1d2027', '%': '#353a44', '&': '#060709',
+    'x': '#1a4676', 'I': '#1b6890', 'R': '#1f939f', 'T': '#27c2b0', 't': '#3eeec8', '^': '#a2fde8',
 }
+
+# soft light around a sprite in the colour of its glowing pixels: {name: (glowing chars, alpha per frame)}
+GLOW = {'terminal': ('xIRTt^', (0.7, 0.95))}
 
 S = {}  # name -> list of frames (each a list of strings)
 
@@ -250,41 +256,60 @@ QJjjXVXXXXOXjjQQ
 .XXXXX....XXXXX.
 """)]
 
-# the card terminal power-up: a reader on a short post with a glowing blue screen
+# the card terminal power-up: a Verifone UX700-style bank terminal in three-quarter view. White shell, black
+# bezel with a teal-to-blue wavy screen, the right side receding (wider at the base), a card reader at the
+# bottom and the diagonal black card slot cut into the side. Frame 1 is the screen pulsing brighter;
+# GLOW below adds the screen-coloured light around it.
 S['terminal'] = [art("""
-.XXXXXXXXXXXX.
-XXYYYYYYYYYYXX
-XXYwwYYYYYYYXX
-XXYYYYYYYYYYXX
-XXYYYYNNYYYYXX
-XXYYYYYYYYYYXX
-XXXXXXXXXXXXXX
-XXXKKKKKKKKXXX
-XXXXXXXXXXXXXX
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-...XXXXXXXX...
+.#############+....
+#@%%%%%%%%%%@#-....
+#@RRTTTTtttt@#-....
+#@RRRTTTtttt@#=-...
+#@IRRRTTTttt@#=-...
+#@IRRRRTTTtt@#=-...
+#@IIRRRRTTTt@#=-...
+#@IIIRRRRTTT@#=-...
+#@^^IIRRRRTT@#=-...
+#@T^^^IRRRRT@#==-..
+#@RTT^^IIRRR@#==-..
+#@RRTT^^IIRR@#==-..
+#@IRRTT^^IIR@#==-..
+#@IIRRTT^IIx@#==-..
+#@xIIRRT^Ixx@#==-..
+#@xxIIRR^xxx@#===-.
+#@@@@@@@@@@@@#===-.
+#@@@@@@@@@@@@#===-.
+%%%%%%%%%%%%%%===&.
+%@&&&&&&&&&&@@==&-.
+%@@@@@@@@@@@@@=&--.
+%@@@@@@@@@@@@@&-==-
+##############-++++
+++++++++++++++-----
 """), art("""
-.XXXXXXXXXXXX.
-XXwwwwwwwwwwXX
-XXwYYYYYYYYwXX
-XXwYYYYYYYYwXX
-XXwYYYNNYYYwXX
-XXwwwwwwwwwwXX
-XXXXXXXXXXXXXX
-XXXKKKKKKKKXXX
-XXXXXXXXXXXXXX
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-.....XXXX.....
-...XXXXXXXX...
+.#############+....
+#@%%%%%%%%%%@#-....
+#@TTtttttttt@#-....
+#@TTTttttttt@#=-...
+#@RTTTtttttt@#=-...
+#@RTTTTttttt@#=-...
+#@RRTTTTtttt@#=-...
+#@RRRTTTTttt@#=-...
+#@^^RRTTTTtt@#=-...
+#@t^^^RTTTTt@#==-..
+#@Ttt^^RRTTT@#==-..
+#@TTtt^^RRTT@#==-..
+#@RTTtt^^RRT@#==-..
+#@RRTTtt^RRI@#==-..
+#@IRRTTt^RII@#==-..
+#@IIRRTT^III@#===-.
+#@@@@@@@@@@@@#===-.
+#@@@@@@@@@@@@#===-.
+%%%%%%%%%%%%%%===&.
+%@&&&&&&&&&&@@==&-.
+%@@@@@@@@@@@@@=&--.
+%@@@@@@@@@@@@@&-==-
+##############-++++
+++++++++++++++-----
 """)]
 
 S['fire'] = [art("""
@@ -599,6 +624,26 @@ def hexrgb(h):
 NO_OUTLINE = {'blob', 'blob_hop', 'blob_pop'}
 
 
+def add_glow(cell, rows, chars, strength):
+    """Put a blurred halo of the glowing pixels' average colour behind the cell (kept inside the cell)."""
+    h, w = len(rows), len(rows[0])
+    ox, oy = CELL // 2 - w // 2, CELL - 1 - h
+    mask = Image.new('L', (CELL, CELL), 0)
+    rgb = [0, 0, 0]; n = 0
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch in chars:
+                mask.putpixel((ox + i, oy + j), 255)
+                c = hexrgb(PAL[ch]); rgb = [a + b for a, b in zip(rgb, c)]; n += 1
+    col = tuple(min(255, int(v / n * 1.15) + 20) for v in rgb[:3])
+    soft = mask.filter(ImageFilter.GaussianBlur(4.5))
+    peak = soft.getextrema()[1] or 1
+    alpha = soft.point(lambda v: int(min(1.0, v / peak * 1.25) * strength * 255))
+    glow = Image.new('RGBA', (CELL, CELL), col + (0,))
+    glow.putalpha(alpha)
+    return Image.alpha_composite(glow, cell)
+
+
 def render_cell(rows, outline=True):
     img = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
     h, w = len(rows), len(rows[0])
@@ -632,8 +677,10 @@ if __name__ == '__main__':
         boxes = []
         for col, rows in enumerate(S[name]):
             cell = render_cell(rows, outline=name not in NO_OUTLINE)
+            boxes.append(cell.getbbox())                 # hitbox from the sprite itself, not its glow
+            if name in GLOW:
+                cell = add_glow(cell, rows, GLOW[name][0], GLOW[name][1][col])
             sheet.paste(cell, (col * CELL, row * CELL))
-            boxes.append(cell.getbbox())
         x0 = min(b[0] for b in boxes); x1 = max(b[2] for b in boxes); y0 = min(b[1] for b in boxes)
         meta[name] = {'row': row, 'frames': len(S[name]), 'fps': FPS.get(name, 6), 'w': x1 - x0, 'h': CELL - y0}
     # the gull's wings sweep far above and below its body: its hitbox is the body only, and «dy» is how
