@@ -13,15 +13,57 @@ const ACTIONS = [
   { code: 'KeyV', label: 'FYR', aria: 'Fyr av kinaputt' },
 ] as const;
 
-/** Arrow keys held for a joystick offset (dx, dy) normalised to the stick radius. */
-export function stickKeys(dx: number, dy: number): Set<string> {
-  const keys = new Set<string>();
-  if (Math.hypot(dx, dy) < 0.3) return keys;
-  if (dx < -0.35) keys.add('ArrowLeft');
-  if (dx > 0.35) keys.add('ArrowRight');
-  if (dy < -0.55) keys.add('ArrowUp');
-  if (dy > 0.55) keys.add('ArrowDown');
-  return keys;
+/**
+ * Floating joystick: the centre is where the thumb lands and is dragged along once the thumb goes past the rim.
+ * A held direction is let go as soon as the thumb pulls back a little from its furthest point, and that axis is
+ * re-centred on the thumb, so reversing or jumping again needs only a short flick instead of a return to centre.
+ * Positions are in rim radii.
+ */
+export class Stick {
+  ox = 0;
+  oy = 0;
+  held = new Set<string>();
+  /** furthest point reached along each axis while its key is held */
+  private peak = { x: 0, y: 0 };
+  static readonly PRESS = { x: 0.35, up: 0.4, down: 0.5 };
+  static readonly RELEASE = 0.2;
+  static readonly RETREAT = 0.25;
+
+  start(x: number, y: number): void { this.ox = x; this.oy = y; this.held = new Set(); }
+
+  /** Moves the thumb to (x, y) and returns the arrow keys now held. */
+  move(x: number, y: number): Set<string> {
+    const len = Math.hypot(x - this.ox, y - this.oy);
+    if (len > 1) {
+      this.ox = x - (x - this.ox) / len;
+      this.oy = y - (y - this.oy) / len;
+    }
+    const held = new Set<string>();
+    this.axis('x', x, 'ArrowLeft', 'ArrowRight', Stick.PRESS.x, Stick.PRESS.x, held);
+    this.axis('y', y, 'ArrowUp', 'ArrowDown', Stick.PRESS.up, Stick.PRESS.down, held);
+    this.held = held;
+    return held;
+  }
+
+  private axis(a: 'x' | 'y', pos: number, neg: string, plus: string, pressNeg: number, pressPlus: number, held: Set<string>): void {
+    const origin = a === 'x' ? 'ox' : 'oy';
+    const was = this.held.has(neg) ? -1 : this.held.has(plus) ? 1 : 0;
+    if (was) {
+      this.peak[a] = was > 0 ? Math.max(this.peak[a], pos) : Math.min(this.peak[a], pos);
+      const d = (pos - this[origin]) * was;
+      if (d > Stick.RELEASE && (this.peak[a] - pos) * was < Stick.RETREAT) { held.add(was > 0 ? plus : neg); return; }
+      if (d > Stick.RELEASE) this[origin] = pos; // pulled back from the peak: re-centre this axis on the thumb
+      return;
+    }
+    const d = pos - this[origin];
+    if (d > pressPlus) held.add(plus);
+    else if (-d > pressNeg) held.add(neg);
+    else return;
+    this.peak[a] = pos;
+  }
+
+  /** Thumb offset from the centre. */
+  offset(x: number, y: number): [number, number] { return [x - this.ox, y - this.oy]; }
 }
 
 export interface TouchHost {
@@ -38,10 +80,12 @@ export class TouchControls {
   readonly toggle = document.createElement('button');
   private readonly el = document.createElement('div');
   private readonly stick = document.createElement('div');
+  private readonly base = document.createElement('div');
   private readonly knob = document.createElement('div');
   private readonly action = document.createElement('button');
   private readonly held = new Map<string, HTMLElement>();
   private stickPointer: number | null = null;
+  private readonly tracker = new Stick();
   private stickHeld = new Set<string>();
   private actionLabel = '';
 
@@ -65,9 +109,11 @@ export class TouchControls {
     }
     this.stick.className = 'touch-stick';
     this.stick.setAttribute('role', 'application');
-    this.stick.setAttribute('aria-label', 'Styrespak: løp, hopp og skli');
+    this.stick.setAttribute('aria-label', 'Styrespak: løp, hopp og skli. Sett tommelen hvor som helst på høyre side.');
+    this.base.className = 'touch-base';
     this.knob.className = 'touch-knob';
-    this.stick.append(this.knob);
+    this.base.append(this.knob);
+    this.stick.append(this.base);
     this.stick.addEventListener('pointerdown', (e) => this.stickStart(e));
     this.stick.addEventListener('pointermove', (e) => this.stickMove(e));
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
@@ -79,6 +125,11 @@ export class TouchControls {
     this.action.addEventListener('click', () => this.tapAction());
     this.el.append(buttons, this.stick, this.action);
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // no double-tap or pinch zoom while playing (iOS ignores user-scalable=no)
+    document.addEventListener('dblclick', (e) => { if (this.enabled) e.preventDefault(); }, { passive: false });
+    for (const type of ['gesturestart', 'gesturechange'] as const) {
+      document.addEventListener(type, (e) => { if (this.enabled) e.preventDefault(); }, { passive: false });
+    }
     document.body.append(this.el);
 
     this.toggle.type = 'button';
@@ -110,9 +161,10 @@ export class TouchControls {
   tick(): void {
     if (!this.enabled) return;
     const front = this.host.frontPage();
-    this.el.classList.toggle('touch-menu', front);
     const mode = this.host.mode();
-    const label = front ? 'START' : mode === 'play' ? 'II' : mode === 'loading' ? '' : mode === 'pause' ? 'FORTSETT' : 'OK';
+    // joystick and buttons only where they do something, so a tap anywhere on the picture starts / continues
+    this.el.classList.toggle('touch-menu', front || !['play', 'pause', 'highscore'].includes(mode));
+    const label = front ? 'TILBAKE' : mode === 'play' ? 'II' : mode === 'loading' ? '' : mode === 'pause' ? 'FORTSETT' : mode === 'title' ? 'START' : 'OK';
     if (label === this.actionLabel) return;
     this.actionLabel = label;
     this.action.textContent = label;
@@ -163,22 +215,36 @@ export class TouchControls {
     this.stickPointer = e.pointerId;
     this.stick.setPointerCapture(e.pointerId);
     this.stick.classList.add('pressed');
+    const [x, y] = this.stickPoint(e);
+    this.tracker.start(x, y);
     this.stickMove(e);
   }
 
   private stickMove(e: PointerEvent): void {
     if (e.pointerId !== this.stickPointer) return;
-    const r = this.stick.getBoundingClientRect(), radius = r.width / 2;
-    let dx = (e.clientX - r.left - radius) / radius, dy = (e.clientY - r.top - radius) / radius;
-    const len = Math.hypot(dx, dy);
-    if (len > 1) { dx /= len; dy /= len; }
-    this.knob.style.transform = `translate(${dx * radius * 0.6}px, ${dy * radius * 0.6}px)`;
-    this.setStick(stickKeys(dx, dy));
+    const [x, y] = this.stickPoint(e);
+    const held = this.tracker.move(x, y);
+    const [dx, dy] = this.tracker.offset(x, y), r = this.radius();
+    // the ring follows the floating centre; offsetLeft/Top ignore transforms, so they give its resting spot
+    const b = this.base;
+    b.style.transform = `translate(${this.tracker.ox * r - b.offsetLeft - b.offsetWidth / 2}px, ${this.tracker.oy * r - b.offsetTop - b.offsetHeight / 2}px)`;
+    this.knob.style.transform = `translate(${dx * r}px, ${dy * r}px)`;
+    this.setStick(held);
   }
+
+  /** Pointer position inside the stick zone, in rim radii. */
+  private stickPoint(e: PointerEvent): [number, number] {
+    const zone = this.stick.getBoundingClientRect(), r = this.radius();
+    return [(e.clientX - zone.left) / r, (e.clientY - zone.top) / r];
+  }
+
+  /** Thumb travel from centre to rim, in CSS pixels. */
+  private radius(): number { return this.base.offsetWidth * 0.4; }
 
   private stickEnd(): void {
     this.stickPointer = null;
     this.stick.classList.remove('pressed');
+    this.base.style.transform = '';
     this.knob.style.transform = '';
     this.setStick(new Set());
   }

@@ -31,7 +31,7 @@ function key(code, options = {}) {
   return { code, repeat: false, ctrlKey: false, metaKey: false, altKey: false, preventDefault() { this.prevented = true; }, ...options };
 }
 
-function setup(devMode = false) {
+function setup(open = true) {
   const screen = new Element();
   const audio = {
     time: null,
@@ -40,13 +40,14 @@ function setup(devMode = false) {
     stopAudioTest() { this.time = null; this.stops++; },
     audioTestTime() { return this.time; },
   };
-  const page = new FrontPage(devMode, audio, screen);
+  const page = new FrontPage(audio, screen);
+  if (open) page.open();
   const controls = screen.children[0];
   const [start, stop, status] = controls.children;
   return { page, audio, controls, start, stop, status };
 }
 
-test('release front page draws a black canvas and centered E with controls below', () => {
+test('audio-test page draws a black canvas and centered E with controls below', () => {
   const { page, controls, start, stop } = setup();
   assert.equal(page.active, true);
   assert.equal(controls.hidden, false);
@@ -61,7 +62,7 @@ test('release front page draws a black canvas and centered E with controls below
   ]);
 });
 
-test('only an unmodified E dismisses the release front page once', () => {
+test('only an unmodified E dismisses the audio-test page once', () => {
   const { page, controls, audio } = setup();
   for (const event of [key('Enter'), key('Home'), key('KeyE', { repeat: true }), key('KeyE', { ctrlKey: true })]) {
     assert.equal(page.keyDown(event), true);
@@ -76,8 +77,8 @@ test('only an unmodified E dismisses the release front page once', () => {
   assert.equal(page.keyDown(key('KeyE')), false);
 });
 
-test('dev mode skips the front page and does not intercept keys', () => {
-  const { page, controls } = setup(true);
+test('the game starts without the audio-test page, which does not intercept keys', () => {
+  const { page, controls } = setup(false);
   assert.equal(page.active, false);
   assert.equal(controls.hidden, true);
   assert.equal(page.keyDown(key('KeyE')), false);
@@ -104,8 +105,8 @@ test('audio test flashes on melody notes including eighth notes, and stop resets
   assert.equal(start.attributes['aria-pressed'], 'false');
 });
 
-test('E reopens entry from the dev startup screen, but not gameplay or release', () => {
-  const { page, controls } = setup(true);
+test('E opens the audio-test page from the dev startup screen, but not gameplay or release', () => {
+  const { page, controls } = setup(false);
   for (const [event, mode, dev] of [
     [key('KeyE'), 'play', true], [key('KeyE'), 'pause', true],
     [key('KeyE'), 'editor', true], [key('KeyE'), 'loading', true],

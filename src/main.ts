@@ -22,16 +22,25 @@ const screen = document.createElement('div');
 screen.className = 'screen';
 canvas.before(screen);
 screen.append(canvas);
-const frontPage = new FrontPage(__DEV_MODE_DEFAULT__, audio, screen);
-document.body.classList.toggle('front-page', frontPage.active);
+const frontPage = new FrontPage(audio, screen);
 const canvasLabel = canvas.getAttribute('aria-label');
-if (frontPage.active) canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
+function openFrontPage(): void {
+  document.body.classList.add('front-page');
+  canvas.setAttribute('aria-label', 'Trykk E for å gå tilbake til spillet');
+  canvas.focus();
+}
 const subtitles = new Subtitles(screen);
 const dev = new DevPanel(game, screen, canvas, __DEV_MODE_DEFAULT__);
 const editor = new LevelEditor(game, screen);
 const highscores = new Highscores(game, screen);
 const fullscreenButton = document.querySelector<HTMLButtonElement>('.fullscreen-toggle')!;
 const fullscreenStatus = document.querySelector<HTMLElement>('.fullscreen-status')!;
+const audioTestButton = document.querySelector<HTMLButtonElement>('.audio-test-open')!;
+audioTestButton.addEventListener('click', () => {
+  if (game.mode !== 'title' || frontPage.active) return;
+  frontPage.open();
+  openFrontPage();
+});
 let fullscreenRequest: Promise<void> | null = null;
 /** Enter fullscreen (and landscape where the browser allows it). Must run inside a user gesture. */
 function enterFullscreen(): void {
@@ -83,11 +92,10 @@ addEventListener('keydown', (e) => {
   if (frontPage.active) {
     frontPage.keyDown(e);
     if (!frontPage.active) {
-      enterFullscreen();
       document.body.classList.remove('front-page');
       if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
       resetTransform();
-      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted);
+      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled);
       canvas.focus();
     }
     return;
@@ -109,9 +117,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('textarea, input:not([type="range"])'))) return;
   if (frontPage.openFromTitle(e, game.mode, __DEV_MODE_DEFAULT__)) {
-    document.body.classList.add('front-page');
-    canvas.setAttribute('aria-label', 'Trykk E for å gå til spillet');
-    canvas.focus();
+    openFrontPage();
     return;
   }
   const devWasEnabled = dev.enabled;
@@ -178,7 +184,7 @@ function frame(now: number): void {
   }
   resetTransform();
   if (frontPage.active) { subtitles.set(null); frontPage.draw(); }
-  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted); }
+  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
   else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score)); }
   else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }
@@ -192,6 +198,7 @@ function frame(now: number): void {
   dev.tick();
   editor.tick();
   touch.tick();
+  audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
   requestAnimationFrame(frame);
 }
 

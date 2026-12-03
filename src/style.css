@@ -10,14 +10,18 @@ body { background: var(--bg); color: var(--fg); margin: 0; display: flex; flex-d
 .note-arrow { display: inline-block; margin: 0 calc(var(--game-pixel, 1px)); }
 .note-left { transform: scaleX(-1) rotate(90deg); }
 .note-right { transform: rotate(90deg); }
-.fullscreen-toggle {
+.corner-buttons {
   position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  z-index: 10; font: 9px/1.5 "Press Start 2P", ui-monospace, monospace; color: var(--fg); background: var(--frame);
+  z-index: 10; display: flex; gap: 8px;
+}
+.corner-buttons button {
+  font: 9px/1.5 "Press Start 2P", ui-monospace, monospace; color: var(--fg); background: var(--frame);
   border: 1px solid var(--muted); border-radius: 4px; padding: 8px; cursor: pointer;
 }
-.fullscreen-toggle:hover { border-color: var(--cyan); }
-.fullscreen-toggle:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-.fullscreen-toggle:disabled { opacity: .5; cursor: not-allowed; }
+.corner-buttons button[hidden] { display: none; }
+.corner-buttons button:hover { border-color: var(--cyan); }
+.corner-buttons button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.corner-buttons button:disabled { opacity: .5; cursor: not-allowed; }
 .fullscreen-status { position: fixed; z-index: 10; bottom: 42px; right: 12px; color: var(--fg); background: var(--frame); font-size: 9px; line-height: 1.6; }
 .fullscreen-status:empty { display: none; }
 .front-page .note, .front-page .fullscreen-status { display: none; }

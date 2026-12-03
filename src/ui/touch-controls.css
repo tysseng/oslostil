@@ -1,9 +1,11 @@
 /* Touch mode: the canvas fills the screen and the controls float over it. */
+:root { touch-action: manipulation; }
 .touch-mode { padding: 0; gap: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 .touch-mode #game { border: 0; box-shadow: none; outline: none; }
 .touch-mode .note { display: none; }
-.touch-mode .fullscreen-toggle, .touch-mode .input-mode-toggle { top: max(6px, env(safe-area-inset-top, 0px)); bottom: auto; padding: 6px; font-size: 7px; opacity: .7; }
-.touch-mode .fullscreen-toggle { right: max(6px, env(safe-area-inset-right, 0px)); }
+.touch-mode .corner-buttons, .touch-mode .input-mode-toggle { top: max(6px, env(safe-area-inset-top, 0px)); bottom: auto; }
+.touch-mode .corner-buttons { right: max(6px, env(safe-area-inset-right, 0px)); gap: 6px; }
+.touch-mode .corner-buttons button, .touch-mode .input-mode-toggle { padding: 6px; font-size: 7px; opacity: .7; }
 .touch-mode .input-mode-toggle { right: auto; left: max(6px, env(safe-area-inset-left, 0px)); }
 .touch-mode .fullscreen-status { top: 36px; bottom: auto; }
 
@@ -17,16 +19,12 @@
 
 .touch-controls { --size: clamp(52px, 15vmin, 84px); position: fixed; inset: 0; z-index: 8; pointer-events: none; font-family: "Press Start 2P", ui-monospace, monospace; }
 .touch-controls[hidden] { display: none; }
-.touch-controls button, .touch-stick { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.touch-controls button, .touch-stick { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
 .touch-buttons {
   position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  display: grid; grid-template-columns: repeat(2, var(--size)); grid-template-rows: repeat(2, var(--size)); gap: calc(var(--size) * .18);
+  display: flex; gap: calc(var(--size) * .2);
 }
-/* SLÅ bottom-left, KAST bottom-right, FYR above KAST: the thumb rolls between them */
-.touch-button:nth-child(1) { grid-area: 2 / 1; }
-.touch-button:nth-child(2) { grid-area: 2 / 2; }
-.touch-button:nth-child(3) { grid-area: 1 / 2; }
 .touch-button {
   width: var(--size); height: var(--size); border-radius: 50%; border: 2px solid var(--glow); padding: 0;
   background: #1b0f3399; color: var(--fg); font: inherit; font-size: calc(var(--size) * .14);
@@ -36,18 +34,20 @@
 .touch-button:nth-child(3) { border-color: #ffe14a; box-shadow: 0 0 12px #ffe14a55; }
 .touch-button.pressed { background: #ff2bd666; transform: scale(.94); }
 
-.touch-stick {
+/* the whole lower right is the stick zone; the ring jumps to wherever the thumb lands */
+.touch-stick { position: absolute; right: 0; bottom: 0; width: 45%; height: 75%; }
+.touch-base {
   position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  width: calc(var(--size) * 2); height: calc(var(--size) * 2); border-radius: 50%;
-  background: radial-gradient(circle, #1b0f3366 40%, #1b0f33aa 70%); border: 2px solid #9a8fc088;
+  width: calc(var(--size) * 2); height: calc(var(--size) * 2); border-radius: 50%; box-sizing: border-box;
+  background: radial-gradient(circle, #1b0f3366 40%, #1b0f33aa 70%); border: 2px solid #9a8fc088; pointer-events: none;
 }
-.touch-stick.pressed { border-color: var(--cyan); }
+.touch-stick.pressed .touch-base { border-color: var(--cyan); }
 .touch-knob {
   position: absolute; left: 50%; top: 50%; width: calc(var(--size) * .8); height: calc(var(--size) * .8);
   margin: calc(var(--size) * -.4) 0 0 calc(var(--size) * -.4); border-radius: 50%;
-  background: #2bf0ff88; box-shadow: 0 0 12px #2bf0ff88; pointer-events: none;
+  background: #2bf0ff88; box-shadow: 0 0 12px #2bf0ff88;
 }
-.touch-stick:not(.pressed) .touch-knob { transition: transform .08s ease-out; }
+.touch-stick:not(.pressed) .touch-base, .touch-stick:not(.pressed) .touch-knob { transition: transform .08s ease-out; }
 
 .touch-action {
   position: absolute; left: 50%; transform: translateX(-50%); top: max(6px, env(safe-area-inset-top, 0px));

@@ -269,8 +269,13 @@ function drawStartupBackdrop(t: number, titleLogo = false): void {
 }
 
 function drawTitleControls(musicMuted: boolean): void {
-  const y = GROUND + 18, size = 5, color = '#ccc';
-  const prefix = 'X SLÅ  C KAST  V FYR  ', suffix = ` P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`;
+  drawWithArrows('SPACE/↑ HOPP   ↓ SKLI/NED   ', ' LØP   ESC PAUSE/INTRO', GROUND + 8);
+  text(`X SLÅ  C KAST  V FYR   P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`, W / 2, GROUND + 18, '#ccc', 5, 'center');
+}
+
+/** Centred line with a ←/→ pair between prefix and suffix; the font has no sideways arrows, so ↑ is rotated. */
+function drawWithArrows(prefix: string, suffix: string, y: number): void {
+  const size = 5, color = '#ccc';
   ctx.font = `${size}px ${FONT}`;
   const arrowWidth = ctx.measureText('↑').width;
   const prefixWidth = ctx.measureText(prefix).width;
@@ -292,7 +297,7 @@ function drawTitleControls(musicMuted: boolean): void {
   text(suffix, left + prefixWidth + 2 * arrowWidth + slashWidth + 2 * padding, y, color, size);
 }
 
-export function drawTitle(t: number, loading: boolean, musicMuted: boolean): void {
+export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touch = false): void {
   drawStartupBackdrop(t, true);
   text('ET AUTOMAT VICTORIA SPILL', W / 2, 82, '#2bf0ff', 6, 'center');
   drawGirl('friend', 130, GROUND, t, { ninja: false, idle: true });
@@ -300,9 +305,9 @@ export function drawTitle(t: number, loading: boolean, musicMuted: boolean): voi
   drawMachine(184, GROUND - 4, t, 'idle', 2, true);
   const promptY = Math.round((80 + 6 + GROUND - 32 - 7) / 2);
   if (loading) text('LASTER SPILL …', W / 2, promptY, '#fff', 6, 'center');
-  else if (t % 1.5 < 1) text('Trykk enter for å aktivere tekst-til-tale.', W / 2, promptY, '#fff', 7, 'center');
-  if (__DEV_MODE_DEFAULT__ && !loading) text('E: TESTLYD', W / 2, promptY + 10, '#ccc', 5, 'center');
-  text('SPACE/↑ HOPP   ↓ SKLI/NED   LØP   ESC PAUSE/INTRO', W / 2, GROUND + 8, '#ccc', 5, 'center');
+  else if (t % 1.5 < 1) {
+    text(touch ? 'Trykk for å aktivere tekst-til-tale.' : 'Trykk enter for å aktivere tekst-til-tale.', W / 2, promptY, '#fff', 7, 'center');
+  }
   drawTitleControls(musicMuted);
 }
 

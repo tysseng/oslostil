@@ -3,17 +3,16 @@ import { AUDIO_TEST_BEAT, AUDIO_TEST_LENGTH, AUDIO_TEST_NOTES, type AudioEngine 
 import { R, text } from './render/draw';
 
 export class FrontPage {
-  active: boolean;
+  active = false;
   private readonly controls = document.createElement('div');
   private readonly start = document.createElement('button');
   private readonly stop = document.createElement('button');
   private readonly status = document.createElement('p');
   private request = 0;
 
-  constructor(devMode: boolean, private readonly audio: AudioEngine, screen: HTMLElement) {
-    this.active = !devMode;
+  constructor(private readonly audio: AudioEngine, screen: HTMLElement) {
     this.controls.className = 'audio-test';
-    this.controls.hidden = !this.active;
+    this.controls.hidden = true;
     this.start.type = this.stop.type = 'button';
     this.start.textContent = 'test audio';
     this.stop.textContent = 'stop';
@@ -56,9 +55,14 @@ export class FrontPage {
     if (!devMode || mode !== 'title' || this.active || e.code !== 'KeyE'
       || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
     e.preventDefault();
+    this.open();
+    return true;
+  }
+
+  /** Shows the audio-test page over the startup screen; E (or START in touch mode) goes back. */
+  open(): void {
     this.active = true;
     this.controls.hidden = false;
-    return true;
   }
 
   keyDown(e: KeyboardEvent): boolean {
