@@ -81,6 +81,10 @@ Dev games start with 100 tickets and 100 firecrackers, including after a positio
 | 3 / 4 | nudge the audio/visual sync -/+50 ms, saved in the browser (dev builds only) |
 | 5 | toggle clean pause without dimming or pause text; keeps subtitles visible (dev builds only) |
 
+### Touch mode (phones and tablets)
+
+Touch mode starts automatically on touch-first devices; **Modus: touch / Modus: tastatur** switches between touch and keyboard mode, and the choice is saved in the browser. In touch mode the picture fills the screen, the first tap enters fullscreen (and locks landscape where supported), and a portrait screen shows “Snu telefonen”. The left thumb has three buttons: **SLÅ** (X), **KAST** (C) and **FYR** (V). The right thumb has a joystick: left/right runs, up jumps (release and push again to double jump) and down slides. The top button pauses during play and otherwise acts as Enter (START on the front page); tapping the picture also starts or continues. On the initials screen the joystick cycles letters and slots. The controls send the same key events as the keyboard, so the game logic has no touch-specific code (`src/ui/touch-controls.ts`).
+
 Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen.
 
 On the release entry page, **test audio** beneath the E loops the supplied four-bar “No Limit” melody at 120 BPM using pitched orchestra hits, starting on the first note without the opening rest. The screen flashes on every note. It uses the same unity gain as the unmuted soundtrack, without the gameplay sound-effect attenuation. **stop** ends the test; pressing E also stops it before opening the game. In dev mode, press **E** on the startup screen to open this entry page.
@@ -152,6 +156,7 @@ src/ui/devpanel.ts         dev mode panel
 src/ui/editor.ts           level editor, item palette and browser-local layout saving
 src/ui/asset-dashboard.ts  runtime asset tables and browser-local stats saving
 src/ui/highscores.ts       three-letter initials entry and browser-local top ten scores
+src/ui/touch-controls.ts   touch mode: buttons, joystick, start/pause and input-mode toggle
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)
 tools/sprites/girls.py     generator for the girls' sprite sheets

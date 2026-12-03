@@ -11,6 +11,7 @@ import { DevPanel } from './ui/devpanel';
 import { Subtitles } from './ui/subtitles';
 import { LevelEditor } from './ui/editor';
 import { Highscores } from './ui/highscores';
+import { TouchControls } from './ui/touch-controls';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -31,6 +32,32 @@ const editor = new LevelEditor(game, screen);
 const highscores = new Highscores(game, screen);
 const fullscreenButton = document.querySelector<HTMLButtonElement>('.fullscreen-toggle')!;
 const fullscreenStatus = document.querySelector<HTMLElement>('.fullscreen-status')!;
+let fullscreenRequest: Promise<void> | null = null;
+/** Enter fullscreen (and landscape where the browser allows it). Must run inside a user gesture. */
+function enterFullscreen(): void {
+  if (!document.fullscreenEnabled || document.fullscreenElement || fullscreenRequest) return;
+  fullscreenRequest = document.documentElement.requestFullscreen()
+    .then(() => {
+      // only phones/tablets support the lock; elsewhere it rejects, which is fine
+      (window.screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape').catch(() => undefined);
+    })
+    .catch((error) => {
+      console.error('Could not enter fullscreen', error);
+      if (!document.fullscreenElement) fullscreenStatus.textContent = 'Kunne ikke endre fullskjerm.';
+    })
+    .finally(() => { fullscreenRequest = null; });
+}
+const touch = new TouchControls({
+  mode: () => game.mode,
+  frontPage: () => frontPage.active,
+  keyTarget: () => {
+    const initials = document.querySelector<HTMLElement>('#score-initials');
+    return game.mode === 'highscore' && initials && initials.getClientRects().length ? initials : canvas;
+  },
+  enterFullscreen,
+  onModeChange: () => fit(),
+}, canvas);
+fullscreenButton.before(touch.toggle);
 fullscreenButton.disabled = !document.fullscreenEnabled;
 if (fullscreenButton.disabled) fullscreenButton.title = 'Fullskjerm er ikke tilgjengelig i denne nettleseren.';
 fullscreenButton.addEventListener('click', async () => {
@@ -56,12 +83,7 @@ addEventListener('keydown', (e) => {
   if (frontPage.active) {
     frontPage.keyDown(e);
     if (!frontPage.active) {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch((error) => {
-          console.error('Could not enter fullscreen', error);
-          fullscreenStatus.textContent = 'Kunne ikke endre fullskjerm.';
-        });
-      }
+      enterFullscreen();
       document.body.classList.remove('front-page');
       if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
       resetTransform();
@@ -105,6 +127,15 @@ addEventListener('keyup', (e) => game.keyUp(e));
 addEventListener('blur', () => game.pause());
 
 function fit(): void {
+  if (touch.enabled && game.mode !== 'editor') {
+    // fill the screen; fractional scaling is fine for a phone-sized picture
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    canvas.width = W * RES;
+    canvas.getContext('2d')!.imageSmoothingEnabled = false;
+    canvas.style.width = W * s + 'px';
+    canvas.style.height = H * s + 'px';
+    return fitted(s);
+  }
   const height = game.mode === 'editor' ? 0.5 : document.fullscreenElement && !dev.enabled ? 0.9 : 0.7;
   const s = Math.max(1, Math.floor(Math.min((innerWidth * 0.96) / W, (innerHeight * height) / H)));
   const width = game.mode === 'editor' ? innerWidth : W * s;
@@ -112,6 +143,9 @@ function fit(): void {
   canvas.getContext('2d')!.imageSmoothingEnabled = false;
   canvas.style.width = width + 'px';
   canvas.style.height = H * s + 'px';
+  fitted(s);
+}
+function fitted(s: number): void {
   screen.style.setProperty('--play-width', W * s + 'px');
   subtitles.fit(canvas.getBoundingClientRect().width / W);
   screen.style.setProperty('--game-scale', String(canvas.clientWidth / W));
@@ -157,6 +191,7 @@ function frame(now: number): void {
   }
   dev.tick();
   editor.tick();
+  touch.tick();
   requestAnimationFrame(frame);
 }
 

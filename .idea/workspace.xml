@@ -4,16 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackgroundAgentGlobalSettings">
-    <option name="selectedModelId" value="ensemble" />
+    <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added audio test">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="replaced bank terminal">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/enemies.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/enemies.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/sprites/enemies.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/sprites/enemies.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/level.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/level.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/sprites/enemies.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/sprites/enemies.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,23 +28,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.4850042304015656" />
-      <entry key="MS500" value="2.154144266716166" />
-      <entry key="S2" value="2.9328573338540394" />
-      <entry key="S5" value="4.328103112728831" />
-      <entry key="S10" value="5.629650563965322" />
-      <entry key="S30" value="7.045869127805421" />
-      <entry key="S60" value="7.498717952800323" />
-      <entry key="M2" value="7.742984345773338" />
-      <entry key="M5" value="7.895622872332312" />
-      <entry key="M10" value="7.952208627381106" />
-      <entry key="M15" value="8.040954098443592" />
-      <entry key="M30" value="9.59354166115738" />
-      <entry key="H1" value="16.673026885932394" />
-      <entry key="H2" value="30.697662393222327" />
-      <entry key="H4" value="49.85996059804992" />
-      <entry key="D1" value="162.0089521283898" />
-      <entry key="W1" value="1014.8490632929482" />
+      <entry key="MS100" value="1.102477776922192" />
+      <entry key="MS500" value="2.062411110163069" />
+      <entry key="S2" value="3.6375780285267822" />
+      <entry key="S5" value="4.360104365963116" />
+      <entry key="S10" value="4.661352300374972" />
+      <entry key="S30" value="4.882650292493864" />
+      <entry key="S60" value="4.940746013726533" />
+      <entry key="M2" value="4.970226618201663" />
+      <entry key="M5" value="4.9880553063393815" />
+      <entry key="M10" value="4.994021745617017" />
+      <entry key="M15" value="4.996013182996707" />
+      <entry key="M30" value="4.99800604919128" />
+      <entry key="H1" value="5.0008287203827635" />
+      <entry key="H2" value="5.320748065037648" />
+      <entry key="H4" value="10.100319575601109" />
+      <entry key="D1" value="115.79409935561718" />
+      <entry key="W1" value="966.2289667686728" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -59,32 +57,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="2.884524294910764E-221" />
-      <entry key="M30" value="5.370776754726151E-111" />
-      <entry key="H1" value="7.328558353950843E-56" />
-      <entry key="H2" value="2.7071310189849847E-28" />
-      <entry key="H4" value="1.6453361416394574E-14" />
-      <entry key="D1" value="0.0050432338477962545" />
-      <entry key="W1" value="0.46969462098966297" />
+      <entry key="M15" value="4.14897874415177E-237" />
+      <entry key="M30" value="6.441256666328123E-119" />
+      <entry key="H1" value="8.025743994377257E-60" />
+      <entry key="H2" value="2.8329744076459783E-30" />
+      <entry key="H4" value="1.6831442028673629E-15" />
+      <entry key="D1" value="0.0034489499144618923" />
+      <entry key="W1" value="0.4448780556136685" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.2051432753776246" />
-      <entry key="MS500" value="2.02468985737766" />
-      <entry key="S2" value="2.893776779031471" />
-      <entry key="S5" value="4.311065218876049" />
-      <entry key="S10" value="5.620615634886933" />
-      <entry key="S30" value="7.04268108295273" />
-      <entry key="S60" value="7.497096308663829" />
-      <entry key="M2" value="7.742166114587874" />
-      <entry key="M5" value="7.895293732839154" />
-      <entry key="M10" value="7.952043502048374" />
-      <entry key="M15" value="8.04084133692496" />
-      <entry key="M30" value="9.593455386953469" />
-      <entry key="H1" value="16.67290829683601" />
-      <entry key="H2" value="30.69751574772495" />
-      <entry key="H4" value="49.859816296365" />
-      <entry key="D1" value="162.01311437481218" />
-      <entry key="W1" value="1015.3182529443895" />
+      <entry key="MS100" value="1.0582352556129588" />
+      <entry key="MS500" value="2.045170717072084" />
+      <entry key="S2" value="3.6285350306088455" />
+      <entry key="S5" value="4.355546633470178" />
+      <entry key="S10" value="4.658874366543583" />
+      <entry key="S30" value="4.881775285807249" />
+      <entry key="S60" value="4.940302057104232" />
+      <entry key="M2" value="4.9700030012096255" />
+      <entry key="M5" value="4.987965462969202" />
+      <entry key="M10" value="4.993976757560363" />
+      <entry key="M15" value="4.995983176189191" />
+      <entry key="M30" value="4.99799103839648" />
+      <entry key="H1" value="5.000821200150335" />
+      <entry key="H2" value="5.320742776328303" />
+      <entry key="H4" value="10.100302936684775" />
+      <entry key="D1" value="115.79694550591876" />
+      <entry key="W1" value="966.6733664903759" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -95,13 +93,12 @@
   <component name="ProjectSessionTemplates">
     <option name="panelTemplate">
       <template>
-        <option name="ensembleEnabled" value="true" />
-        <option name="ensembleTierId" value="balance" />
+        <option name="fusionEnabled" value="false" />
         <option name="modeId" value="Agent" />
         <option name="model">
           <model>
             <option name="modelType" value="builtin_id" />
-            <option name="modelValue" value="ensemble" />
+            <option name="modelValue" value="claude-opus-5.5" />
           </model>
         </option>
         <option name="targetType" value="BACKGROUND" />
@@ -114,27 +111,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;JavaScript Debug.Oslostil debug.executor&quot;: &quot;Debug&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JavaScript Debug.Oslostil debug.executor": "Debug",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "copilot.sensitive.folder.allow.file_read./private/tmp/pwtest": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
+    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src" />
@@ -167,7 +165,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Added asset dashboard" />
     <MESSAGE value="Pixelated vehicles. Stationary train" />
     <MESSAGE value="Pixelated subway with new light effects added" />
     <MESSAGE value="Improved glitch lines" />
@@ -192,6 +189,7 @@
     <MESSAGE value="Added fullscreen" />
     <MESSAGE value="Delorean finished" />
     <MESSAGE value="Added audio test" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added audio test" />
+    <MESSAGE value="replaced bank terminal" />
+    <option name="LAST_COMMIT_MESSAGE" value="replaced bank terminal" />
   </component>
 </project>
