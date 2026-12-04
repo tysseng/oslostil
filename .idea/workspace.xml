@@ -8,93 +8,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Working on new backgrounds">
-      <change afterPath="$PROJECT_DIR$/Claude outputs/repo-snapshot.tgz" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.windows.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.windows.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/karljohan-street-compare.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/karljohan-street-compare@2x.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/karljohan-v2-compare@2x.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/kj-houses-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/kj-houses-night-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/previews/landmarks-night-contact.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/karljohan_houses.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tools/landmarks/landmarks_night.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/devpanel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/devpanel.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/landmarks/landmarks.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/landmarks/landmarks.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/previews/karljohan-v2-v3-compare@2x.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/karljohan-v2-v3-compare@2x.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

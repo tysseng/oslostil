@@ -3,7 +3,7 @@
 houses, placed in one row at one true scale on a dark green ground band like the old street's.
 
 Layout, left → right (Joakim, 4 Dec):
-  Slottet · air · Nationaltheatret · air · Universitetet · small gap · corner house · Paleet · salmon house ·
+  Slottet · wide air (30 m) · Nationaltheatret · air · Universitetet · air · corner house · Paleet · salmon house ·
   red-awnings house · ochre house · Grand · air · Stortinget · air (the street tiles, so this air meets Slottet)
 The gaps ('air') stay empty for now: black background silhouettes or trees go there later.
 
@@ -39,9 +39,10 @@ OUT_TOKYO = ROOT / 'assets' / 'backgrounds' / 'tokyoslo-v3-buildings'
 H = 150
 BAND_TOP = 109              # teal line; the plinth below it runs to the bottom row
 PXM = 2.2                   # game px per metre: Grand's cupola (≈ 47 m) fits above the band
-AIR, SMALL, TIGHT = 18.0, 4.0, 1.0      # gaps in metres
+AIR, TIGHT = 18.0, 1.0                  # gaps in metres
 
-LAYOUT = ['slottet', AIR, 'nationaltheatret', AIR, 'universitetet', SMALL, 'kj-corner', TIGHT, 'kj-paleet', TIGHT,
+WIDE = 30.0                 # Slottet → Nationaltheatret (Joakim, 4 Dec: more space there)
+LAYOUT = ['slottet', WIDE, 'nationaltheatret', AIR, 'universitetet', AIR, 'kj-corner', TIGHT, 'kj-paleet', TIGHT,
           'kj-salmon', TIGHT, 'kj-awnings', TIGHT, 'kj-ochre', TIGHT, 'grand', AIR, 'stortinget', AIR]
 
 C = dict(line='#1d4a4e', plinth='#071a1c', divider='#031010', door='#041011', transom='#7a6438')
