@@ -7,17 +7,94 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Mobile play">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Working on new backgrounds">
+      <change afterPath="$PROJECT_DIR$/Claude outputs/repo-snapshot.tgz" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/grand.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-awnings.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-corner.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-ochre.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-paleet.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/kj-salmon.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/nationaltheatret.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/slottet.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.night.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.windows.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.windows.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/karljohan-street-compare.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/karljohan-street-compare@2x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/karljohan-v2-compare@2x.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/kj-houses-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/kj-houses-night-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/previews/landmarks-night-contact.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/landmarks/karljohan_houses.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tools/landmarks/landmarks_night.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/front-page.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/front-page.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/stortinget.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/landmarks/hires/universitetet.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/style.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/front-page.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/front-page.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/devpanel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/devpanel.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/landmarks/landmarks.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/landmarks/landmarks.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,23 +111,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.057529698490981" />
-      <entry key="MS500" value="4.021466681222888" />
-      <entry key="S2" value="13.066157568611258" />
-      <entry key="S5" value="23.80416968668774" />
-      <entry key="S10" value="36.66612430282606" />
-      <entry key="S30" value="58.62719870094589" />
-      <entry key="S60" value="68.4959428786933" />
-      <entry key="M2" value="83.50299472338106" />
-      <entry key="M5" value="144.63727759373612" />
-      <entry key="M10" value="209.08387877515716" />
-      <entry key="M15" value="242.16685146544754" />
-      <entry key="M30" value="283.7135751471545" />
-      <entry key="H1" value="308.35064247688496" />
-      <entry key="H2" value="322.0681828759662" />
-      <entry key="H4" value="333.6596322126949" />
-      <entry key="D1" value="444.74593055732487" />
-      <entry key="W1" value="1296.0214208986185" />
+      <entry key="MS100" value="1.032746977562429" />
+      <entry key="MS500" value="2.059690318893291" />
+      <entry key="S2" value="4.215140104172118" />
+      <entry key="S5" value="5.171393840986464" />
+      <entry key="S10" value="5.563461512968043" />
+      <entry key="S30" value="5.849212102130751" />
+      <entry key="S60" value="5.923924563464142" />
+      <entry key="M2" value="5.961790203240505" />
+      <entry key="M5" value="5.984674561917763" />
+      <entry key="M10" value="5.992330342596" />
+      <entry key="M15" value="5.994885351834539" />
+      <entry key="M30" value="5.9974420183349215" />
+      <entry key="H1" value="6.004939167157197" />
+      <entry key="H2" value="7.452094348242325" />
+      <entry key="H4" value="28.505546362803415" />
+      <entry key="D1" value="291.2426632123488" />
+      <entry key="W1" value="1223.985463156982" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -63,32 +140,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="2.0139182961408425E-237" />
-      <entry key="M30" value="4.487670103896664E-119" />
-      <entry key="H1" value="6.699007466704859E-60" />
-      <entry key="H2" value="2.588244089475466E-30" />
-      <entry key="H4" value="1.6088020665934914E-15" />
-      <entry key="D1" value="0.0034230804218908957" />
-      <entry key="W1" value="0.44439981737514833" />
+      <entry key="M15" value="3.200792066283416E-256" />
+      <entry key="M30" value="1.7890757575584472E-128" />
+      <entry key="H1" value="1.3375633658105628E-64" />
+      <entry key="H2" value="1.1565307457264277E-32" />
+      <entry key="H4" value="1.0754211945681738E-16" />
+      <entry key="D1" value="0.0021807025523915623" />
+      <entry key="W1" value="0.41667696316991576" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0280010440343508" />
-      <entry key="MS500" value="3.9902363269262775" />
-      <entry key="S2" value="13.040039364838373" />
-      <entry key="S5" value="23.784873950348388" />
-      <entry key="S10" value="36.65096542211358" />
-      <entry key="S30" value="58.618975263819365" />
-      <entry key="S60" value="68.4911203121828" />
-      <entry key="M2" value="83.50008115795897" />
-      <entry key="M5" value="144.63533048257042" />
-      <entry key="M10" value="209.08249489496504" />
-      <entry key="M15" value="242.16578832391107" />
-      <entry key="M30" value="283.71295522548405" />
-      <entry key="H1" value="308.35030628459793" />
-      <entry key="H2" value="322.06800623430627" />
-      <entry key="H4" value="333.6595286162899" />
-      <entry key="D1" value="444.74874048932156" />
-      <entry key="W1" value="1296.4653407656415" />
+      <entry key="MS100" value="0.9842764503853311" />
+      <entry key="MS500" value="2.0428747738793436" />
+      <entry key="S2" value="4.206900332238801" />
+      <entry key="S5" value="5.167344600502238" />
+      <entry key="S10" value="5.561280341803385" />
+      <entry key="S30" value="5.8484467912904154" />
+      <entry key="S60" value="5.923536892749601" />
+      <entry key="M2" value="5.961595095862212" />
+      <entry key="M5" value="5.984596211322748" />
+      <entry key="M10" value="5.992291115826751" />
+      <entry key="M15" value="5.994859189202179" />
+      <entry key="M30" value="5.997428931288385" />
+      <entry key="H1" value="6.004932615452582" />
+      <entry key="H2" value="7.452090282171091" />
+      <entry key="H4" value="28.505537772107722" />
+      <entry key="D1" value="291.24445298465406" />
+      <entry key="W1" value="1224.401690061752" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -171,8 +248,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Pixelated subway with new light effects added" />
-    <MESSAGE value="Improved glitch lines" />
     <MESSAGE value="Added destination to busses" />
     <MESSAGE value="Muchos burning" />
     <MESSAGE value="Cool kill of monsters" />
@@ -196,6 +271,8 @@
     <MESSAGE value="Added audio test" />
     <MESSAGE value="replaced bank terminal" />
     <MESSAGE value="Mobile play" />
-    <option name="LAST_COMMIT_MESSAGE" value="Mobile play" />
+    <MESSAGE value="Some fixes" />
+    <MESSAGE value="Working on new backgrounds" />
+    <option name="LAST_COMMIT_MESSAGE" value="Working on new backgrounds" />
   </component>
 </project>

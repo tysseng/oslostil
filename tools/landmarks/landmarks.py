@@ -121,7 +121,7 @@ class B:
         for i, (tag, pts) in enumerate(self.lit):
             out.append({'id': i, 'building': tag, 'm': [[round(x * k, 3), round(y * k, 3)] for x, y in pts],
                         'px': [[round((x * k - x0) * pp, 1), round((top - y * k) * pp, 1)] for x, y in pts]})
-        return {'name': self.name, 'px_per_m': pp, 'png_size': [math.ceil(w * S) * 2, math.ceil(h * S) * 2],
+        return {'name': self.name, 'px_per_m': pp, 'png_size': [math.ceil(round(w * S, 6)) * 2, math.ceil(round(h * S, 6)) * 2],
                 'origin_m': [round(x0, 3), round(top, 3)], 'count': len(out), 'windows': out}
 
     def svg(self, pad=2.0):
@@ -762,6 +762,7 @@ def slottet():
 
 def stortinget():
     b = B('stortinget', 'Stortinget')
+    b.k = 1.15                                                      # a little bigger than life (Joakim, 4 Dec)
     C = dict(y='#e3cd9a', y_lo='#c9b07c', y_dk='#ad945f', gr='#cdbdab', gr_lo='#ab9b89', win='#2b3340', win_hi='#4b5565',
              roof='#5b6670', roof_lo='#48525b', door='#7a4a2a')
     # connecting sections with slate roofs
@@ -808,7 +809,8 @@ def stortinget():
     b.rect(10.4, 0, 3.2, 19.6, C['y_lo'], 'shade')
     b.rect(-13.6, 0, 1.2, 19.6, C['y_dk'], 'shade')
     b.rect(12.4, 0, 1.2, 19.6, C['y_dk'], 'shade')
-    b.poly([(-13.2, 19.6), (13.2, 19.6), (10, 20.5), (-10, 20.5)], C['roof'])
+    b.poly([(-13.2, 19.6), (13.2, 19.6), (0, 21.4)], C['roof'])               # low pointed roof, twice the old height
+    b.poly([(0, 19.6), (13.2, 19.6), (0, 21.4)], C['roof_lo'], 'shade')
     b.rect(-13.9, 19.1, 27.8, 0.6, C['gr'], 'trim')
     b.rect(-13.6, 0, 27.2, 1.4, C['gr'], 'trim')
     b.rect(-13.6, 7.6, 27.2, 0.5, C['gr'], 'trim')
@@ -900,57 +902,58 @@ def universitetet():
     b = B('universitetet', 'Universitetet (Domus Media)')
     C = dict(cr='#ece2c8', cr_lo='#d3c6a5', tr='#f6f1e3', tr_lo='#ddd5c1', gran='#c7ab95', gran_lo='#a98f7b',
              gran_dk='#8e7563', dark='#3b3633', win='#2b3340', win_hi='#4b5565', roof='#8b929a', roof_lo='#6f767e')
+    D = 1.0                                                         # ground-floor windows 3.6 → 4.6 m (Joakim, 4 Dec)
     for s in (-1, 1):
         x0, x1 = sorted((s * 13.2, s * 40.7))
-        b.poly([(x0 + .5, 16.7), (x1 - .5, 16.7), (x1 - 1.2, 18.4), (x0 + 1.2, 18.4)], C['roof'])
+        b.poly([(x0 + .5, 16.7 + D), (x1 - .5, 16.7 + D), (x1 - 1.2, 18.4 + D), (x0 + 1.2, 18.4 + D)], C['roof'])
         for cx in (x0 + 6, x1 - 8):
-            b.rect(cx, 18.0, 1.0, 1.6, C['roof_lo'])
-        b.rect(x0, 0, x1 - x0, 16.7, C['cr'])
+            b.rect(cx, 18.0 + D, 1.0, 1.6, C['roof_lo'])
+        b.rect(x0, 0, x1 - x0, 16.7 + D, C['cr'])
         b.rect(x0, 0, x1 - x0, 1.4, C['cr_lo'], 'shade')
-        b.rect(x0 - .3, 15.8, x1 - x0 + .6, 0.9, C['tr'], 'trim')
-        b.rect(x0, 7.0, x1 - x0, 0.4, C['tr'], 'trim')
+        b.rect(x0 - .3, 15.8 + D, x1 - x0 + .6, 0.9, C['tr'], 'trim')
+        b.rect(x0, 7.0 + D, x1 - x0, 0.4, C['tr'], 'trim')
         for px in (x0, x1 - .9) if s < 0 else (x0, x1 - .9):
-            b.rect(px, 1.4, 0.9, 14.4, C['cr_lo'], 'shade')
+            b.rect(px, 1.4, 0.9, 14.4 + D, C['cr_lo'], 'shade')
         n = 6
         for i in range(n):
             x = x0 + 2.6 + i * (x1 - x0 - 5.2) / (n - 1)
-            b.window(x - 1.0, 9.0, 2.0, 4.6, C['win'], C['tr'], 0.25, C['win_hi'])
-            b.rect(x - 1.4, 13.85, 2.8, 0.35, C['tr'], 'trim')
-            b.window(x - 1.0, 2.4, 2.0, 3.6, C['win'], C['tr'], 0.25, C['win_hi'])
+            b.window(x - 1.0, 9.0 + D, 2.0, 4.6, C['win'], C['tr'], 0.25, C['win_hi'])
+            b.rect(x - 1.4, 13.85 + D, 2.8, 0.35, C['tr'], 'trim')
+            b.window(x - 1.0, 2.4, 2.0, 4.6, C['win'], C['tr'], 0.25, C['win_hi'])
     # portico
-    b.rect(-13.6, 0, 27.2, 16.8, C['dark'])
+    b.rect(-13.6, 0, 27.2, 16.8 + D, C['dark'])
     for x in (-4.6, 0, 4.6):
         b.rect(x - 1.1, 1.0, 2.2, 4.0, '#4a3e34', 'win')
-        b.rect(x - 1.1, 6.5, 2.2, 3.0, C['win'], 'win')
-    b.rect(-13.6, 9.8, 27.2, 0.5, '#2c2826', 'shade')
+        b.rect(x - 1.1, 6.5, 2.2, 3.0 + D, C['win'], 'win')
+    b.rect(-13.6, 9.8 + D, 27.2, 0.5, '#2c2826', 'shade')
     for s in (-1, 1):
         x0 = s * 13.6 - (2.6 if s > 0 else 0)
-        b.rect(x0, 0, 2.6, 14.4, C['gran'], 'trim')
-        b.rect(x0 + (1.8 if s > 0 else 0), 0, 0.8, 14.4, C['gran_lo'], 'shade')
-        b.rect(x0 - .2, 13.6, 3.0, 0.8, C['gran_dk'], 'trim')
+        b.rect(x0, 0, 2.6, 14.4 + D, C['gran'], 'trim')
+        b.rect(x0 + (1.8 if s > 0 else 0), 0, 0.8, 14.4 + D, C['gran_lo'], 'shade')
+        b.rect(x0 - .2, 13.6 + D, 3.0, 0.8, C['gran_dk'], 'trim')
     for x in (-7.2, -2.4, 2.4, 7.2):
-        b.poly([(x - .9, 1.1), (x + .9, 1.1), (x + .75, 13.4), (x - .75, 13.4)], C['gran'], 'trim')
-        b.rect(x + .2, 1.1, .5, 12.3, C['gran_lo'], 'shade')
+        b.poly([(x - .9, 1.1), (x + .9, 1.1), (x + .75, 13.4 + D), (x - .75, 13.4 + D)], C['gran'], 'trim')
+        b.rect(x + .2, 1.1, .5, 12.3 + D, C['gran_lo'], 'shade')
         b.rect(x - 1.1, 0.6, 2.2, 0.55, C['gran_dk'], 'trim')
-        b.rect(x - 1.25, 13.4, 2.5, 0.5, C['gran_dk'], 'trim')     # ionic capital
-        b.circle(x - 1.0, 13.3, .35, C['gran_dk'], 'trim')
-        b.circle(x + 1.0, 13.3, .35, C['gran_dk'], 'trim')
+        b.rect(x - 1.25, 13.4 + D, 2.5, 0.5, C['gran_dk'], 'trim')     # ionic capital
+        b.circle(x - 1.0, 13.3 + D, .35, C['gran_dk'], 'trim')
+        b.circle(x + 1.0, 13.3 + D, .35, C['gran_dk'], 'trim')
         for dx in (-.45, 0, .45):
-            b.line(x + dx, 1.5, x + dx, 13.0, C['gran_lo'], 0.07)
-    b.rect(-14, 14.3, 28, 2.5, C['gran'], 'trim')
-    b.rect(-14, 14.3, 28, 0.35, C['gran_dk'], 'shade')
-    b.rect(-14.3, 16.5, 28.6, 0.45, C['gran_dk'], 'trim')
-    b.poly([(-14.3, 16.9), (14.3, 16.9), (0, 22.4)], C['gran'])
-    b.poly([(-12.2, 17.3), (12.2, 17.3), (0, 21.6)], C['gran_lo'], 'shade')
+            b.line(x + dx, 1.5, x + dx, 13.0 + D, C['gran_lo'], 0.07)
+    b.rect(-14, 14.3 + D, 28, 2.5, C['gran'], 'trim')
+    b.rect(-14, 14.3 + D, 28, 0.35, C['gran_dk'], 'shade')
+    b.rect(-14.3, 16.5 + D, 28.6, 0.45, C['gran_dk'], 'trim')
+    b.poly([(-14.3, 16.9 + D), (14.3, 16.9 + D), (0, 22.4 + D)], C['gran'])
+    b.poly([(-12.2, 17.3 + D), (12.2, 17.3 + D), (0, 21.6 + D)], C['gran_lo'], 'shade')
     for i in range(11):
         x = -7.5 + i * 1.5
         hgt = 3.2 - abs(x) * 0.38
         if hgt > 0.6:
-            b.ellipse(x, 17.3 + hgt * .45, 0.42, hgt * .45, C['gran'], 'detail')
-    b.poly([(-14.6, 16.8), (0, 22.5), (14.6, 16.8), (14.6, 17.2), (0, 22.9), (-14.6, 17.2)], C['gran_dk'], 'trim')
-    b.poly([(-1.0, 22.6), (1.0, 22.6), (0.6, 23.8), (0, 24.2), (-0.6, 23.8)], C['tr'], 'trim')    # acroteria
+            b.ellipse(x, 17.3 + D + hgt * .45, 0.42, hgt * .45, C['gran'], 'detail')
+    b.poly([(-14.6, 16.8 + D), (0, 22.5 + D), (14.6, 16.8 + D), (14.6, 17.2 + D), (0, 22.9 + D), (-14.6, 17.2 + D)], C['gran_dk'], 'trim')
+    b.poly([(-1.0, 22.6 + D), (1.0, 22.6 + D), (0.6, 23.8 + D), (0, 24.2 + D), (-0.6, 23.8 + D)], C['tr'], 'trim')    # acroteria
     for s in (-1, 1):
-        b.poly([(s * 14.3, 16.9), (s * 13.2, 16.9), (s * 13.6, 18.2)], C['tr'], 'trim')
+        b.poly([(s * 14.3, 16.9 + D), (s * 13.2, 16.9 + D), (s * 13.6, 18.2 + D)], C['tr'], 'trim')
     # steps
     for i in range(3):
         b.rect(-15 + i * .3, i * .35, 30 - i * .6, 0.35, C['gran_lo'] if i % 2 else C['gran'], 'trim')

@@ -23,6 +23,8 @@ import tokyoStreetUrl from '../../assets/backgrounds/tokyoslo-buildings.png';
 import tokyoFarUrl from '../../assets/backgrounds/tokyoslo-far.png';
 import classicStreetUrl from '../../assets/backgrounds/oslo-classic-buildings.png';
 import tokyoStreetV2Url from '../../assets/backgrounds/tokyoslo-v2-buildings.png';
+import classicStreetV2Url from '../../assets/backgrounds/oslo-classic-v2-buildings.png';
+import tokyoStreetV3Url from '../../assets/backgrounds/tokyoslo-v3-buildings.png';
 import sunUrl from '../../assets/backgrounds/sun.png';
 import sunLightUrl from '../../assets/backgrounds/sun-light.png';
 import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
@@ -399,6 +401,15 @@ function* repeatedX(x: number, period: number, width: number): Generator<number>
  * Layers are pixel art, bottom row on GROUND.
  */
 const CLASSIC_STREET = loadImage(classicStreetUrl);
+/** Karl Johan street v2 (tools/backgrounds/karljohan_v2.py): the landmark and Karl Johan house night masters on the
+ * old street's ground band. Its Tokyoslo version is TOKYO_STREET_V3 (same file size, layout and positions). */
+const CLASSIC_STREET_V2 = loadImage(classicStreetV2Url);
+/** Karl Johan street in Tokyoslo style (tokyoslo-v3-buildings.png, also karljohan_v2.py): every v2 building in its
+ * Tokyoslo version, drawn at the same x as CLASSIC_STREET_V2 so the two swap in place at COLOR_T. */
+const TOKYO_STREET_V3 = loadImage(tokyoStreetV3Url);
+/** Which level 4 street pair is shown: 2 = Karl Johan v2 with Tokyoslo v3, 1 = the first street (karljohan.py) with
+ * its Tokyoslo street (tokyoslo-v2). Key 6 swaps the pairs in dev mode. */
+export const street = { version: 2 as 1 | 2 };
 const TOKYO_STREET_V2 = loadImage(tokyoStreetV2Url);
 /** the first Tokyoslo draft (tools/backgrounds/tokyoslo.py), kept for comparison: set TOKYO_VERSION to 1 */
 const TOKYO_STREET_V1 = loadImage(tokyoStreetUrl);
@@ -426,11 +437,12 @@ function tileLayer(img: HTMLImageElement, x0: number): void {
 }
 const streetX = (bx: number): number => STREET_X0 - (bx - bxAt(barT(42))) * STREET_PARALLAX;
 function drawClassicOslo(bx: number): void {
-  tileLayer(CLASSIC_STREET, streetX(bx));
+  tileLayer(street.version === 2 ? CLASSIC_STREET_V2 : CLASSIC_STREET, streetX(bx));
 }
 function drawTokyoslo(bx: number): void {
   tileLayer(TOKYO_FAR, -(bx - bxAt(COLOR_T)) * TOKYO_FAR_PARALLAX);
-  if (TOKYO_VERSION === 2) tileLayer(TOKYO_STREET_V2, streetX(bx));
+  if (street.version === 2) tileLayer(TOKYO_STREET_V3, streetX(bx));
+  else if (TOKYO_VERSION === 2) tileLayer(TOKYO_STREET_V2, streetX(bx));
   else tileLayer(TOKYO_STREET_V1, 30 - (bx - bxAt(COLOR_T)) * STREET_PARALLAX);
 }
 

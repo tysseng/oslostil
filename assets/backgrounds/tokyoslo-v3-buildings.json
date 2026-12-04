@@ -1,0 +1,128 @@
+{
+ "w": 1523,
+ "h": 150,
+ "band_top": 109,
+ "px_per_m": 2.2,
+ "items": [
+  {
+   "kind": "building",
+   "name": "slottet",
+   "x": 0,
+   "w": 243,
+   "h": 91
+  },
+  {
+   "kind": "gap",
+   "x": 243.3,
+   "w": 39.6
+  },
+  {
+   "kind": "building",
+   "name": "nationaltheatret",
+   "x": 283,
+   "w": 122,
+   "h": 89
+  },
+  {
+   "kind": "gap",
+   "x": 405.2,
+   "w": 39.6
+  },
+  {
+   "kind": "building",
+   "name": "universitetet",
+   "x": 445,
+   "w": 180,
+   "h": 74
+  },
+  {
+   "kind": "gap",
+   "x": 625.2,
+   "w": 8.8
+  },
+  {
+   "kind": "building",
+   "name": "kj-corner",
+   "x": 634,
+   "w": 92,
+   "h": 86
+  },
+  {
+   "kind": "gap",
+   "x": 726.3,
+   "w": 2.2
+  },
+  {
+   "kind": "building",
+   "name": "kj-paleet",
+   "x": 729,
+   "w": 138,
+   "h": 73
+  },
+  {
+   "kind": "gap",
+   "x": 866.7,
+   "w": 2.2
+  },
+  {
+   "kind": "building",
+   "name": "kj-salmon",
+   "x": 869,
+   "w": 68,
+   "h": 59
+  },
+  {
+   "kind": "gap",
+   "x": 937.3,
+   "w": 2.2
+  },
+  {
+   "kind": "building",
+   "name": "kj-awnings",
+   "x": 940,
+   "w": 38,
+   "h": 63
+  },
+  {
+   "kind": "gap",
+   "x": 978.3,
+   "w": 2.2
+  },
+  {
+   "kind": "building",
+   "name": "kj-ochre",
+   "x": 981,
+   "w": 59,
+   "h": 53
+  },
+  {
+   "kind": "gap",
+   "x": 1040.2,
+   "w": 2.2
+  },
+  {
+   "kind": "building",
+   "name": "grand",
+   "x": 1042,
+   "w": 212,
+   "h": 106
+  },
+  {
+   "kind": "gap",
+   "x": 1254.1,
+   "w": 39.6
+  },
+  {
+   "kind": "building",
+   "name": "stortinget",
+   "x": 1294,
+   "w": 189,
+   "h": 83
+  },
+  {
+   "kind": "gap",
+   "x": 1483.2,
+   "w": 39.6
+  }
+ ]
+}

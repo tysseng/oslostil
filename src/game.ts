@@ -66,6 +66,8 @@ export class Game {
   readonly keys = new Set<string>();
   /** seconds left of the on-screen sync readout */
   syncToast = 0;
+  /** seconds left of the on-screen street version readout (dev key 6) */
+  streetToast = 0;
   /** seconds left of the on-screen music on/off readout */
   musicToast = 0;
   /** called by the development time-mark shortcut */
@@ -467,6 +469,7 @@ export class Game {
     const explosion = firecrackersJson.sprites.firecracker_blow;
     s.firecrackerBlasts = s.firecrackerBlasts.filter(blast => blast.age < explosion.frames / explosion.fps);
     this.syncToast = Math.max(0, this.syncToast - dt);
+    this.streetToast = Math.max(0, this.streetToast - dt);
     this.musicToast = Math.max(0, this.musicToast - dt);
 
     // spawn everything that is about to scroll in

@@ -6,7 +6,7 @@ import { isBackgroundBuilding, isSkyline, isFillerSkyline, isDealership, isNeonL
 import { drawDealershipBeams } from './neon-dealership';
 import { BANNERS, BANNER_TIME, COLOR_T, NINJA_T, SECTIONS, VICTORIA_WAKE_T, WAKE_HOPS, WAKE_RISE, beatPhase, BOSS_AT, bossVisible, bossX, isNinja, lyricAt, sectionAt } from '../timeline';
 import { R, ctx, flash, loadImage, ready, resetTransform, text } from './draw';
-import { SKY, drawPlacedTrains, drawScene, neonBackgroundsVisible, sky } from './scenes';
+import { SKY, drawPlacedTrains, drawScene, neonBackgroundsVisible, sky, street } from './scenes';
 import { drawBlobPop, drawBoss, drawBossDeath, drawCelebrating, drawEnemy, drawEnemySprite, drawGirl, drawGumBubble, drawLampLights, drawMachine, drawRainbowMachine, type Mood } from './sprites';
 import titleLogoUrl from '../../assets/ui/title-logo-pixel.png';
 import titleLogoLightUrl from '../../assets/ui/title-logo-pixel-light.png';
@@ -236,7 +236,7 @@ export function drawGame(g: Game, t: number, dev: boolean): void {
   else if (g.syncToast > 0) {
     const off = g.audio.syncOffset;
     text('SYNC ' + (off >= 0 ? '+' : '') + Math.round(off * 1000) + ' MS', W - 4, 18, '#7cf', 5, 'right');
-  }
+  } else if (g.streetToast > 0) text(street.version === 2 ? 'GATE V2/V3' : 'GATE V1 (GAMMEL)', W - 4, 18, '#7cf', 5, 'right');
 }
 
 /** Automat Victoria talks when the lyrics are about her, and cheers on the chorus «OSLOSTIL!» calls and the final hit. */
