@@ -2,7 +2,6 @@
 import { BAR, BEAT, PH, WIN_AT } from '../config';
 import type { Game } from '../game';
 import { JUMPS, LEVEL_JUMPS } from '../timeline';
-import { street } from '../render/scenes';
 import './devpanel.css';
 
 export const fmtTime = (t: number): string => {
@@ -13,9 +12,6 @@ const barLabel = (t: number): string => {
   const b = Math.floor((t - PH) / BAR) + 1, beat = Math.floor((((t - PH) % BAR + BAR) % BAR) / BEAT) + 1;
   return `bar ${Math.max(1, b)}.${beat}`;
 };
-
-/** dev: the level 4 street pair shown (key 6: British v2 + Tokyoslo v3, or the old pair), kept across reloads */
-const STREET_KEY = 'oslostil.dev.street';
 
 export class DevPanel {
   private readonly el = document.createElement('div');
@@ -34,7 +30,7 @@ export class DevPanel {
         <span class="time">0:00.00 · bar 1.1</span></div>
       <div class="row jumps"></div>
       <div class="row level-jumps" role="group" aria-label="Level transitions"><span class="tag">LEVELS</span></div>
-      <div class="row"><span>1 = devpanel · 2 = marker tid · 3 / 4 = synk - / +50 ms · 5 = ren pause · 6 = gate v1 / v2</span><span class="marks"></span></div>`;
+      <div class="row"><span>1 = devpanel · 2 = marker tid · 3 / 4 = synk - / +50 ms · 5 = ren pause</span><span class="marks"></span></div>`;
     after.after(this.el);
     this.slider = this.el.querySelector('input')!;
     this.time = this.el.querySelector('.time')!;
@@ -59,9 +55,6 @@ export class DevPanel {
     };
     this.enabled = enabled;
     this.el.hidden = !enabled;
-    if (__DEV_MODE_DEFAULT__) {
-      try { if (localStorage.getItem(STREET_KEY) === '1') street.version = 1; } catch { /* storage unavailable */ }
-    }
   }
 
   toggle(): void {
@@ -73,16 +66,12 @@ export class DevPanel {
   keyDown(e: KeyboardEvent): boolean {
     if (!__DEV_MODE_DEFAULT__ || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
     const key = e.key;
-    if (!['1', '2', '3', '4', '5', '6'].includes(key)) return false;
+    if (!['1', '2', '3', '4', '5'].includes(key)) return false;
     e.preventDefault();
     if (e.repeat) return true;
     if (key === '1') this.toggle();
     else if (key === '2') {
       if (this.game.mode === 'play' || this.game.mode === 'pause' || this.game.mode === 'editor') this.game.onMark(this.game.s.lastT);
-    } else if (key === '6') {
-      street.version = street.version === 2 ? 1 : 2;
-      try { localStorage.setItem(STREET_KEY, String(street.version)); } catch { /* storage unavailable */ }
-      this.game.streetToast = 1.5;
     } else if (key === '5') {
       if (this.game.mode === 'pause' && this.game.cleanPause) this.game.resume();
       else this.game.pause(true);

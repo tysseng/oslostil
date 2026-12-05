@@ -845,7 +845,7 @@ export class LevelEditor {
     const events = dragged ? allEvents.filter(event => event !== dragged) : allEvents;
     const showNeonBackgrounds = neonBackgroundsVisible(sectionAt(t).scene, t);
     const drawEvent = (event: ScheduledEvent): void => {
-      if (!showNeonBackgrounds && isBackgroundBuilding(event.type)) return;
+      if (!showNeonBackgrounds && isBackgroundBuilding(event.type) && !isFillerSkyline(event.type)) return;
       const b = this.bounds(event);
       const padding = event.type === 'tomato_train' ? TOMATO_TRAIN.light.padding : isSkyline(event.type) ? SKYLINES[event.type].windows.light.padding : isNeonCar(event.type) ? NEON_CARS[event.type].light.padding : isNeonStreetProp(event.type) ? NEON_STREET_PROPS[event.type].padding : isNeonLighthouse(event.type) ? NEON_LIGHTHOUSE.pad : isDealership(event.type) ? DEALERSHIP.light.padding : isHighrise(event.type) ? HIGHRISES[event.type].light.padding : 0;
       if (b.x - padding > W + this.viewOffset || b.x + b.w + padding < -this.viewOffset) return;

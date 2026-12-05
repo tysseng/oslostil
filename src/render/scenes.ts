@@ -19,10 +19,6 @@ import busRedMeta from '../../assets/vehicles/pixel/bus-red.json';
 import busRedLeftUrl from '../../assets/vehicles/pixel/bus-red-left.png';
 import busRedLeftLightUrl from '../../assets/vehicles/pixel/bus-red-left-light.png';
 import busRedLeftMeta from '../../assets/vehicles/pixel/bus-red-left.json';
-import tokyoStreetUrl from '../../assets/backgrounds/tokyoslo-buildings.png';
-import tokyoFarUrl from '../../assets/backgrounds/tokyoslo-far.png';
-import classicStreetUrl from '../../assets/backgrounds/oslo-classic-buildings.png';
-import tokyoStreetV2Url from '../../assets/backgrounds/tokyoslo-v2-buildings.png';
 import classicStreetV2Url from '../../assets/backgrounds/oslo-classic-v2-buildings.png';
 import tokyoStreetV3Url from '../../assets/backgrounds/tokyoslo-v3-buildings.png';
 import sunUrl from '../../assets/backgrounds/sun.png';
@@ -394,28 +390,15 @@ function* repeatedX(x: number, period: number, width: number): Generator<number>
 }
 
 /**
- * Level 4 and Tokyoslo: one street of classic Oslo buildings in two styles (tools/backgrounds/karljohan.py).
- * Classic British-style Oslo under the teal sky from bar 42; at the colour change (COLOR_T, 1:42.0) every
+ * Level 4 and Tokyoslo: one street of Karl Johan buildings in two styles (tools/backgrounds/karljohan_v2.py).
+ * British-style Oslo at night under the teal sky from bar 42; at the colour change (COLOR_T, 1:42.0) every
  * building swaps to its Tokyoslo style in place, and Tokyoslo stays for the rest of the song (STAGE_DESIGN.md).
  * Both images share one layout and one scroll anchor (the start of level 4), so nothing moves at the switch.
  * Layers are pixel art, bottom row on GROUND.
  */
-const CLASSIC_STREET = loadImage(classicStreetUrl);
-/** Karl Johan street v2 (tools/backgrounds/karljohan_v2.py): the landmark and Karl Johan house night masters on the
- * old street's ground band. Its Tokyoslo version is TOKYO_STREET_V3 (same file size, layout and positions). */
-const CLASSIC_STREET_V2 = loadImage(classicStreetV2Url);
-/** Karl Johan street in Tokyoslo style (tokyoslo-v3-buildings.png, also karljohan_v2.py): every v2 building in its
- * Tokyoslo version, drawn at the same x as CLASSIC_STREET_V2 so the two swap in place at COLOR_T. */
-const TOKYO_STREET_V3 = loadImage(tokyoStreetV3Url);
-/** Which level 4 street pair is shown: 2 = Karl Johan v2 with Tokyoslo v3, 1 = the first street (karljohan.py) with
- * its Tokyoslo street (tokyoslo-v2). Key 6 swaps the pairs in dev mode. */
-export const street = { version: 2 as 1 | 2 };
-const TOKYO_STREET_V2 = loadImage(tokyoStreetV2Url);
-/** the first Tokyoslo draft (tools/backgrounds/tokyoslo.py), kept for comparison: set TOKYO_VERSION to 1 */
-const TOKYO_STREET_V1 = loadImage(tokyoStreetUrl);
-const TOKYO_FAR = loadImage(tokyoFarUrl);
-const TOKYO_VERSION = 2 as 1 | 2;
-const STREET_PARALLAX = 0.25, TOKYO_FAR_PARALLAX = 0.15;
+const CLASSIC_STREET = loadImage(classicStreetV2Url);
+const TOKYO_STREET = loadImage(tokyoStreetV3Url);
+const STREET_PARALLAX = 0.25;
 /** screen x of the street's left end when level 4 starts */
 const STREET_X0 = 40;
 /** background scroll at a song time (the same integration as scrollAt in game.ts), cached */
@@ -437,13 +420,10 @@ function tileLayer(img: HTMLImageElement, x0: number): void {
 }
 const streetX = (bx: number): number => STREET_X0 - (bx - bxAt(barT(42))) * STREET_PARALLAX;
 function drawClassicOslo(bx: number): void {
-  tileLayer(street.version === 2 ? CLASSIC_STREET_V2 : CLASSIC_STREET, streetX(bx));
+  tileLayer(CLASSIC_STREET, streetX(bx));
 }
 function drawTokyoslo(bx: number): void {
-  tileLayer(TOKYO_FAR, -(bx - bxAt(COLOR_T)) * TOKYO_FAR_PARALLAX);
-  if (street.version === 2) tileLayer(TOKYO_STREET_V3, streetX(bx));
-  else if (TOKYO_VERSION === 2) tileLayer(TOKYO_STREET_V2, streetX(bx));
-  else tileLayer(TOKYO_STREET_V1, 30 - (bx - bxAt(COLOR_T)) * STREET_PARALLAX);
+  tileLayer(TOKYO_STREET, streetX(bx));
 }
 
 /** The pixel synthwave sun (tools/landmarks/sun_pixel.py): pink for Neon Oslo, red for the boss fight. Fixed on screen
@@ -484,12 +464,17 @@ function drawNeonBackgroundShade(left: number, right: number, top: number, botto
   ctx.restore();
 }
 
+/** Scenes that draw filler skylines: Neon Oslo, British Oslo (map) and every Tokyoslo scene after it (map2,
+ * Kollektivkaos and the boss fight). */
+export const FILLER_SKYLINE_SCENES: ReadonlySet<SceneName> = new Set(['neon', 'map', 'map2', 'chaos', 'boss']);
+
 export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void, drawRearTrains?: (station: boolean) => void, drawRearScenery?: () => void, monsters?: MonsterStates): void {
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
   sky(SKY[name]);
+  // filler skylines sit just in front of the sky gradient, behind every moving background layer
+  if (FILLER_SKYLINE_SCENES.has(name)) drawFillerBackgroundItems?.();
   if (name !== 'neon' && name !== 'boss') drawFarBackgroundItems?.();
-  if (name === 'neon') drawFillerBackgroundItems?.();
   const r = rng(7);
   if (name === 'station' || name === 'glitch') {
     for (let i = 0; i < 40; i++) { // snow

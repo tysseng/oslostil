@@ -9,16 +9,14 @@
   <component name="ChangeListManager">
     <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Working on new backgrounds">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ART_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/ART_BRIEF.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/oslo-classic-v2-buildings.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.json" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.svg" beforeDir="false" afterPath="$PROJECT_DIR$/assets/backgrounds/tokyoslo-v3-buildings.svg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/previews/karljohan-v2-v3-compare@2x.png" beforeDir="false" afterPath="$PROJECT_DIR$/previews/karljohan-v2-v3-compare@2x.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" beforeDir="false" afterPath="$PROJECT_DIR$/tools/backgrounds/karljohan_v2.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CODE_BRIEF.md" beforeDir="false" afterPath="$PROJECT_DIR$/CODE_BRIEF.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/devpanel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/devpanel.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,23 +33,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.032746977562429" />
-      <entry key="MS500" value="2.059690318893291" />
-      <entry key="S2" value="4.215140104172118" />
-      <entry key="S5" value="5.171393840986464" />
-      <entry key="S10" value="5.563461512968043" />
-      <entry key="S30" value="5.849212102130751" />
-      <entry key="S60" value="5.923924563464142" />
-      <entry key="M2" value="5.961790203240505" />
-      <entry key="M5" value="5.984674561917763" />
-      <entry key="M10" value="5.992330342596" />
-      <entry key="M15" value="5.994885351834539" />
-      <entry key="M30" value="5.9974420183349215" />
-      <entry key="H1" value="6.004939167157197" />
-      <entry key="H2" value="7.452094348242325" />
-      <entry key="H4" value="28.505546362803415" />
-      <entry key="D1" value="291.2426632123488" />
-      <entry key="W1" value="1223.985463156982" />
+      <entry key="MS100" value="1.6454281859779851" />
+      <entry key="MS500" value="5.962816986451974" />
+      <entry key="S2" value="14.115353238140864" />
+      <entry key="S5" value="22.74164906191895" />
+      <entry key="S10" value="32.42366081048611" />
+      <entry key="S30" value="50.5570040871818" />
+      <entry key="S60" value="58.91440410922248" />
+      <entry key="M2" value="64.08038540426847" />
+      <entry key="M5" value="70.71048909723096" />
+      <entry key="M10" value="88.06829668656897" />
+      <entry key="M15" value="107.48500876388906" />
+      <entry key="M30" value="156.38473615087278" />
+      <entry key="H1" value="219.3434526890613" />
+      <entry key="H2" value="281.3816459859802" />
+      <entry key="H4" value="339.02487138913864" />
+      <entry key="D1" value="634.14076834696" />
+      <entry key="W1" value="1587.5895409257048" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -64,32 +62,32 @@
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
-      <entry key="M15" value="3.200792066283416E-256" />
-      <entry key="M30" value="1.7890757575584472E-128" />
-      <entry key="H1" value="1.3375633658105628E-64" />
-      <entry key="H2" value="1.1565307457264277E-32" />
-      <entry key="H4" value="1.0754211945681738E-16" />
-      <entry key="D1" value="0.0021807025523915623" />
-      <entry key="W1" value="0.41667696316991576" />
+      <entry key="M15" value="9.99480431475368E-261" />
+      <entry key="M30" value="9.997401819849636E-131" />
+      <entry key="H1" value="9.998700825532222E-66" />
+      <entry key="H2" value="3.162072235976256E-33" />
+      <entry key="H4" value="5.623230598131557E-17" />
+      <entry key="D1" value="0.00195733118529268" />
+      <entry key="W1" value="0.4102937507663842" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9842764503853311" />
-      <entry key="MS500" value="2.0428747738793436" />
-      <entry key="S2" value="4.206900332238801" />
-      <entry key="S5" value="5.167344600502238" />
-      <entry key="S10" value="5.561280341803385" />
-      <entry key="S30" value="5.8484467912904154" />
-      <entry key="S60" value="5.923536892749601" />
-      <entry key="M2" value="5.961595095862212" />
-      <entry key="M5" value="5.984596211322748" />
-      <entry key="M10" value="5.992291115826751" />
-      <entry key="M15" value="5.994859189202179" />
-      <entry key="M30" value="5.997428931288385" />
-      <entry key="H1" value="6.004932615452582" />
-      <entry key="H2" value="7.452090282171091" />
-      <entry key="H4" value="28.505537772107722" />
-      <entry key="D1" value="291.24445298465406" />
-      <entry key="W1" value="1224.401690061752" />
+      <entry key="MS100" value="1.5807526265749796" />
+      <entry key="MS500" value="5.919597093725229" />
+      <entry key="S2" value="14.090630862347703" />
+      <entry key="S5" value="22.726243403983844" />
+      <entry key="S10" value="32.41297637446189" />
+      <entry key="S30" value="50.55163509423918" />
+      <entry key="S60" value="58.91130818720595" />
+      <entry key="M2" value="64.07871069719015" />
+      <entry key="M5" value="70.70975081462538" />
+      <entry key="M10" value="88.06783464826728" />
+      <entry key="M15" value="107.48463263583503" />
+      <entry key="M30" value="156.38446313895605" />
+      <entry key="H1" value="219.34326039072204" />
+      <entry key="H2" value="281.38152160229504" />
+      <entry key="H4" value="339.0247949873395" />
+      <entry key="D1" value="634.1423609315824" />
+      <entry key="W1" value="1587.999389479464" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -118,28 +116,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "JavaScript Debug.Oslostil debug.executor": "Debug",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "copilot.sensitive.folder.allow.file_read./private/tmp/pwtest": "true",
-    "git-widget-placeholder": "main",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
-    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;JavaScript Debug.Oslostil debug.executor&quot;: &quot;Debug&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;copilot.sensitive.folder.allow.file_read./private/tmp/pwtest&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src" />

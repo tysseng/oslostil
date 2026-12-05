@@ -1,4 +1,9 @@
-Remove "Ticket" text when picking up a ticket
+Either remove the canopy on majorstua
+or have a black background to obscure slottet
+
+Bankterminal-pip
+
+Fjerne T'ene i bakgrunnen på british oslo og tokyoslo
 
 More plingy sounds
 
