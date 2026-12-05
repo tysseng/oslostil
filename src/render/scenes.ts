@@ -468,6 +468,9 @@ function drawNeonBackgroundShade(left: number, right: number, top: number, botto
  * Kollektivkaos and the boss fight). */
 export const FILLER_SKYLINE_SCENES: ReadonlySet<SceneName> = new Set(['neon', 'map', 'map2', 'chaos', 'boss']);
 
+/** Kollektivkaos dims the Tokyoslo street (Slottet, Universitetet, Grand …) behind the smashable landmarks. */
+export const CHAOS_STREET_BRIGHTNESS = 50;
+
 export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: number, taggerStoppedAt?: number, drawBackgroundItems?: () => void, drawFarBackgroundItems?: () => void, drawFillerBackgroundItems?: () => void, drawRearTrains?: (station: boolean) => void, drawRearScenery?: () => void, monsters?: MonsterStates): void {
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
@@ -524,7 +527,11 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     if (name === 'map2') drawTokyoslo(bx);
     else drawClassicOslo(bx);
   } else if (name === 'chaos') {
+    // the filter only touches the street's own pixels, so the sky behind keeps its colour
+    ctx.save();
+    ctx.filter = `brightness(${CHAOS_STREET_BRIGHTNESS}%)`;
     drawTokyoslo(bx);
+    ctx.restore();
     drawKaos(t, bx, monsters);
     drawRearScenery?.();
     for (let i = 0; i < 30; i++) {

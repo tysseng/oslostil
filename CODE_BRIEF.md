@@ -238,7 +238,7 @@ This is the handover for whoever (human or AI) writes the game code. Read it ful
 | 0:50 | Tomato soup | `TRAIN_RUNS` |
 | 1:20.7 (level 4) | A 3-car T-bane train (`subway-new.png`) arrives from the left, brakes and stops, then drifts off with the city | `drawSubway`, `SUBWAY` in `scenes.ts` |
 | 1:20.7 → 1:42.0 | Level 4 street: Karl Johan v2 (`oslo-classic-v2-buildings.png`, `tools/backgrounds/karljohan_v2.py`), British-style Oslo at night. It scrolls at 25% parallax behind the 35% Kaos landmarks, anchored at the start of level 4 (`streetX`). The first street (`oslo-classic-buildings.png`) is no longer drawn | `drawClassicOslo` in `scenes.ts` |
-| 1:42.0 → end | The same street swaps to Tokyoslo style in place (no far skyline); also in Kollektivkaos and the boss: `tokyoslo-v3-buildings.png` at `streetX(bx)`, the same x as `oslo-classic-v2-buildings.png`. `tests/tokyoslo-parallax.test.mjs` checks its parallax in map2, chaos and boss and the alignment at COLOR_T | `drawTokyoslo`, `streetX` |
+| 1:42.0 → end | The same street swaps to Tokyoslo style in place (no far skyline); also in Kollektivkaos (dimmed to `CHAOS_STREET_BRIGHTNESS`, 50 %) and the boss: `tokyoslo-v3-buildings.png` at `streetX(bx)`, the same x as `oslo-classic-v2-buildings.png`. `tests/tokyoslo-parallax.test.mjs` checks its parallax in map2, chaos and boss and the alignment at COLOR_T | `drawTokyoslo`, `streetX` |
 | 1:40.15 | Ninja mode, white flash, girls switch to ninja sprites | `NINJA_T` |
 | 1:42.0 | Screen changes colour (map → red), red flash, no text | `COLOR_T` |
 | bar 70 → 76 | Boss Kaos-trikken, final hit 2:27.6 immediately starts the seven-second celebration before the win summary | `BOSS_AT`, `FINAL_HIT` |

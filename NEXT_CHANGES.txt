@@ -1,9 +1,6 @@
-Either remove the canopy on majorstua
-or have a black background to obscure slottet
+The background buildings in kaos are too big compared with the foreground landmarks
 
 Bankterminal-pip
-
-Fjerne T'ene i bakgrunnen på british oslo og tokyoslo
 
 More plingy sounds
 
