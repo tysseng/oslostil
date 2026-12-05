@@ -27,7 +27,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 after(() => server.close());
 const { BEAT, GROUND, barT } = await server.ssrLoadModule('/src/config.ts');
 const { scrollAt } = await server.ssrLoadModule('/src/timeline.ts');
-const { ACTORS, ACTOR_MONSTER, KAOS_PARALLAX, KAOS_START, KAOS_END, SINK, SINK_DURATION, cellRect, climbingPose, collapseAt, damageAt, fallingFeet, hitsThrough, monsterPose } = await server.ssrLoadModule('/src/kaos.ts');
+const { ACTORS, ACTOR_MONSTER, KAOS_PARALLAX, KAOS_START, KAOS_END, MONSTER_HP, SINK, SINK_DURATION, cellRect, climbingPose, collapseAt, damageAt, fallingFeet, hitsThrough, monsterPose } = await server.ssrLoadModule('/src/kaos.ts');
 const { MONSTER_STATS } = await server.ssrLoadModule('/src/asset-stats.ts');
 const { drawKaos, drawKaosDust } = await server.ssrLoadModule('/src/render/kaos.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
@@ -60,6 +60,8 @@ function star(x, y, vx = 300, vy = 0, firecracker = false) {
   return { x, y, vx, vy, a: 0, ninja: true, firecracker };
 }
 
+const stars = (x, y, count = MONSTER_HP) => Array.from({ length: count }, () => star(x, y));
+
 test('damage follows beat hits, clamps at three and reproduces identically after seeking', () => {
   assert.equal(hitsThrough(KAOS_START - 0.01).length, 0);
   const first = hitsThrough(KAOS_START);
@@ -91,7 +93,7 @@ test('collapse sinks completely before the dust fades and leaves grounded rubble
 test('defeating the ape before the sink saves Postgiro, including its dust and rubble', () => {
   const { t, scroll, x, y } = encounter('ape');
   const game = gameAt(t, scroll);
-  game.s.stars = [star(x, y)];
+  game.s.stars = stars(x, y);
   game.update(t, 0);
   const states = game.s.monsters;
   assert.equal(states.ape.defeatedAt, t);
@@ -176,10 +178,16 @@ test('two kaiju and a stationary tower wolf remain through the final wave', () =
   assert.ok(Math.abs((poses[0].translation[0] - poses[2].translation[0]) - (poses[2].scroll - poses[0].scroll) * 0.35) < 2);
 });
 
-test('each monster is defeated by one projectile and awards points only once', () => {
+test('each monster is defeated after MONSTER_HP projectiles and awards points only once', () => {
   for (const actor of ACTORS) {
     const { t, scroll, x, y } = encounter(actor);
     const game = gameAt(t, scroll);
+    game.s.stars = stars(x, y, MONSTER_HP - 1);
+    game.update(t, 0);
+    assert.equal(game.s.monsters[actor].hp, 1, actor);
+    assert.equal(game.s.monsters[actor].defeatedAt, undefined, actor);
+    assert.equal(game.s.kills, 0, actor);
+    assert.equal(game.s.score, 0, actor);
     const projectile = star(x, y);
     game.s.stars = [projectile];
     game.update(t, 0);
@@ -241,16 +249,17 @@ test('monster kill points are configurable and the award popup shows the actual 
   const { t, scroll, x, y } = encounter('wolf');
   const game = gameAt(t, scroll);
   MONSTER_STATS.wolf.points = 4321;
-  game.s.stars = [star(x, y)];
+  game.s.stars = stars(x, y);
   game.update(t, 0);
   assert.equal(game.s.score, 4321);
   assert.match(game.s.pops.at(-1).txt, new RegExp(`\\+${game.s.score}$`));
   MONSTER_STATS.wolf.points = 1000;
 });
 
-test('a powered ticket throw defeats a monster with one projectile', () => {
+test('a powered ticket throw hits a monster with only one of its projectiles', () => {
   const { t, scroll, x, y } = encounter('wolf');
   const game = gameAt(t, scroll);
+  game.s.monsters.wolf = { hp: 1 };
   game.s.power = t + 1;
   game.s.ammo = 1;
   game.s.p.x = x - 8;
@@ -267,6 +276,7 @@ test('a powered ticket throw defeats a monster with one projectile', () => {
 test('swept shots hit moving monsters, including when a projectile exits the screen', () => {
   const { t, scroll, x, y } = encounter('munch_kaiju');
   const game = gameAt(t, scroll);
+  game.s.monsters.munch_kaiju = { hp: 1 };
   const projectile = star(x - 70, y, 1000);
   game.s.stars = [projectile];
   game.update(t + 0.4, 0.4);
@@ -283,7 +293,7 @@ test('monster hits are disabled underground and outside the scene, and seeking r
   assert.equal(game.s.monsters.ape, undefined);
   game.s.valkyrien.phase = 'surface';
   game.update(t, 0);
-  assert.equal(game.s.monsters.ape.hp, 0);
+  assert.equal(game.s.monsters.ape.hp, MONSTER_HP - 1);
   game.seek(t);
   assert.deepEqual(game.s.monsters, {});
   game.s.ev = [];

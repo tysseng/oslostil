@@ -1,0 +1,26 @@
+{
+  "name": "oslostil-score-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Global highscore API for Oslostil (Cloud Run + Firestore)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "SCORE_STORE=memory ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173 node --watch src/index.ts",
+    "test": "node --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

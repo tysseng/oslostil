@@ -6,12 +6,15 @@ import { Game } from './game';
 import { FrontPage } from './front-page';
 import { RES, canvas, resetTransform } from './render/draw';
 import { drawCelebration, drawGame, drawHighscore, drawPause, drawTitle, drawWin } from './render/screens';
+import { Scoreboard } from './scoreboard';
 import { lyricAt } from './timeline';
 import { DevPanel } from './ui/devpanel';
 import { Subtitles } from './ui/subtitles';
 import { LevelEditor } from './ui/editor';
 import { Highscores } from './ui/highscores';
 import { TouchControls } from './ui/touch-controls';
+import { TwoPlayer, twoPlayerRequested } from './two-player';
+import { GamepadControls } from './ui/gamepad-controls';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -29,10 +32,33 @@ function openFrontPage(): void {
   canvas.setAttribute('aria-label', 'Trykk E for å gå tilbake til spillet');
   canvas.focus();
 }
-const subtitles = new Subtitles(screen);
+const subtitles = new Subtitles(screen, canvas, twoPlayerRequested());
 const dev = new DevPanel(game, screen, canvas, __DEV_MODE_DEFAULT__);
 const editor = new LevelEditor(game, screen);
-const highscores = new Highscores(game, screen);
+const scoreboard = new Scoreboard({
+  apiUrl: import.meta.env.VITE_SCORE_API_URL,
+  // dev builds start with extra ammo and can seek, so they keep to the local table unless explicitly allowed
+  allowGlobal: !__DEV_MODE_DEFAULT__ || import.meta.env.VITE_SCORE_API_ALLOW_DEV === 'true',
+});
+game.run = scoreboard;
+const highscores = new Highscores(game, screen, scoreboard);
+const twoPlayer = twoPlayerRequested()
+  ? new TwoPlayer(game, screen, { frontPageActive: () => frontPage.active, place: (score) => highscores.place(score) })
+  : null;
+/** Share of the window height each game screen may use: two stacked screens in two-player mode. */
+const screenShare = twoPlayer ? 0.5 : 1;
+const scoreModeButton = document.querySelector<HTMLButtonElement>('.score-mode-toggle')!;
+function showScoreMode(): void {
+  const global = scoreboard.mode === 'global';
+  scoreModeButton.textContent = global ? 'Toppliste: global' : 'Toppliste: lokal';
+  scoreModeButton.setAttribute('aria-label', global ? 'Bytt til lokal toppliste' : 'Bytt til global toppliste');
+}
+showScoreMode();
+scoreModeButton.addEventListener('click', () => {
+  if (game.mode !== 'title') return;
+  scoreboard.setMode(scoreboard.mode === 'global' ? 'local' : 'global');
+  showScoreMode();
+});
 const fullscreenButton = document.querySelector<HTMLButtonElement>('.fullscreen-toggle')!;
 const fullscreenStatus = document.querySelector<HTMLElement>('.fullscreen-status')!;
 const audioTestButton = document.querySelector<HTMLButtonElement>('.audio-test-open')!;
@@ -56,13 +82,16 @@ function enterFullscreen(): void {
     })
     .finally(() => { fullscreenRequest = null; });
 }
+/** Where synthesized keys go: the focused initials field during highscore entry, otherwise the canvas. */
+function keyTarget(): HTMLElement {
+  const initials = document.querySelector<HTMLElement>('#score-initials');
+  return game.mode === 'highscore' && initials && initials.getClientRects().length ? initials : canvas;
+}
+const gamepad = new GamepadControls({ mode: () => game.mode, frontPage: () => frontPage.active, keyTarget });
 const touch = new TouchControls({
   mode: () => game.mode,
   frontPage: () => frontPage.active,
-  keyTarget: () => {
-    const initials = document.querySelector<HTMLElement>('#score-initials');
-    return game.mode === 'highscore' && initials && initials.getClientRects().length ? initials : canvas;
-  },
+  keyTarget,
   enterFullscreen,
   onModeChange: () => fit(),
 }, canvas);
@@ -135,14 +164,16 @@ addEventListener('blur', () => game.pause());
 function fit(): void {
   if (touch.enabled && game.mode !== 'editor') {
     // fill the screen; fractional scaling is fine for a phone-sized picture
-    const s = Math.min(innerWidth / W, innerHeight / H);
+    const s = Math.min(innerWidth / W, innerHeight * screenShare / H);
     canvas.width = W * RES;
     canvas.getContext('2d')!.imageSmoothingEnabled = false;
     canvas.style.width = W * s + 'px';
     canvas.style.height = H * s + 'px';
     return fitted(s);
   }
-  const height = game.mode === 'editor' ? 0.5 : document.fullscreenElement && !dev.enabled ? 0.9 : 0.7;
+  const height = game.mode === 'editor' ? 0.5
+    : twoPlayer ? (dev.enabled ? 0.36 : document.fullscreenElement ? 0.47 : 0.43)
+    : document.fullscreenElement && !dev.enabled ? 0.9 : 0.7;
   const s = Math.max(1, Math.floor(Math.min((innerWidth * 0.96) / W, (innerHeight * height) / H)));
   const width = game.mode === 'editor' ? innerWidth : W * s;
   canvas.width = Math.round(width / s * RES);
@@ -153,7 +184,7 @@ function fit(): void {
 }
 function fitted(s: number): void {
   screen.style.setProperty('--play-width', W * s + 'px');
-  subtitles.fit(canvas.getBoundingClientRect().width / W);
+  twoPlayer?.fit(W * s + 'px', H * s + 'px');
   screen.style.setProperty('--game-scale', String(canvas.clientWidth / W));
   document.documentElement.style.setProperty('--game-pixel', `${canvas.clientWidth / W}px`);
   if (frontPage.active) {
@@ -175,6 +206,7 @@ let fittedEditor = false;
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  gamepad.tick();
   game.tickWin(now, dt);
   highscores.tick(now);
   if (game.mode === 'play') game.update(audio.time(), dt);
@@ -186,7 +218,7 @@ function frame(now: number): void {
   if (frontPage.active) { subtitles.set(null); frontPage.draw(); }
   else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
-  else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score)); }
+  else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score), twoPlayer?.won(game) ?? true); }
   else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }
   else if (game.mode === 'editor') { subtitles.set(null); editor.draw(); }
   else {
@@ -195,10 +227,12 @@ function frame(now: number): void {
     subtitles.set(game.mode === 'play' || game.cleanPause ? lyricAt(t)?.text ?? null : null);
     if (game.mode === 'pause' && !game.cleanPause) drawPause();
   }
+  twoPlayer?.frame(now, dt);
   dev.tick();
   editor.tick();
   touch.tick();
   audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
+  scoreModeButton.hidden = !scoreboard.globalAvailable || game.mode !== 'title' || frontPage.active;
   requestAnimationFrame(frame);
 }
 
@@ -215,7 +249,7 @@ function snap(t: number, lead = 1.5): string {
   drawGame(game, game.s.lastT, false);
   return canvas.toDataURL();
 }
-(window as unknown as { __oslo: unknown }).__oslo = { game, seek: (t: number) => game.seek(t), snap };
+(window as unknown as { __oslo: unknown }).__oslo = { game, seek: (t: number) => game.seek(t), snap, twoPlayer };
 
 // Dev server: after a code change the page reloads, so remember where we were and come back paused there.
 const RESUME_KEY = 'oslostil-resume';

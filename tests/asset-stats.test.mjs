@@ -245,7 +245,7 @@ test('dashboard exposes asset and monster tables, applies inputs immediately, sa
   assert.equal(reloaded.bossInput.value, '2345');
   reloaded.actions.children.find(button => button.textContent === 'Use default').click();
   assert.equal(ASSET_STATS.thug.speed, TYPES.thug.own);
-  assert.equal(MONSTER_STATS.kaiju.points, 1000);
+  assert.equal(MONSTER_STATS.kaiju.points, loadDefaultMonsterStats().kaiju.points);
   assert.equal(BOSS_STATS.points, 1000);
   assert.equal(storage.has('oslostil-asset-stats-v1'), false);
 });

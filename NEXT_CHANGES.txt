@@ -1,19 +1,6 @@
-The background buildings in kaos are too big compared with the foreground landmarks
 
 Bankterminal-pip
 
 More plingy sounds
 
 A list of what gives what points, a graphic screen
-
-Asset fixes:
-- Better card terminal
-- Another two characters for neon oslo
-
-Complex assets
-- badstu
-
-New assets:
-
-Important before the 3rd
-- replace sound effects with automat sounds.

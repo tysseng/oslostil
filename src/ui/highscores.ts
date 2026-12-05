@@ -1,9 +1,7 @@
+import { INITIALS_SECONDS } from '../config';
 import type { Game } from '../game';
+import { SCORE_LIMIT as LIMIT, type Highscore, type Scoreboard, type SubmitResult } from '../scoreboard';
 import './highscores.css';
-
-interface Highscore { initials: string; score: number }
-const STORAGE_KEY = 'oslostil-highscores-v1';
-const LIMIT = 10;
 
 export class Highscores {
   private readonly el = document.createElement('section');
@@ -18,12 +16,16 @@ export class Highscores {
   private readonly heading: HTMLElement;
   private readonly placement: HTMLElement;
   private readonly status: HTMLElement;
-  private scores: Highscore[] = [];
+  private readonly timer: HTMLElement;
   private active = false;
   private returnAt: number | null = null;
-  private loadError = '';
+  /** when the initials are submitted as they stand */
+  private entryDeadline = 0;
+  private saving = false;
+  /** bumped whenever the screen is left, so a late server reply is ignored */
+  private visit = 0;
 
-  constructor(private readonly game: Game, screen: HTMLElement) {
+  constructor(private readonly game: Game, screen: HTMLElement, private readonly board: Scoreboard) {
     this.el.className = 'highscores';
     this.el.hidden = true;
     this.el.setAttribute('aria-label', 'Highscores');
@@ -35,6 +37,7 @@ export class Highscores {
           aria-label="Tre initialer" aria-describedby="initials-help"><div class="initials-letters" aria-hidden="true"><span></span><span></span><span></span></div></div>
           <span class="current-score"></span></div>
         <div id="initials-help">OPP/NED: BOKSTAV &nbsp; VENSTRE/HØYRE: PLASS</div>
+        <div class="initials-timer" aria-hidden="true"></div>
       </div>
       <table><thead><tr><th scope="col">PLACE</th><th scope="col">PLAYER</th><th scope="col">SCORE</th></tr></thead><tbody></tbody></table>
       <p role="status"></p>`;
@@ -48,6 +51,7 @@ export class Highscores {
     this.heading = this.el.querySelector('h2')!;
     this.placement = this.el.querySelector('.score-placement')!;
     this.status = this.el.querySelector('[role="status"]')!;
+    this.timer = this.el.querySelector('.initials-timer')!;
     this.letters.forEach((letter, index) => {
       letter.addEventListener('click', () => {
         this.input.focus();
@@ -55,7 +59,7 @@ export class Highscores {
       });
     });
     this.input.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || this.saving) return;
       if (/^[a-z]$/i.test(e.key)) {
         e.preventDefault();
         this.initials = this.initials.slice(0, this.letterIndex) + e.key.toUpperCase() + this.initials.slice(this.letterIndex + 1);
@@ -74,63 +78,48 @@ export class Highscores {
         this.selectLetter(this.letterIndex);
       }
     });
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored !== null) {
-        const value: unknown = JSON.parse(stored);
-        if (!Array.isArray(value) || !value.every((row: unknown): row is Highscore => {
-          if (!row || typeof row !== 'object') return false;
-          const entry = row as Record<string, unknown>;
-          return typeof entry.initials === 'string' && /^[A-Z]{3}$/.test(entry.initials)
-            && typeof entry.score === 'number' && Number.isSafeInteger(entry.score) && entry.score >= 0;
-        })) throw new Error('Invalid saved highscores');
-        this.scores = value.sort((a, b) => b.score - a.score).slice(0, LIMIT);
-      }
-    } catch (error) {
-      console.error('Could not load highscores', error);
-      this.loadError = 'Kunne ikke laste lagrede poengsummer.';
-    }
   }
 
   place(score: number): number {
-    return 1 + this.scores.filter((entry) => entry.score >= score).length;
+    return this.board.place(score);
   }
 
   keyDown(e: KeyboardEvent): boolean {
     if (this.game.mode !== 'highscore') return false;
     if (e.code === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      if (!e.repeat) {
+      if (!e.repeat && !this.saving) {
         this.tick(performance.now());
-        if (this.returnAt === null) this.save();
+        if (this.returnAt === null) void this.save();
         else this.finish();
       }
     }
     return true;
   }
 
-  private save(): void {
-    if (this.returnAt !== null) return;
-    const entry = { initials: this.initials, score: this.game.s.score };
-    this.scores = [...this.scores, entry].sort((a, b) => b.score - a.score).slice(0, LIMIT);
-    let message = '';
+  private async save(): Promise<void> {
+    if (this.returnAt !== null || this.saving) return;
+    const visit = this.visit;
+    this.saving = true;
+    this.timer.textContent = '';
+    this.status.textContent = this.board.runMode === 'global' ? 'LAGRER…' : '';
+    let result: SubmitResult;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.scores));
-      this.loadError = '';
-    } catch (error) {
-      console.error('Could not save highscores', error);
-      message = 'Kunne ikke lagre. Poengsummene er midlertidige.';
+      result = await this.board.submit({ initials: this.initials, score: this.game.s.score });
+    } finally {
+      this.saving = false;
     }
-    this.showTable(performance.now(), message, entry);
+    if (visit !== this.visit) return;
+    this.showTable(performance.now(), result.message, result.scores, result.rank);
   }
 
-  private showTable(now: number, message: string, current?: Highscore): void {
+  private showTable(now: number, message: string, scores: Highscore[], rank: number | null = null): void {
     this.placement.hidden = true;
-    this.render(current);
+    this.render(scores, rank);
     this.entry.hidden = true;
     this.table.hidden = false;
     this.el.classList.remove('entering-score');
-    this.heading.textContent = 'HIGHSCORES';
+    this.heading.textContent = this.board.runMode === 'global' ? 'GLOBAL HIGHSCORES' : 'HIGHSCORES';
     document.getElementById('game')?.focus();
     this.status.textContent = message;
     this.returnAt = now + 7000;
@@ -156,12 +145,12 @@ export class Highscores {
     this.input.setAttribute('aria-label', `Initialer ${this.initials}, bokstav ${this.letterIndex + 1} er valgt. Bruk piltastene eller skriv bokstaver.`);
   }
 
-  private render(current?: Highscore): void {
+  private render(scores: Highscore[], rank: number | null = null): void {
     this.rows.replaceChildren();
     for (let index = 0; index < LIMIT; index++) {
-      const entry = this.scores[index];
+      const entry = scores[index];
       const row = document.createElement('tr');
-      if (entry && entry === current) row.className = 'new-score';
+      if (entry && rank === index + 1) row.className = 'new-score';
       for (const value of [String(index + 1).padStart(2, '0'), entry?.initials ?? '---', entry ? String(entry.score).padStart(6, '0') : '------']) {
         const cell = document.createElement('td');
         cell.textContent = value;
@@ -172,6 +161,7 @@ export class Highscores {
   }
 
   private finish(): void {
+    this.visit++;
     this.game.intro();
     this.active = false;
     this.el.hidden = true;
@@ -183,10 +173,15 @@ export class Highscores {
     const active = this.game.mode === 'highscore';
     document.body.classList.toggle('showing-highscores', active);
     this.el.hidden = !active;
-    if (!active) { this.active = false; return; }
+    if (!active) {
+      if (this.active) this.visit++;
+      this.active = false;
+      return;
+    }
     if (!this.active) {
       this.active = true;
       this.returnAt = null;
+      this.entryDeadline = now + INITIALS_SECONDS * 1000;
       this.initials = 'AAA';
       this.letterIndex = 0;
       this.showLetters();
@@ -195,15 +190,24 @@ export class Highscores {
       this.el.classList.add('entering-score');
       this.heading.textContent = 'SKRIV INITIALER';
       this.score.textContent = String(this.game.s.score).padStart(6, '0');
-      this.status.textContent = this.loadError;
-      this.render();
+      const loadError = this.board.runMode === 'local' ? this.board.loadError : '';
+      this.status.textContent = loadError;
+      this.render(this.board.scores());
       this.input.focus();
       this.selectLetter(0);
       const place = this.place(this.game.s.score);
       this.placement.textContent = `YOU PLACED #${place}`;
       this.placement.hidden = false;
       this.placement.classList.toggle('first-place', place === 1);
-      if (place > LIMIT) this.showTable(now, this.loadError);
+      const unavailable = this.board.unavailable();
+      if (unavailable) this.showTable(now, unavailable, this.board.scores());
+      else if (place > LIMIT) this.showTable(now, loadError, this.board.scores());
+    }
+    if (this.returnAt === null && !this.saving) {
+      const left = Math.max(0, Math.ceil((this.entryDeadline - now) / 1000));
+      const text = `TID ${String(left).padStart(2, '0')}`;
+      if (this.timer.textContent !== text) this.timer.textContent = text;
+      if (now >= this.entryDeadline) void this.save();
     }
     if (this.returnAt !== null && now >= this.returnAt) {
       this.finish();

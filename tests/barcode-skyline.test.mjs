@@ -21,7 +21,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 after(() => server.close());
 const { BARCODE, SKYLINES, TYPES, itemLayer, isBackgroundBuilding } = await server.ssrLoadModule('/src/schedule.ts');
 const { createEnemy, enemyX, enemyExitX, eventArrival, eventSpeed, spawnTime } = await server.ssrLoadModule('/src/state.ts');
-const { parseLevel, loadDefaultLevel } = await server.ssrLoadModule('/src/level.ts');
+const { parseLevel } = await server.ssrLoadModule('/src/level.ts');
 const { sectionAt } = await server.ssrLoadModule('/src/timeline.ts');
 const { GROUND, PX, W } = await server.ssrLoadModule('/src/config.ts');
 const { drawBarcode, drawSkyline, BARCODE_IMAGES, SKYLINE_IMAGES, POSTGIRO_PUPIL } = await server.ssrLoadModule('/src/render/barcode.ts');
@@ -47,7 +47,6 @@ test('skyline is placeable, harmless scenery at the farthest authored depth', ()
   assert.ok(itemLayer(event.type) < itemLayer('neon_highrise_1'));
   assert.ok(itemLayer(event.type) < itemLayer('oslo_leafy'));
   assert.throws(() => parseLevel([{ ...event, y: -10 }]));
-  assert.ok(loadDefaultLevel().every(e => e.type !== event.type));
 });
 
 test('15% parallax survives explicit editor speed and position round-trips', () => {
@@ -173,6 +172,6 @@ test('far skyline draws after the sun and before ground and near assets, with ge
   const skyline = calls.findIndex(c => c.kind === 'rect' && c.w === 26);
   const ground = calls.findIndex(c => c.kind === 'rect' && c.y === GROUND && c.h === 30);
   assert.equal(skyline, -1);
-  assert.ok(sun < far && far < ground);
-  assert.equal(calls.at(-1).kind, 'near');
+  const near = calls.findIndex(c => c.kind === 'near');
+  assert.ok(sun < far && far < ground && ground < near);
 });

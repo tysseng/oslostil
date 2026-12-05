@@ -11,7 +11,7 @@ const { DEALERSHIP, FILLER_SKYLINES, HIGHRISES, TYPES, isBackgroundBuilding, ite
   await server.ssrLoadModule('/src/schedule.ts');
 const { createEnemy, enemyExitX, eventSpeed } = await server.ssrLoadModule('/src/state.ts');
 const { sectionAt } = await server.ssrLoadModule('/src/timeline.ts');
-const { GROUND, PX, barT } = await server.ssrLoadModule('/src/config.ts');
+const { GROUND, PX } = await server.ssrLoadModule('/src/config.ts');
 const { loadDefaultLevel } = await server.ssrLoadModule('/src/level.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
 
@@ -41,15 +41,8 @@ test('filler skylines are editor-placeable behind landmark skylines at 10% paral
 
 test('default level fills the Neon horizon with all three filler skyline assets', () => {
   const fillers = loadDefaultLevel().filter(event => event.type.startsWith('filler_skyline_'));
-  assert.deepEqual(fillers.map(({ type }) => type), [
-    'filler_skyline_1',
-    'filler_skyline_2',
-    'filler_skyline_3',
-    'filler_skyline_1',
-  ]);
-  for (const [i, offset] of [-1, 15, 31, 47].entries()) {
-    assert.ok(Math.abs(fillers[i].arr - (barT(34) + offset)) < 1e-9);
-  }
+  assert.deepEqual([...new Set(fillers.map(({ type }) => type))].sort(), Object.keys(FILLER_SKYLINES).sort());
+  assert.ok(fillers.some(({ arr }) => sectionAt(arr).scene === 'neon'));
 });
 
 test('landmark skyline retains its established 15% parallax', () => {

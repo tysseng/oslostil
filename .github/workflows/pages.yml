@@ -30,6 +30,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build # typecheck + dist/dev/index.html + dist/release/index.html
+        env:
+          # score server URL (Settings → Secrets and variables → Actions → Variables); empty = local table only
+          VITE_SCORE_API_URL: ${{ vars.SCORE_API_URL }}
       - name: Assemble the site
         run: |
           mkdir -p site/dev

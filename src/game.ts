@@ -1,6 +1,6 @@
 // Game rules: spawning, physics, combat, scoring and keyboard controls.
 import { AudioEngine } from './audio';
-import { BEAT, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, barT } from './config';
+import { BEAT, CELEBRATE_SECONDS, FINAL_HIT, GROUND, H, PH, PLAYER_MAX_HP, PX, W, WIN_AT, WIN_SECONDS, barT } from './config';
 import { BLOB_POP, LAMPS, NEON_STREET_PROPS, PROPS, isBackgroundBuilding, isFlame, isGhost, isLamp, isNeonCar, isNeonLighthouse, isNeonStreetProp, isPowerup, isProp, isTree, isStationAsset, TRAM_EDGE, TRAM_LEN, TRAM_ROOF, TYPES, type PowerupKind } from './schedule';
 import { loadDefaultLevel } from './level';
 import { ASSET_STATS, BOSS_STATS, MONSTER_STATS, defaultAssetStats } from './asset-stats';
@@ -57,6 +57,15 @@ function segmentBox(x: number, y: number, dx: number, dy: number, left: number, 
 export type Mode = 'loading' | 'title' | 'play' | 'pause' | 'celebrate' | 'win' | 'editor' | 'highscore';
 const BEST_KEY = 'oslostil-best';
 
+/** A run's lifecycle, reported to the scoreboard (the global one tells the score server). */
+export interface RunEvents {
+  started(): void;
+  paused(): void;
+  resumed(): void;
+  /** the final hit landed; the end screens follow */
+  finished(): void;
+}
+
 export class Game {
   level = loadDefaultLevel();
   s: GameState;
@@ -70,12 +79,16 @@ export class Game {
   musicToast = 0;
   /** called by the development time-mark shortcut */
   onMark: (t: number) => void = () => {};
+  run: RunEvents = { started() {}, paused() {}, resumed() {}, finished() {} };
 
   constructor(readonly audio: AudioEngine, readonly debug = __DEV_MODE_DEFAULT__) {
     this.s = createState(this.level, this.debug);
   }
 
-  start(): void { this.seek(0); }
+  start(): void {
+    this.seek(0);
+    this.run.started();
+  }
 
   intro(): void {
     this.audio.pause();
@@ -87,7 +100,7 @@ export class Game {
 
   private showWin(now: number): void {
     this.mode = 'win';
-    this.winReturnAt = now + 7000;
+    this.winReturnAt = now + WIN_SECONDS * 1000;
   }
 
   tickWin(now: number, dt = 0): void {
@@ -99,7 +112,7 @@ export class Game {
       if (this.s.bossDeath) advanceBossDeath(this.s.bossDeath, Math.max(this.s.lastT, FINAL_HIT + c.elapsed));
       const braking = Math.min(1, c.elapsed / 0.25);
       this.s.bgx = c.bgx + sectionAt(FINAL_HIT).speed * 0.25 / 3 * (1 - (1 - braking) ** 3);
-      if (c.elapsed >= 7) {
+      if (c.elapsed >= CELEBRATE_SECONDS) {
         this.showWin(now);
       }
       return;
@@ -138,10 +151,10 @@ export class Game {
     if (this.mode !== 'play' && this.mode !== 'pause') return;
     if (this.mode === 'pause' && !clean) return;
     this.cleanPause = __DEV_MODE_DEFAULT__ && clean;
-    if (this.mode === 'play') { this.mode = 'pause'; this.audio.pause(); }
+    if (this.mode === 'play') { this.mode = 'pause'; this.audio.pause(); this.run.paused(); }
   }
   resume(): void {
-    if (this.mode === 'pause') { this.mode = 'play'; this.cleanPause = false; this.audio.resume(); }
+    if (this.mode === 'pause') { this.mode = 'play'; this.cleanPause = false; this.audio.resume(); this.run.resumed(); }
   }
 
   // ---------- input ----------
@@ -891,6 +904,7 @@ export class Game {
     if (t >= FINAL_HIT && !s.won) {
       s.won = true; this.mode = 'celebrate';
       this.keys.clear();
+      this.run.finished();
       s.celebration = {
         elapsed: 0, bgx: s.bgx,
         victoria: { x: p.x, y: p.y },

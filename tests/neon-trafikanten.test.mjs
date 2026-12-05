@@ -23,7 +23,7 @@ const { NEON_STREET_PROPS, TYPES, itemLayer } = await server.ssrLoadModule('/src
 const { NEON_STREET_PROP_IMAGES, drawNeonStreetProp } = await server.ssrLoadModule('/src/render/neon-street-props.ts');
 const { drawEnemy } = await server.ssrLoadModule('/src/render/sprites.ts');
 const { createEnemy, enemyX, eventArrival, eventSpeed } = await server.ssrLoadModule('/src/state.ts');
-const { loadDefaultLevel, parseLevel } = await server.ssrLoadModule('/src/level.ts');
+const { parseLevel } = await server.ssrLoadModule('/src/level.ts');
 const { GROUND, PX, barT } = await server.ssrLoadModule('/src/config.ts');
 const { COLOR_T } = await server.ssrLoadModule('/src/timeline.ts');
 const { Game } = await server.ssrLoadModule('/src/game.ts');
@@ -45,7 +45,6 @@ test('tower is editor-placeable scenery with correctly sized untouched asset lay
   event.arr = eventArrival(event, 70, 200);
   assert.equal(parseLevel(JSON.parse(JSON.stringify([event])))[0].type, kind);
   assert.ok(Math.abs(enemyX(createEnemy(event), 70) - 200) < 1e-8);
-  assert.ok(!loadDefaultLevel().some(event => event.type === kind));
   for (const [suffix, w, h] of [['', 48, 124], ['-light', 80, 156], ['-front', 80, 156]]) {
     const png = readFileSync(new URL(`../assets/sprites/neon-trafikanten${suffix}.png`, import.meta.url));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [w, h]);

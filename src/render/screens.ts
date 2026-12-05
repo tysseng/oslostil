@@ -268,7 +268,17 @@ function drawStartupBackdrop(t: number, titleLogo = false): void {
   } else text('OSLOSTIL', W / 2, 28, '#ffe14a', 24, 'center', '#ff2bd6');
 }
 
+let titleControls: ((musicMuted: boolean) => readonly string[]) | null = null;
+/** Replaces the key help on the title screen (two-player mode); null restores the one-player help. */
+export function setTitleControls(lines: ((musicMuted: boolean) => readonly string[]) | null): void {
+  titleControls = lines;
+}
+
 function drawTitleControls(musicMuted: boolean): void {
+  if (titleControls) {
+    titleControls(musicMuted).forEach((line, i) => text(line, W / 2, GROUND + 6 + i * 7, '#ccc', 5, 'center'));
+    return;
+  }
   drawWithArrows('SPACE/↑ HOPP   ↓ SKLI/NED   ', ' LØP   ESC PAUSE/INTRO', GROUND + 8);
   text(`X SLÅ  C KAST  V FYR   P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`, W / 2, GROUND + 18, '#ccc', 5, 'center');
 }
@@ -347,7 +357,8 @@ function drawEndingCast(c: NonNullable<Game['s']['celebration']>): void {
   }
 }
 
-export function drawWin(g: Game, t: number, place: number): void {
+/** @param won false for the losing player of a duel: GAME OVER instead of DU VANT! */
+export function drawWin(g: Game, t: number, place: number, won = true): void {
   const s = g.s;
   sky(SKY.neon); R(0, GROUND, W, H - GROUND, '#160022');
   if (s.bossDeath) drawFireworks(g.audio.time(), s.bossDeath.startedAt, g.audio.duration() ?? WIN_AT);
@@ -356,7 +367,8 @@ export function drawWin(g: Game, t: number, place: number): void {
     R(W / 2 + Math.cos(a) * (60 + Math.sin(t * 3 + i) * 10), 78 + Math.sin(a) * 40, 2, 2, ['#ff2bd6', '#2bf0ff', '#ffe14a'][i % 3]);
   }
   if (s.celebration) drawEndingCast(s.celebration);
-  text('DU VANT!', W / 2, 16, '#ffe14a', 16, 'center', '#ff2bd6');
+  if (won) text('DU VANT!', W / 2, 16, '#ffe14a', 16, 'center', '#ff2bd6');
+  else text('GAME OVER', W / 2, 16, '#ccc', 16, 'center', '#2bf0ff');
   const rows: [string, number][] = [
     ['SCORE', s.score], ['FIENDER', s.kills], ['BILLETTER', s.tickets],
     ['CONTINUES', s.continues], ['BEST', s.best ?? s.score],

@@ -21,6 +21,14 @@ export const barAt = (t: number): number => Math.floor((t - PH) / BAR) + 1;
 /** The final orchestra hit on «-STIL» (2:27.6). */
 export const FINAL_HIT = barT(76);
 export const WIN_AT = FINAL_HIT + 2.2;
+// End-screen time limits. The score server (server/src/rules.ts) only accepts a score inside the window
+// these allow; tests/score-rules.test.mjs keeps the two in step.
+/** Seconds of celebration after the final hit before the win screen (Enter skips). */
+export const CELEBRATE_SECONDS = 7;
+/** Seconds on the win screen before the highscore screen (Enter skips). */
+export const WIN_SECONDS = 7;
+/** Seconds to enter initials before the score is submitted as it stands. */
+export const INITIALS_SECONDS = 60;
 
 export const FONT = '"Press Start 2P", ui-monospace, monospace';
 

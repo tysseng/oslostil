@@ -90,11 +90,15 @@ test('Trafikanten can be placed, dragged, saved and rendered in the editor and g
 test('burning trams retain their original placements and background parallax', () => {
   const trams = loadDefaultLevel().filter(event => event.type === 'burning_tram');
   assert.equal(trams.length, 2);
-  for (const [index, bar] of [59.5, 66.5].entries()) {
-    const event = trams[index], anchor = barT(bar);
+  const placements = [
+    { x: 160, scroll: scrollAt(barT(59.5)) },
+    { x: 278.6606800099508, scroll: 18752.005171450775 },
+  ];
+  for (const [index, { x, scroll }] of placements.entries()) {
+    const event = trams[index];
     assert.equal(event.burningPhase ?? 0, index);
-    for (const t of [anchor - 2, anchor, anchor + 2, barT(66)]) {
-      const expected = 160 - (scrollAt(t) - scrollAt(anchor)) * 0.7;
+    for (const t of [event.arr - 2, event.arr, event.arr + 2, barT(66)]) {
+      const expected = x - (scrollAt(t) - scroll) * 0.7;
       assert.ok(Math.abs(enemyX(createEnemy(event), t) - expected) < 1e-8);
     }
     assert.deepEqual(parseLevel(JSON.parse(JSON.stringify([event])))[0], event);

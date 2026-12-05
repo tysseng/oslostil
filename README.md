@@ -51,6 +51,18 @@ The game is published at **https://tysseng.github.io/oslostil/** (the dev build,
 - One-time setup: in the repo on GitHub, **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pages needs a public repo on a free plan.
 - Everything (code, sprites, the song) is inlined in one `index.html`, so no base path or asset setup is needed. Only the Press Start 2P font is loaded from Google Fonts.
 
+## Highscore server
+
+The top-ten table is either **global** (on the score server in [`server/`](server/README.md), Cloud Run + Firestore) or **local** (this browser only). **Toppliste: global / Toppliste: lokal** on the startup screen switches between them; the choice is saved in the browser and applies from the next game. Global is the default. In local mode the game never calls the server.
+
+The global table needs the server's URL at build time:
+
+```sh
+VITE_SCORE_API_URL=https://<score-server> pnpm build
+```
+
+Without it, only the local table exists and the toggle is hidden. The Pages workflow reads it from the repository variable `SCORE_API_URL`. Dev builds (dev server and `dist/dev`) start with extra ammo and can seek, so they keep to the local table unless built with `VITE_SCORE_API_ALLOW_DEV=true` (useful against a local `pnpm dev` score server). How the server keeps scores honest is described in [`server/README.md`](server/README.md).
+
 ## Dev mode
 
 The panel and its shortcuts are available only in `pnpm dev` and the dev build, not in the release build. It starts visible; press **1** to toggle it. It shows:
@@ -85,11 +97,28 @@ Dev games start with 100 tickets and 100 firecrackers, including after a positio
 
 Touch mode starts automatically on touch-first devices; **Modus: touch / Modus: tastatur** switches between touch and keyboard mode, and the choice is saved in the browser. In touch mode the picture fills the screen, the first tap enters fullscreen (and locks landscape where supported), and a portrait screen shows “Snu telefonen”. The left thumb has a row of three buttons: **SLÅ** (X), **KAST** (C) and **FYR** (V). The right thumb has a floating joystick: put the thumb anywhere in the lower right and the stick centres there, then left/right runs, up jumps and down slides. Pulling back a little from the furthest point lets go of that direction and re-centres it, so a short flick reverses or double-jumps without returning to the middle. Double-tap and pinch zoom are blocked in touch mode. To start, tap anywhere on the picture or the **START** button at the top; the joystick and buttons are hidden until the game runs. The top button pauses during play (**II**) and otherwise acts as Enter (**FORTSETT**, **OK**, or **TILBAKE** on the audio-test page); tapping the picture also continues. On the initials screen the joystick cycles letters and slots. The controls send the same key events as the keyboard, so the game logic has no touch-specific code (`src/ui/touch-controls.ts`).
 
+### Game controller (Nintendo Switch over USB)
+
+Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port; it works in Chrome, Edge and Firefox. A “Kontroller tilkoblet” note shows in the lower left. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound.
+
+| Button | Playing | Menus, pause, highscore |
+|---|---|---|
+| D-pad / left stick | run, ↑ jump, ↓ slide | ← → ↑ ↓ (initials: cycle letters and slots) |
+| B | jump | Enter |
+| Y / L / ZL | hit (X) | – |
+| A | throw (C) | Enter |
+| R | throw (C) | – |
+| X / ZR | fire firecracker (V) | – |
+| + | pause (P) | Enter (P in pause) |
+| − | music on/off (M) | music on/off |
+
+On the audio-test page A, B and + act as E. The stick needs a firmer push up than sideways, so running does not jump by accident. Like the touch controls, the controller sends the same key events as the keyboard (`src/ui/gamepad-controls.ts`). Pads the browser does not map to the standard layout are read in the Switch HID order (Y, B, A, X …) with the D-pad as a hat switch.
+
 Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen.
 
 The **Testlyd** button next to **Fullskjerm** on the startup screen opens the audio-test page: a framed **E** with **test audio** beneath it, which loops the supplied four-bar “No Limit” melody at 120 BPM using pitched orchestra hits, starting on the first note without the opening rest. The screen flashes on every note. It uses the same unity gain as the unmuted soundtrack, without the gameplay sound-effect attenuation. **stop** ends the test; pressing E also stops it and returns to the startup screen. In dev mode, **E** on the startup screen also opens the page.
 
-The game opens directly on the startup screen. The startup prompt reads “Trykk enter for å aktivere tekst-til-tale.” (“Trykk for å aktivere tekst-til-tale.” in touch mode). The win summary shows your leaderboard place, or “NEW HIGHSCORE!” for first. After seven seconds (or Enter), qualifying top-ten runs automatically enter three initials, saved with Enter. Initials entry shows placement without repeating the announcement; tied scores follow existing runs. Non-qualifying runs go directly to the list. All ten places are shown, with `---` / `------` for unplayed slots, and no placement announcement above the list. The game returns to startup automatically seven seconds after submission or viewing a non-qualifying result, without a return message or button. Initials entry has no timeout; storage failures are shown on screen.
+The game opens directly on the startup screen. The startup prompt reads “Trykk enter for å aktivere tekst-til-tale.” (“Trykk for å aktivere tekst-til-tale.” in touch mode). The win summary shows your leaderboard place, or “NEW HIGHSCORE!” for first. After seven seconds (or Enter), qualifying top-ten runs automatically enter three initials, saved with Enter. Initials entry shows placement without repeating the announcement; tied scores follow existing runs. Non-qualifying runs go directly to the list. All ten places are shown, with `---` / `------` for unplayed slots, and no placement announcement above the list. The game returns to startup automatically seven seconds after submission or viewing a non-qualifying result, without a return message or button. Initials entry times out after 60 seconds (a `TID` countdown is shown) and then saves the initials as they stand; storage and server failures are shown on screen.
 
 Initials start as **AAA**, with the first letter selected and flashing between its letter and `_`. Enter initials by typing, or use **↑ / ↓** to cycle A–Z and **← / →** to move between the three slots. **Enter** saves. Entry uses an arcade control, not a browser login/form input. Both screens retain the startup frame position and use canvas-scaled typography.
 
@@ -155,8 +184,11 @@ src/ui/subtitles.ts        HTML lyric layer over the canvas
 src/ui/devpanel.ts         dev mode panel
 src/ui/editor.ts           level editor, item palette and browser-local layout saving
 src/ui/asset-dashboard.ts  runtime asset tables and browser-local stats saving
-src/ui/highscores.ts       three-letter initials entry and browser-local top ten scores
+src/ui/highscores.ts       three-letter initials entry and the top-ten table screen
+src/scoreboard.ts          local/global table choice, browser-local scores, score-server client
+server/                    score server (Cloud Run + Firestore), its own package; see server/README.md
 src/ui/touch-controls.ts   touch mode: buttons, joystick, start/pause and input-mode toggle
+src/ui/gamepad-controls.ts game controller (Switch Pro Controller over USB) polled per frame into key events
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)
 tools/sprites/girls.py     generator for the girls' sprite sheets
