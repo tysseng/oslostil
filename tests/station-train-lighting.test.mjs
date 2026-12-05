@@ -212,13 +212,13 @@ test('the subway roof and its lights scroll together above the shaded subway', (
     const lamps = calls.filter(c => c.kind === 'rect' && c.name === 'main' && c.color === '#ffe9a8');
     const gradients = calls.filter(c => c.kind === 'gradient').map(c => c.gradient);
     assert.ok(lamps.length > 0);
-    assert.ok(lamps.every(lamp => lamp.y === 102 && lamp.w === 4 && lamp.h === 1));
+    assert.ok(lamps.every(lamp => lamp.y === 107 && lamp.w === 4 && lamp.h === 1));
     assert.ok(lamps.some(lamp => lamp.x === 10 + shift));
     assert.deepEqual(gradients.map(g => [g.x, g.y]), lamps.map(lamp => [lamp.x + 2, lamp.y + 1])
       .filter(([x]) => x + 29 > 0 && x - 29 < W));
     const roof = calls.findIndex(c => c.kind === 'rect' && c.name === 'main' && c.color === '#4b5c55');
     const glow = calls.findIndex(c => isImage(c, 'subway-new-glow.png'));
-    assert.equal(calls[roof].y, 94);
+    assert.equal(calls[roof].y, 99);
     assert.ok(roof > glow);
     assert.equal(calls[glow].composite, 'screen');
   }

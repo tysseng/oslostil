@@ -256,7 +256,7 @@ Today the only platforms are the ground and the tram roof; the main gameplay gap
 | Jump on Victoria to reach high things | 1 onwards | Turn around, she works as a step |
 | Suitcase bounce pads | 0–2 | Crumble on landing, extra-high bounce |
 | Glitching platforms that blink on the beat | 2 | Fits «automaten hakker» |
-| Jump on buildings and map lines | 4 | Roof-top running in the map scene |
+| Jump on buildings | 4 | Roof-top running in the map scene |
 | T-bane train | 4 (start) | Arrives from the left and stops as level 4 begins |
 | Wrecked trams and thrown buses | 6 | From the Godzilla-like monster |
 | Tram crash into Eplehuset | 5 | Timed hit triggers the crash |

@@ -295,7 +295,7 @@ const TERMINAL: RoofKind = { y: 84, section: 190, gap: 60, sign: false }; // cle
 const STATION: RoofKind = { y: 76, section: 250, gap: 70, sign: true };
 const STATION_SIGN = loadImage(propsUrl), STATION_SIGN_LIGHT = loadImage(propsLightUrl);
 const ROOF_PARALLAX = STATION_ROOF_PARALLAX, PILLAR_EVERY = 62, LAMP_EVERY = 48;
-const SUBWAY_ROOF_TOP = TERMINAL.y + 10, SUBWAY_ROOF_HEIGHT = 8;
+const SUBWAY_ROOF_TOP = TERMINAL.y + 15, SUBWAY_ROOF_HEIGHT = 8;
 /** Roof-layer x where the station canopy starts. The intro scrolls at a constant speed, so it's exact. */
 const STATION_START = SECTIONS[0].speed * barT(10) * ROOF_PARALLAX + W;
 /** Number of terminal roof sections that fit before the station. */
@@ -520,12 +520,6 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
     }
     for (let i = 0; i < 12; i++) for (const x of repeatedX(i * 32 - bx - 32, 384, 1)) R(x, GROUND, 1, H - GROUND, '#ff4fd8'); // neon grid floor
   } else if (name === 'map' || name === 'map2') {
-    const line = name === 'map' ? '#2fe0c0' : '#ff6b6b';
-    for (let i = 0; i < 20; i++) {
-      for (const mx of repeatedX(i * 50 - bx * 0.2 - 50, 1000, 40)) {
-        R(mx, 20 + ((i * 37) % 100), 40, 1, line); R(mx + 20, 20 + ((i * 37) % 100), 1, 30, line);
-      }
-    }
     // classic British-style Oslo, then at 1:42.0 the same street in Tokyoslo style (no place-name signs)
     if (name === 'map2') drawTokyoslo(bx);
     else drawClassicOslo(bx);
