@@ -12,7 +12,7 @@ import monstersUrl from '../../assets/sprites/kaos-monsters.png';
 import monstersSilhouetteUrl from '../../assets/sprites/kaos-monsters-silhouette.png';
 import dustUrl from '../../assets/sprites/kaos-dust.png';
 import fxUrl from '../../assets/sprites/kaos-fx.png';
-import { ctx, loadImage, ready } from './draw';
+import { ctx, loadImage, onPreload, ready } from './draw';
 
 const images: Record<Building, HTMLImageElement> = {
   postgiro: loadImage(postgiroUrl), radhuset: loadImage(radhusetUrl), munch: loadImage(munchUrl),
@@ -50,6 +50,8 @@ function composed(building: Building, t: number, states: MonsterStates): HTMLCan
   entry.damage = next;
   return entry.canvas;
 }
+// compose the undamaged buildings up front; later frames only redraw the cells whose damage changed
+onPreload(() => { for (const building of BUILDINGS) composed(building, KAOS_START, {}); });
 
 function sprite(monster: Monster, x: number, y: number, column: number, mirror: boolean, flash: boolean): void {
   const image = flash ? monstersSilhouette : monsters;

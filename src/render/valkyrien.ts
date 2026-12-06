@@ -1,7 +1,7 @@
 import { GROUND, H, W } from '../config';
 import { ENTRANCE_SPRITE_WIDTH, EXIT_HOUSE_LEFT, EXIT_HOUSE_RIGHT, STAIRS_WIDTH, VALKYRIEN_BOTTOM, VALKYRIEN_CEILING, VALKYRIEN_DEPTH, VALKYRIEN_ENTRY, VALKYRIEN_FLOOR, VALKYRIEN_HEIGHT, VINTAGE_STOP, exitX, platformStartX, stationEntryX, valkyrienTrainNose, vintageTrainLeft } from '../valkyrien';
 import { enemyHeight, enemyX, type Enemy } from '../state';
-import { RES, R, ctx, drawToContext, horizontalBounds, loadImage, ready } from './draw';
+import { RES, R, ctx, drawToContext, horizontalBounds, loadImage, onPreload, ready } from './draw';
 import oldMeta from '../../assets/vehicles/pixel/subway-old.json';
 import oldUrl from '../../assets/vehicles/pixel/subway-old.png';
 import oldWindowsGreenUrl from '../../assets/vehicles/pixel/subway-old-windows-green.png';
@@ -509,6 +509,7 @@ function balustrade(side: 'entry' | 'exit'): HTMLCanvasElement {
   balustrades[side] = bitmap;
   return bitmap;
 }
+onPreload(() => { rearLightCone(); balustrade('entry'); balustrade('exit'); });
 
 export function drawValkyrienBalustrade(t: number, minX = 0, maxX = W): void {
   const top = exitX(t), entry = stationEntryX(t);

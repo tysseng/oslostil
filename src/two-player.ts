@@ -5,7 +5,7 @@ import { AudioEngine } from './audio';
 import { H, W } from './config';
 import { Game, type Mode } from './game';
 import { R, RES, ctx, drawToContext, resetTransform, text } from './render/draw';
-import { drawCelebration, drawGame, drawPause, drawWin, setTitleControls } from './render/screens';
+import { drawCelebration, drawGame, drawPause, drawWin, setTitleControls, type TitleControls } from './render/screens';
 import './two-player.css';
 
 export type Action = 'jump' | 'down' | 'left' | 'right' | 'slash' | 'throw' | 'firecracker';
@@ -16,7 +16,7 @@ const GAME_CODES: Record<Action, string> = {
   slash: 'KeyX', throw: 'KeyC', firecracker: 'KeyV',
 };
 
-/** Keyboard layout per player (game controllers come later). */
+/** Keyboard layout per player; the second controller sends player 2's keys (see gamepad-controls.ts). */
 export const PLAYER_KEYS: readonly Readonly<Record<string, Action>>[] = [
   // Player 1 (top) keeps the default one-player bindings.
   {
@@ -26,9 +26,9 @@ export const PLAYER_KEYS: readonly Readonly<Record<string, Action>>[] = [
   { KeyW: 'jump', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyF: 'slash', KeyG: 'throw', KeyH: 'firecracker' },
 ];
 
-const TITLE_CONTROLS = (musicMuted: boolean): string[] => [
-  '1: PILER/SPACE HOPP/SKLI/LØP  X/J SLÅ  C/K KAST  V/L FYR',
-  '2: W HOPP  S SKLI  A/D LØP  F SLÅ  G KAST  H FYR',
+const TITLE_CONTROLS: TitleControls = (musicMuted, gamepad, pads) => [
+  gamepad ? `1: KONTROLLER  ${gamepad.short}` : '1: PILER/SPACE HOPP/SKLI/LØP  X/J SLÅ  C/K KAST  V/L FYR',
+  gamepad && pads > 1 ? `2: KONTROLLER  ${gamepad.short}` : '2: W HOPP  S SKLI  A/D LØP  F SLÅ  G KAST  H FYR',
   `ENTER START  P PAUSE  ESC INTRO  M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`,
 ];
 const NOTE_HTML = '<b>↑/↓ + Enter</b> enkeltspiller eller duell · <b>Spiller 1:</b> piltaster + X/C/V eller J/K/L'

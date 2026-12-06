@@ -10,7 +10,7 @@ import { ribbonLength, ribbonPoints } from '../rainbow';
 import { NINJA_CELL_W, NINJA_CELL_H, THUGS, fighterRow, isFighter, isNinjaKind, ninjaColumn, ninjaJump } from '../ninjas';
 import { PASSENGER_CELL_W, PASSENGER_CELL_H, PASSENGERS, isPassenger, passengerColumn } from '../passengers';
 import { GUM, GUM_BLOW_DURATION } from '../gum';
-import { R, canvas, ctx, horizontalBounds, loadImage, ready, text } from './draw';
+import { R, canvas, ctx, horizontalBounds, loadImage, onPreload, ready, text } from './draw';
 
 import friendUrl from '../../assets/sprites/friend.png';
 import victoriaUrl from '../../assets/sprites/victoria.png';
@@ -112,15 +112,9 @@ export function drawCelebrating(member: Girl | 'machine', x: number, y: number, 
   const row = member === 'machine' ? 0 : celebrationMeta.girls.rows[member];
   ctx.drawImage(img, col * w, row * h, w, h, Math.round(x - w / 2), Math.round(y - lift - h), w, h);
 }
-const SHEETS: Record<Girl, HTMLImageElement> = { victoria: sheet(victoriaUrl), friend: sheet(friendUrl) };
+const SHEETS: Record<Girl, HTMLImageElement> = { victoria: loadImage(victoriaUrl), friend: loadImage(friendUrl) };
 /** ninja trim colour, used for the second line of the katana slash */
 const TRIM: Record<Girl, string> = { victoria: '#ff3b6b', friend: '#a64dff' };
-
-function sheet(url: string): HTMLImageElement {
-  const img = new Image();
-  img.src = url;
-  return img;
-}
 
 export interface Pose { white?: boolean; ninja: boolean; air?: boolean; rising?: boolean; slide?: boolean; atk?: boolean; idle?: boolean }
 
@@ -147,6 +141,7 @@ function whiteSheet(girl: Girl): HTMLCanvasElement {
   }
   return c;
 }
+onPreload(() => { for (const girl of Object.keys(SHEETS) as Girl[]) if (ready(SHEETS[girl])) whiteSheet(girl); });
 
 /** One of the girls, feet at (x, y). */
 export function drawGirl(girl: Girl, x: number, y: number, t: number, st: Pose): void {

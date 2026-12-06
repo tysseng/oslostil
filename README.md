@@ -99,7 +99,7 @@ Touch mode starts automatically on touch-first devices; **Modus: touch / Modus: 
 
 ### Game controller (Nintendo Switch over USB)
 
-Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port and use Chrome, Edge or Safari. **Firefox on macOS does not work with the Pro Controller over USB:** it skips the Nintendo handshake, so the controller's timer shows up as buttons that switch on and off by themselves. The game ignores a newly connected pad for one second and switches off any pad whose buttons change by themselves (several at once in repeated frames, or one faster than anyone can press), with a note telling you to change browser. A “Kontroller tilkoblet” note shows in the lower left. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound.
+Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port and use Chrome, Edge or Safari. **Firefox on macOS does not work with the Pro Controller over USB:** it skips the Nintendo handshake, so the controller's timer shows up as buttons that switch on and off by themselves. The game ignores a newly connected pad for one second and switches off any pad whose buttons change by themselves (several at once in repeated frames, or one faster than anyone can press), with a note telling you to change browser. A “Kontroller tilkoblet” note shows in the lower left, and while a controller is connected the intro screen and the help line under the picture show the controller buttons instead of the keys (in two-player mode the controller line replaces player 1's keys, and player 2 stays on the keyboard until a second controller is plugged in). In two-player mode (`?twoplayer`) the controller with the lowest browser index is player 1 and the next one is player 2. While playing, the second controller sends player 2's keys (WASD + F/G/H). In menus both controllers act the same. If player 1's controller is unplugged, the other one becomes player 1. With more than two controllers, the extra ones also steer player 2. Outside two-player mode every connected controller steers the same player. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound; until then the intro keeps asking for Enter, afterwards it asks for A. Pressing a button whose key is already held (R while holding down, ZR while holding X) triggers it again.
 
 | Button | Playing | Menus, pause, highscore |
 |---|---|---|
@@ -107,7 +107,7 @@ Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI 
 | B | jump | Enter |
 | Y | hit (X) | – |
 | A | throw (C) | Enter |
-| R | slide (S, so it also works while holding down) | – |
+| R | slide (↓; also works while the stick holds down) | – |
 | X / ZR | fire firecracker (V) | – |
 | + | pause (P) | Enter (P in pause) |
 | − | music on/off (M) | music on/off |

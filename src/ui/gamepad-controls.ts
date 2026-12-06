@@ -1,14 +1,20 @@
 // Game controller support (Nintendo Switch Pro Controller and other Switch-style pads over USB).
 // The Gamepad API is polled once per frame and turned into the same keyboard events as a real keyboard,
 // so the game, menus and highscore entry need no controller-specific code.
+import { GAMEPAD_LAYOUTS, type Button, type GamepadLayout } from '../gamepad-layouts';
 import './gamepad-controls.css';
 
 const KEY_NAMES: Record<string, string> = {
   ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight',
   Space: ' ', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyS: 's', KeyP: 'p', KeyE: 'e', KeyM: 'm', Enter: 'Enter',
+  KeyW: 'w', KeyA: 'a', KeyD: 'd', KeyF: 'f', KeyG: 'g', KeyH: 'h',
 };
 
-type Button = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'zl' | 'zr' | 'minus' | 'plus' | 'up' | 'down' | 'left' | 'right';
+/** While playing, the second pad in two-player mode sends player 2's keys (WASD + F/G/H) instead of player 1's. */
+const PLAYER_TWO_KEYS: Record<string, string> = {
+  ArrowUp: 'KeyW', Space: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD',
+  KeyX: 'KeyF', KeyC: 'KeyG', KeyV: 'KeyH',
+};
 
 /** Button indices in the browser's "standard" layout, used for the Pro Controller. Labels are Nintendo's: B is the bottom face button. */
 const STANDARD: Partial<Record<Button, number>> = {
@@ -20,16 +26,12 @@ const GENERIC: Partial<Record<Button, number>> = {
 };
 const HAT_AXIS = 9;
 
-/**
- * Keys sent while playing. R slides with ↓; a button pressed while its key is already down (R while the stick
- * holds down, ZR while X is held) sends a fresh keyup + keydown, so it acts again.
- */
-const PLAY: Partial<Record<Button, string>> = {
-  b: 'Space', y: 'KeyX', a: 'KeyC', x: 'KeyV', zr: 'KeyV', r: 'ArrowDown', plus: 'KeyP', minus: 'KeyM',
-};
 const MENU_BUTTONS: Button[] = ['a', 'b', 'plus'];
 const DIRECTIONS: [Button, string][] = [['up', 'ArrowUp'], ['down', 'ArrowDown'], ['left', 'ArrowLeft'], ['right', 'ArrowRight']];
-/** input sources that hold a direction; they never re-trigger a key that is already down */
+/**
+ * Input sources that hold a direction. They never re-trigger a key that is already down, but a button does
+ * (R while the stick holds down, ZR while X is held): it sends a fresh keyup + keydown, so it acts again.
+ */
 const DIRECTION_SOURCES = new Set(['up', 'down', 'left', 'right', 'stick-x', 'stick-y']);
 
 /**
@@ -58,37 +60,64 @@ export interface GamepadHost {
   frontPage(): boolean;
   /** where synthesized keys go: the focused initials field during highscore entry, otherwise the canvas */
   keyTarget(): HTMLElement;
+  /** players that can each have a pad (two-player mode); defaults to 1, where every pad steers the same player */
+  players?(): number;
 }
 
 export class GamepadControls {
   readonly status = document.createElement('p');
   /** input source (button name) -> key code sent on press, so the matching keyup goes out even if the mode changed */
   private readonly held = new Map<string, string>();
-  private names = '';
-  private wasActive = false;
+  /** which key each button sends while playing */
+  layout: GamepadLayout = GAMEPAD_LAYOUTS[0];
+  private shownStatus = '';
   private readonly watch = new Map<number, Watch>();
 
-  /** True while a controller is plugged in that has not been switched off for sending garbage. */
-  get connected(): boolean {
-    return this.pads().some((p) => !this.watch.get(p.index)?.bad);
+  /**
+   * 'none' until the browser reports a controller (browsers only do that after a button on it is pressed),
+   * 'off' when every connected pad was switched off for sending garbage.
+   */
+  get state(): 'none' | 'connected' | 'off' {
+    const pads = this.pads();
+    if (!pads.length) return 'none';
+    return pads.some((p) => !this.watch.get(p.index)?.bad) ? 'connected' : 'off';
   }
+
+  /** True while a controller is plugged in that has not been switched off for sending garbage. */
+  get connected(): boolean { return this.state === 'connected'; }
+
+  /** Controllers in use: plugged in, settled and not switched off. */
+  get count(): number { return this.used; }
+  private used = 0;
+
   constructor(private readonly host: GamepadHost) {
     this.status.className = 'gamepad-status';
     this.status.setAttribute('role', 'status');
     document.body.append(this.status);
-    addEventListener('gamepadconnected', () => this.showStatus());
-    addEventListener('gamepaddisconnected', () => this.showStatus());
     addEventListener('blur', () => this.releaseAll());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.releaseAll(); });
   }
 
   /** Reads the controllers and sends key events for what changed. Call once per frame. */
   tick(now = performance.now()): void {
-    const pads = this.pads().filter((pad) => this.trusted(pad, now));
+    const pads = this.pads().filter((pad) => this.trusted(pad, now)).sort((a, b) => a.index - b.index);
     for (const index of this.watch.keys()) if (!this.pads().some((p) => p.index === index)) this.watch.delete(index);
-    if (this.wasActive !== (navigator.userActivation?.hasBeenActive ?? true)) this.showStatus();
+    this.used = pads.length;
+    this.showStatus();
     if (!pads.length || document.hidden || this.host.mode() === 'editor') return this.releaseAll();
 
+    // first pad (lowest index) is player 1, the next one player 2; any extra pads join the last player
+    const players = Math.max(1, Math.min(this.host.players?.() ?? 1, pads.length));
+    const next = new Map<string, string>();
+    for (let player = 0; player < players; player++) {
+      this.read(next, pads.filter((_, rank) => Math.min(rank, players - 1) === player), player);
+    }
+    this.apply(next);
+  }
+
+  /** Adds what one player's pads hold to `next`; sources are prefixed with the player number (none for player 1). */
+  private read(next: Map<string, string>, pads: Gamepad[], player: number): void {
+    const prefix = player ? `${player + 1}:` : '';
     const pressed = new Set<Button>();
     let sx = 0, sy = 0;
     for (const pad of pads) {
@@ -102,18 +131,21 @@ export class GamepadControls {
       if (Math.abs(y) > Math.abs(sy)) sy = y;
     }
 
-    const next = new Map<string, string>();
-    for (const [button, code] of DIRECTIONS) if (pressed.has(button)) next.set(button, code);
-    this.stick(next, 'stick-x', sx, 'ArrowLeft', 'ArrowRight', STICK.press, STICK.press);
-    this.stick(next, 'stick-y', sy, 'ArrowUp', 'ArrowDown', STICK.pressUp, STICK.press);
-
     const menu = this.host.frontPage() || this.host.mode() !== 'play';
+    const own = (code: string) => (player && !menu ? PLAYER_TWO_KEYS[code] ?? code : code);
+    const mine = new Map<string, string>();
+    for (const [button, code] of DIRECTIONS) if (pressed.has(button)) mine.set(prefix + button, own(code));
+    this.stick(mine, prefix + 'stick-x', sx, own('ArrowLeft'), own('ArrowRight'), STICK.press, STICK.press);
+    this.stick(mine, prefix + 'stick-y', sy, own('ArrowUp'), own('ArrowDown'), STICK.pressUp, STICK.press);
+
     for (const button of pressed) {
-      if (next.has(button)) continue;
-      const code = this.held.get(button) ?? (menu ? this.menuKey(button) : PLAY[button]);
-      if (code) next.set(button, code);
+      const source = prefix + button;
+      if (mine.has(source)) continue;
+      const play = this.layout.play[button];
+      const code = this.held.get(source) ?? (menu ? this.menuKey(button) : play && own(play));
+      if (code) mine.set(source, code);
     }
-    this.apply(next);
+    for (const [source, code] of mine) next.set(source, code);
   }
 
   /**
@@ -145,7 +177,6 @@ export class GamepadControls {
     if (w.bursts.length >= GARBAGE.bursts) w.bad = true;
     if (w.bad) {
       console.warn(`Ignoring controller «${pad.id}»: it reports buttons changing by themselves`);
-      this.showStatus();
       return false;
     }
     return now - w.seen >= GARBAGE.settleMs;
@@ -171,7 +202,7 @@ export class GamepadControls {
     const before = new Set(this.held.values());
     const after = new Set(next.values());
     // a button newly pressed onto a key that stays down re-triggers it
-    const again = new Set([...next].filter(([source, code]) => !DIRECTION_SOURCES.has(source) && this.held.get(source) !== code && before.has(code)).map(([, code]) => code));
+    const again = new Set([...next].filter(([source, code]) => !DIRECTION_SOURCES.has(source.replace(/^\d:/, '')) && this.held.get(source) !== code && before.has(code)).map(([, code]) => code));
     this.held.clear();
     for (const [source, code] of next) this.held.set(source, code);
     for (const code of before) if (!after.has(code) || again.has(code)) this.send('keyup', code);
@@ -193,21 +224,20 @@ export class GamepadControls {
     }
   }
 
+  /** Keeps the status note in step with the controllers; called every frame, touches the DOM only on change. */
   private showStatus(): void {
-    const pads = this.pads();
-    this.wasActive = navigator.userActivation?.hasBeenActive ?? true;
-    this.names = pads.map((p) => p.id).join(', ');
-    if (!pads.length) { this.status.textContent = ''; return; }
-    this.status.title = this.names;
-    if (pads.every((p) => this.watch.get(p.index)?.bad)) {
-      this.status.textContent = /Firefox\//.test(navigator.userAgent)
-        ? 'Kontrolleren sender ugyldige data og er slått av. Firefox leser ikke Switch Pro Controller riktig over USB – bruk Chrome, Edge eller Safari.'
-        : 'Kontrolleren sender ugyldige data og er slått av. Prøv en annen nettleser, eller koble den til på nytt.';
-      return;
-    }
+    const state = this.state;
+    const active = navigator.userActivation?.hasBeenActive ?? true;
     // browsers do not count controller buttons as a user gesture, and sound can only start after one
-    this.status.textContent = this.wasActive ? 'Kontroller tilkoblet' : 'Kontroller tilkoblet – klikk på bildet eller trykk en tast én gang for å slå på lyden';
-    this.status.title = this.names;
+    const text = state === 'none' ? ''
+      : state === 'off' ? (/Firefox\//.test(navigator.userAgent)
+        ? 'Kontrolleren sender ugyldige data og er slått av. Firefox leser ikke Switch Pro Controller riktig over USB – bruk Chrome, Edge eller Safari.'
+        : 'Kontrolleren sender ugyldige data og er slått av. Prøv en annen nettleser, eller koble den til på nytt.')
+      : active ? 'Kontroller tilkoblet' : 'Kontroller tilkoblet – klikk på bildet eller trykk en tast én gang for å slå på lyden';
+    if (text === this.shownStatus) return;
+    this.shownStatus = text;
+    this.status.textContent = text;
+    this.status.title = this.pads().map((p) => p.id).join(', ');
   }
 
   private send(type: 'keydown' | 'keyup', code: string): void {

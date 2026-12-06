@@ -3,3 +3,5 @@
   max-width: 40ch; margin: 0; color: var(--fg); background: var(--frame); font-size: 9px; line-height: 1.6;
 }
 .gamepad-status:empty, .touch-mode .gamepad-status { display: none; }
+.gamepad-note-player { display: none; }
+.two-player .gamepad-note-player { display: inline; }

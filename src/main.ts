@@ -4,8 +4,8 @@ import { AudioEngine } from './audio';
 import { H, W } from './config';
 import { Game } from './game';
 import { FrontPage } from './front-page';
-import { RES, canvas, resetTransform } from './render/draw';
-import { drawCelebration, drawGame, drawHighscore, drawPause, drawTitle, drawWin } from './render/screens';
+import { RES, canvas, preloadAssets, resetTransform } from './render/draw';
+import { drawCelebration, drawGame, drawHighscore, drawPause, drawTitle, drawWin, type TitleGamepad } from './render/screens';
 import { Scoreboard } from './scoreboard';
 import { lyricAt } from './timeline';
 import { DevPanel } from './ui/devpanel';
@@ -15,6 +15,7 @@ import { Highscores } from './ui/highscores';
 import { TouchControls } from './ui/touch-controls';
 import { TwoPlayer, twoPlayerRequested } from './two-player';
 import { GamepadControls } from './ui/gamepad-controls';
+import { GAMEPAD_LAYOUTS, gamepadLayout, type GamepadLayout } from './gamepad-layouts';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -87,7 +88,54 @@ function keyTarget(): HTMLElement {
   const initials = document.querySelector<HTMLElement>('#score-initials');
   return game.mode === 'highscore' && initials && initials.getClientRects().length ? initials : canvas;
 }
-const gamepad = new GamepadControls({ mode: () => game.mode, frontPage: () => frontPage.active, keyTarget });
+const gamepad = new GamepadControls({
+  mode: () => game.mode, frontPage: () => frontPage.active, keyTarget, players: () => (twoPlayer ? 2 : 1),
+});
+const GAMEPAD_LAYOUT_KEY = 'oslostil-gamepad-layout';
+const gamepadLayoutButton = document.querySelector<HTMLButtonElement>('.gamepad-layout-toggle')!;
+const gamepadNoteKeys = document.querySelector<HTMLElement>('.gamepad-note-keys')!;
+function setGamepadLayout(layout: GamepadLayout): void {
+  gamepad.layout = layout;
+  gamepadNoteKeys.innerHTML = layout.note;
+  gamepadLayoutButton.textContent = `Kontroller: ${layout.name}`;
+  gamepadLayoutButton.setAttribute('aria-label', `Kontrolleroppsett: ${layout.name}. Bytt oppsett`);
+}
+// only dev builds can change the layout; release always uses the first one
+if (__DEV_MODE_DEFAULT__) {
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(GAMEPAD_LAYOUT_KEY); } catch { /* storage blocked */ }
+  setGamepadLayout(gamepadLayout(stored));
+  gamepadLayoutButton.addEventListener('click', () => {
+    const next = GAMEPAD_LAYOUTS[(GAMEPAD_LAYOUTS.indexOf(gamepad.layout) + 1) % GAMEPAD_LAYOUTS.length];
+    setGamepadLayout(next);
+    try { localStorage.setItem(GAMEPAD_LAYOUT_KEY, next.id); } catch { /* not persisted */ }
+    canvas.focus();
+  });
+} else setGamepadLayout(gamepad.layout);
+function titleGamepad(): TitleGamepad {
+  return {
+    state: gamepad.state,
+    ready: navigator.userActivation?.hasBeenActive ?? true,
+    layout: gamepad.layout,
+    count: gamepad.count,
+    showLayout: __DEV_MODE_DEFAULT__,
+  };
+}
+const keyboardNote = document.querySelector<HTMLElement>('.note:not(.gamepad-note)')!;
+const gamepadNote = document.querySelector<HTMLElement>('.gamepad-note')!;
+const gamepadNotePlayer = document.querySelector<HTMLElement>('.gamepad-note-player')!;
+/**
+ * With a controller plugged in its buttons replace the keyboard help. Two players keep both while player 2
+ * is on the keyboard, and only show the controller help once both have one.
+ */
+function showGamepadNote(): void {
+  const connected = gamepad.connected;
+  const both = connected && !!twoPlayer && gamepad.count > 1;
+  gamepadNote.hidden = !connected;
+  keyboardNote.hidden = connected && (!twoPlayer || both);
+  const label = both ? 'Kontrollere (spiller 1 og 2):' : 'Kontroller (spiller 1):';
+  if (gamepadNotePlayer.textContent !== label) gamepadNotePlayer.textContent = label;
+}
 const touch = new TouchControls({
   mode: () => game.mode,
   frontPage: () => frontPage.active,
@@ -114,7 +162,7 @@ fullscreenButton.addEventListener('click', async () => {
 if (__DEV_MODE_DEFAULT__) {
   const help = document.createElement('span');
   help.innerHTML = ' · <b>1</b> devpanel · <b>2</b> marker tid · <b>3 / 4</b> synk · <b>5</b> ren pause · <b>E</b> testlyd fra intro';
-  document.querySelector('.note')?.append(help);
+  document.querySelectorAll('.note').forEach((note) => note.append(help.cloneNode(true)));
 }
 
 addEventListener('keydown', (e) => {
@@ -124,7 +172,7 @@ addEventListener('keydown', (e) => {
       document.body.classList.remove('front-page');
       if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
       resetTransform();
-      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled);
+      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad());
       canvas.focus();
     }
     return;
@@ -207,6 +255,7 @@ function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   gamepad.tick(now);
+  showGamepadNote();
   game.tickWin(now, dt);
   highscores.tick(now);
   if (game.mode === 'play') game.update(audio.time(), dt);
@@ -216,7 +265,7 @@ function frame(now: number): void {
   }
   resetTransform();
   if (frontPage.active) { subtitles.set(null); frontPage.draw(); }
-  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled); }
+  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad()); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
   else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score), twoPlayer?.won(game) ?? true); }
   else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }
@@ -232,6 +281,7 @@ function frame(now: number): void {
   editor.tick();
   touch.tick();
   audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
+  gamepadLayoutButton.hidden = !__DEV_MODE_DEFAULT__ || game.mode !== 'title' || frontPage.active;
   scoreModeButton.hidden = !scoreboard.globalAvailable || game.mode !== 'title' || frontPage.active;
   requestAnimationFrame(frame);
 }
@@ -262,7 +312,10 @@ if (import.meta.hot) {
 async function boot(): Promise<void> {
   await document.fonts?.load('8px "Press Start 2P"').catch(() => undefined);
   requestAnimationFrame(frame);
+  // everything (song, effects, images and derived bitmaps) is ready before the title screen accepts a start
+  const images = preloadAssets();
   try { await Promise.all([audio.load(songUrl), audio.loadSfx()]); } catch (err) { console.warn('audio failed to load', err); }
+  await images;
   game.mode = 'title';
   const resume = import.meta.env.DEV ? sessionStorage.getItem(RESUME_KEY) : null;
   if (resume !== null) {

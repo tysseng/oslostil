@@ -65,14 +65,38 @@ export function flash(t: number, start: number, len: number, color: string): voi
   ctx.globalAlpha = 1;
 }
 
-/** Load an image (sprite sheet etc.); draw calls skip it until it has loaded. */
+const images: HTMLImageElement[] = [];
+const warmups: Array<() => void> = [];
+
+/** Load an image (sprite sheet etc.); draw calls skip it until it has loaded. `preloadAssets` waits for it. */
 export function loadImage(url: string): HTMLImageElement {
   const img = new Image();
   img.src = url;
+  images.push(img);
   return img;
 }
 
 export const ready = (img: HTMLImageElement): boolean => img.complete && img.naturalWidth > 0;
+
+/** Run `fn` during `preloadAssets`, after every image has decoded: build derived bitmaps and caches up front. */
+export function onPreload(fn: () => void): void {
+  warmups.push(fn);
+}
+
+/**
+ * Wait for every image from `loadImage` to load and decode, draw each one once so the browser has it ready
+ * for the canvas, then run the `onPreload` warmups. Call it at startup so nothing loads or builds mid-song.
+ */
+export async function preloadAssets(): Promise<void> {
+  await Promise.all(images.map((img) => img.decode().catch(() => console.warn('image failed to load', img.src.slice(0, 80)))));
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const img of images) if (ready(img)) ctx.drawImage(img, 0, 0, 1, 1);
+  ctx.restore();
+  for (const fn of warmups) {
+    try { fn(); } catch (err) { console.warn('asset warmup failed', err); }
+  }
+}
 
 /** The hi-res vehicle masters in assets/vehicles/hires/ are 100 px per metre. */
 export const HIRES_PPM = 100;

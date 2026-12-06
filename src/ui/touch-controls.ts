@@ -92,7 +92,11 @@ export class TouchControls {
   constructor(private readonly host: TouchHost, private readonly canvas: HTMLCanvasElement) {
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked: fall back to detection */ }
-    this.enabled = stored ? stored === 'touch' : matchMedia('(pointer: coarse)').matches;
+    // ?input=touch|keyboard forces the mode, for embedders whose touchscreen reports a fine pointer.
+    const forced = new URLSearchParams(location.search).get('input');
+    this.enabled = forced
+      ? forced === 'touch'
+      : stored ? stored === 'touch' : matchMedia('(pointer: coarse)').matches;
 
     this.el.className = 'touch-controls';
     this.el.setAttribute('aria-label', 'Touchkontroller');

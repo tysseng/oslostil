@@ -29,7 +29,7 @@ import sunMeta from '../../assets/backgrounds/sun.json';
 import propsUrl from '../../assets/sprites/props.png';
 import propsLightUrl from '../../assets/sprites/props-light.png';
 import propsMeta from '../../assets/sprites/props.json';
-import { HIRES_PPM, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, ready, text } from './draw';
+import { HIRES_PPM, R, ctx, drawToContext, drawVehicle, horizontalBounds, loadImage, meta, onPreload, ready, text } from './draw';
 import { drawEnemy, drawPlatformMachine, drawTomatoTrain } from './sprites';
 import { createEnemy, enemyX, type Enemy } from '../state';
 import { PROP_CELL_H, PROP_CELL_W, TRAIN_WHEEL_OFFSET } from '../schedule';
@@ -95,6 +95,8 @@ const TRAIN_RUNS: TrainRun[] = [
   { img: TRAIN_GREEN, path: passing(barT(26) + 5.5, W + 10, -210),   // glitch: arrives five seconds later
     pixel: { w: trainGreenMeta.w, h: trainGreenMeta.h, light: TRAIN_GREEN_LIGHT, pad: trainGreenMeta.light.padding } },
 ];
+// the hi-res trains' bounding boxes come from a full pixel scan; do it before the song starts
+onPreload(() => { for (const run of TRAIN_RUNS) if (!run.pixel && ready(run.img)) meta(run.img); });
 
 /**
  * Level 4 (bar 42, «LANGUAGE CHANGED»): a 3-car T-bane train arrives from the left and comes to a stop.

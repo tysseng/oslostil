@@ -17,6 +17,7 @@ import { drawRainbowBoost } from './rainbow-boost';
 import { drawFirecracker } from '../firecrackers';
 import { drawFireworks } from './fireworks';
 import { drawDelorean } from './delorean';
+import type { GamepadLayout } from '../gamepad-layouts';
 
 const TITLE_LOGO = loadImage(titleLogoUrl);
 const TITLE_LOGO_LIGHT = loadImage(titleLogoLightUrl); // 16 px padding on every side
@@ -268,19 +269,46 @@ function drawStartupBackdrop(t: number, titleLogo = false): void {
   } else text('OSLOSTIL', W / 2, 28, '#ffe14a', 24, 'center', '#ff2bd6');
 }
 
-let titleControls: ((musicMuted: boolean) => readonly string[]) | null = null;
+/** Controller info for the title screen. */
+export interface TitleGamepad {
+  state: 'none' | 'connected' | 'off';
+  /** the page has had a click or key press, so a controller button may start the song */
+  ready: boolean;
+  layout: GamepadLayout;
+  /** controllers in use */
+  count: number;
+  /** name the layout in the status line (dev builds, where it can be changed) */
+  showLayout: boolean;
+}
+
+/** Title help lines; `gamepad` is the layout when a controller is connected, `pads` how many are in use. */
+export type TitleControls = (musicMuted: boolean, gamepad: GamepadLayout | null, pads: number) => readonly string[];
+let titleControls: TitleControls | null = null;
 /** Replaces the key help on the title screen (two-player mode); null restores the one-player help. */
-export function setTitleControls(lines: ((musicMuted: boolean) => readonly string[]) | null): void {
+export function setTitleControls(lines: TitleControls | null): void {
   titleControls = lines;
 }
 
-function drawTitleControls(musicMuted: boolean): void {
+function drawTitleControls(musicMuted: boolean, gamepad: GamepadLayout | null, pads: number): void {
   if (titleControls) {
-    titleControls(musicMuted).forEach((line, i) => text(line, W / 2, GROUND + 6 + i * 7, '#ccc', 5, 'center'));
+    titleControls(musicMuted, gamepad, pads).forEach((line, i) => text(line, W / 2, GROUND + 6 + i * 7, '#ccc', 5, 'center'));
+    return;
+  }
+  if (gamepad) {
+    text(gamepad.title[0], W / 2, GROUND + 8, '#ccc', 5, 'center');
+    text(`${gamepad.title[1]} (${musicMuted ? 'AV' : 'PÅ'})`, W / 2, GROUND + 18, '#ccc', 5, 'center');
     return;
   }
   drawWithArrows('SPACE/↑ HOPP   ↓ SKLI/NED   ', ' LØP   ESC PAUSE/INTRO', GROUND + 8);
   text(`X SLÅ  C KAST  V FYR   P PAUSE   M MUSIKK (${musicMuted ? 'AV' : 'PÅ'})`, W / 2, GROUND + 18, '#ccc', 5, 'center');
+}
+
+/** Controller status in the free strip above the logo. */
+function drawGamepadStatus(gamepad: TitleGamepad): void {
+  const [line, color] = gamepad.state === 'none' ? ['KONTROLLER: KOBLE TIL OG TRYKK EN KNAPP', '#9a8fc0']
+    : gamepad.state === 'off' ? ['KONTROLLER SLÅTT AV: UGYLDIGE DATA, BYTT NETTLESER', '#ff9900']
+    : [`${gamepad.count > 1 ? `${gamepad.count} KONTROLLERE` : 'KONTROLLER'} TILKOBLET${gamepad.showLayout ? ` - ${gamepad.layout.name.toUpperCase()}` : ''}`, '#2bf0ff'];
+  text(line, W / 2, 2, color, 5, 'center');
 }
 
 /** Centred line with a ←/→ pair between prefix and suffix; the font has no sideways arrows, so ↑ is rotated. */
@@ -307,7 +335,7 @@ function drawWithArrows(prefix: string, suffix: string, y: number): void {
   text(suffix, left + prefixWidth + 2 * arrowWidth + slashWidth + 2 * padding, y, color, size);
 }
 
-export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touch = false): void {
+export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touch = false, gamepad: TitleGamepad | null = null): void {
   drawStartupBackdrop(t, true);
   text('ET AUTOMAT VICTORIA SPILL', W / 2, 82, '#2bf0ff', 6, 'center');
   drawGirl('friend', 130, GROUND, t, { ninja: false, idle: true });
@@ -316,9 +344,15 @@ export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touc
   const promptY = Math.round((80 + 6 + GROUND - 32 - 7) / 2);
   if (loading) text('LASTER SPILL …', W / 2, promptY, '#fff', 6, 'center');
   else if (t % 1.5 < 1) {
-    text(touch ? 'Trykk for å aktivere tekst-til-tale.' : 'Trykk enter for å aktivere tekst-til-tale.', W / 2, promptY, '#fff', 7, 'center');
+    // a controller press does not unlock sound, so ask for a key until the page has had one
+    const prompt = touch ? 'Trykk for å aktivere tekst-til-tale.'
+      : gamepad?.state === 'connected' && gamepad.ready ? 'Trykk A for å aktivere tekst-til-tale.'
+      : 'Trykk enter for å aktivere tekst-til-tale.';
+    text(prompt, W / 2, promptY, '#fff', 7, 'center');
   }
-  drawTitleControls(musicMuted);
+  const connected = gamepad?.state === 'connected';
+  drawTitleControls(musicMuted, connected ? gamepad.layout : null, connected ? gamepad.count : 0);
+  if (gamepad && !touch) drawGamepadStatus(gamepad);
 }
 
 export function drawCelebration(g: Game): void {
