@@ -116,7 +116,7 @@ On the audio-test page A, B and + act as E. The stick needs a firmer push up tha
 
 To debug a controller, open **http://localhost:5173/gamepad-test.html** on the dev server. It shows the raw buttons and axes, how often each one changes (inputs changing by themselves are outlined), and the key events the game would get in the selected mode. **Kopier rapport** copies it all as JSON.
 
-Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen.
+Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen. In fullscreen (keyboard mode, outside the level editor) the page shows only the game, **Intro** (while a run is going) and **Avslutt fullskjerm** in a row right under it; the help text, dev panel, controller note and other buttons are hidden, and the screen (both screens in two-player mode) scales to fill the rest.
 
 The **Testlyd** button next to **Fullskjerm** on the startup screen opens the audio-test page: a framed **E** with **test audio** beneath it, which loops the supplied four-bar “No Limit” melody at 120 BPM using pitched orchestra hits, starting on the first note without the opening rest. The screen flashes on every note. It uses the same unity gain as the unmuted soundtrack, without the gameplay sound-effect attenuation. **stop** ends the test; pressing E also stops it and returns to the startup screen. In dev mode, **E** on the startup screen also opens the page.
 

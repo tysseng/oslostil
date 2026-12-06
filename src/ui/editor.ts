@@ -96,7 +96,7 @@ export class LevelEditor {
       this.tick();
     });
     screen.after(this.entry);
-    this.intro.className = 'editor-entry';
+    this.intro.className = 'editor-entry editor-intro';
     this.intro.textContent = 'Intro';
     this.intro.addEventListener('click', () => {
       game.intro();

@@ -209,7 +209,32 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => game.keyUp(e));
 addEventListener('blur', () => game.pause());
 
+/** Size that lets the screen (two stacked in two-player mode) and the button row under it fill the page. */
+function fullscreenScale(): number {
+  const body = getComputedStyle(document.body);
+  const frame = getComputedStyle(canvas);
+  const frameX = parseFloat(frame.borderLeftWidth) + parseFloat(frame.borderRightWidth);
+  const frameY = parseFloat(frame.borderTopWidth) + parseFloat(frame.borderBottomWidth);
+  const width = document.body.clientWidth - parseFloat(body.paddingLeft) - parseFloat(body.paddingRight) - frameX;
+  const height = document.body.clientHeight - parseFloat(body.paddingTop) - parseFloat(body.paddingBottom);
+  const screens = twoPlayer ? 2 : 1;
+  const buttons = fullscreenButton.offsetHeight;
+  const free = height - screens * (parseFloat(body.rowGap) || 0) - buttons - screens * frameY;
+  return Math.max(1, Math.min(width / W, free / (screens * H)));
+}
+
 function fit(): void {
+  // fullscreen shows only the game, Intro and Avslutt fullskjerm (touch mode and the editor keep their own layout)
+  const fullscreenLayout = !!document.fullscreenElement && !touch.enabled && game.mode !== 'editor';
+  document.body.classList.toggle('fullscreen-layout', fullscreenLayout);
+  if (fullscreenLayout) {
+    const s = fullscreenScale();
+    canvas.width = W * RES;
+    canvas.getContext('2d')!.imageSmoothingEnabled = false;
+    canvas.style.width = W * s + 'px';
+    canvas.style.height = H * s + 'px';
+    return fitted(s);
+  }
   if (touch.enabled && game.mode !== 'editor') {
     // fill the screen; fractional scaling is fine for a phone-sized picture
     const s = Math.min(innerWidth / W, innerHeight * screenShare / H);
@@ -220,8 +245,8 @@ function fit(): void {
     return fitted(s);
   }
   const height = game.mode === 'editor' ? 0.5
-    : twoPlayer ? (dev.enabled ? 0.36 : document.fullscreenElement ? 0.47 : 0.43)
-    : document.fullscreenElement && !dev.enabled ? 0.9 : 0.7;
+    : twoPlayer ? (dev.enabled ? 0.36 : 0.43)
+    : 0.7;
   const s = Math.max(1, Math.floor(Math.min((innerWidth * 0.96) / W, (innerHeight * height) / H)));
   const width = game.mode === 'editor' ? innerWidth : W * s;
   canvas.width = Math.round(width / s * RES);
