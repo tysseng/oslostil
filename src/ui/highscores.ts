@@ -7,7 +7,7 @@ export class Highscores {
   private readonly el = document.createElement('section');
   private readonly entry: HTMLElement;
   private readonly input: HTMLElement;
-  private initials = 'AAA';
+  private initials = 'A__';
   private readonly letters: HTMLElement[];
   private letterIndex = 0;
   private readonly score: HTMLElement;
@@ -90,8 +90,9 @@ export class Highscores {
       e.preventDefault();
       if (!e.repeat && !this.saving) {
         this.tick(performance.now());
-        if (this.returnAt === null) void this.save();
-        else this.finish();
+        if (this.returnAt !== null) this.finish();
+        else if (this.letterIndex < 2) this.selectLetter(this.letterIndex + 1);
+        else void this.save();
       }
     }
     return true;
@@ -105,7 +106,7 @@ export class Highscores {
     this.status.textContent = this.board.runMode === 'global' ? 'LAGRER…' : '';
     let result: SubmitResult;
     try {
-      result = await this.board.submit({ initials: this.initials, score: this.game.s.score });
+      result = await this.board.submit({ initials: this.initials.replace(/_/g, 'A'), score: this.game.s.score });
     } finally {
       this.saving = false;
     }
@@ -127,6 +128,7 @@ export class Highscores {
 
   private selectLetter(index: number): void {
     this.letterIndex = index;
+    if (this.initials[index] === '_') this.initials = this.initials.slice(0, index) + 'A' + this.initials.slice(index + 1);
     this.showLetters();
   }
 
@@ -182,7 +184,7 @@ export class Highscores {
       this.active = true;
       this.returnAt = null;
       this.entryDeadline = now + INITIALS_SECONDS * 1000;
-      this.initials = 'AAA';
+      this.initials = 'A__';
       this.letterIndex = 0;
       this.showLetters();
       this.entry.hidden = false;
