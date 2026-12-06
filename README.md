@@ -99,20 +99,22 @@ Touch mode starts automatically on touch-first devices; **Modus: touch / Modus: 
 
 ### Game controller (Nintendo Switch over USB)
 
-Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port; it works in Chrome, Edge and Firefox. A “Kontroller tilkoblet” note shows in the lower left. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound.
+Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port and use Chrome, Edge or Safari. **Firefox on macOS does not work with the Pro Controller over USB:** it skips the Nintendo handshake, so the controller's timer shows up as buttons that switch on and off by themselves. The game ignores a newly connected pad for one second and switches off any pad whose buttons change by themselves (several at once in repeated frames, or one faster than anyone can press), with a note telling you to change browser. A “Kontroller tilkoblet” note shows in the lower left. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound.
 
 | Button | Playing | Menus, pause, highscore |
 |---|---|---|
-| D-pad / left stick | run, ↑ jump, ↓ slide | ← → ↑ ↓ (initials: cycle letters and slots) |
+| D-pad / left stick | run, ↑ jump, ↓ slide (fast fall in the air) | ← → ↑ ↓ (initials: cycle letters and slots) |
 | B | jump | Enter |
-| Y / L / ZL | hit (X) | – |
+| Y | hit (X) | – |
 | A | throw (C) | Enter |
-| R | throw (C) | – |
+| R | slide (S, so it also works while holding down) | – |
 | X / ZR | fire firecracker (V) | – |
 | + | pause (P) | Enter (P in pause) |
 | − | music on/off (M) | music on/off |
 
 On the audio-test page A, B and + act as E. The stick needs a firmer push up than sideways, so running does not jump by accident. Like the touch controls, the controller sends the same key events as the keyboard (`src/ui/gamepad-controls.ts`). Pads the browser does not map to the standard layout are read in the Switch HID order (Y, B, A, X …) with the D-pad as a hat switch.
+
+To debug a controller, open **http://localhost:5173/gamepad-test.html** on the dev server. It shows the raw buttons and axes, how often each one changes (inputs changing by themselves are outlined), and the key events the game would get in the selected mode. **Kopier rapport** copies it all as JSON.
 
 Use **Fullskjerm** to enter fullscreen and **Avslutt fullskjerm** or Esc to leave it. Esc exits fullscreen before it acts as a game control. The button is disabled if the browser does not support fullscreen.
 

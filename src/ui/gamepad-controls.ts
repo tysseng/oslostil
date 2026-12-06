@@ -5,7 +5,7 @@ import './gamepad-controls.css';
 
 const KEY_NAMES: Record<string, string> = {
   ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight',
-  Space: ' ', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyP: 'p', KeyE: 'e', KeyM: 'm', Enter: 'Enter',
+  Space: ' ', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyS: 's', KeyP: 'p', KeyE: 'e', KeyM: 'm', Enter: 'Enter',
 };
 
 type Button = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'zl' | 'zr' | 'minus' | 'plus' | 'up' | 'down' | 'left' | 'right';
@@ -20,12 +20,35 @@ const GENERIC: Partial<Record<Button, number>> = {
 };
 const HAT_AXIS = 9;
 
-/** Keys sent while playing. */
+/**
+ * Keys sent while playing. R slides with ↓; a button pressed while its key is already down (R while the stick
+ * holds down, ZR while X is held) sends a fresh keyup + keydown, so it acts again.
+ */
 const PLAY: Partial<Record<Button, string>> = {
-  b: 'Space', a: 'KeyC', y: 'KeyX', x: 'KeyV', r: 'KeyC', zr: 'KeyV', l: 'KeyX', zl: 'KeyX', plus: 'KeyP', minus: 'KeyM',
+  b: 'Space', y: 'KeyX', a: 'KeyC', x: 'KeyV', zr: 'KeyV', r: 'ArrowDown', plus: 'KeyP', minus: 'KeyM',
 };
 const MENU_BUTTONS: Button[] = ['a', 'b', 'plus'];
 const DIRECTIONS: [Button, string][] = [['up', 'ArrowUp'], ['down', 'ArrowDown'], ['left', 'ArrowLeft'], ['right', 'ArrowRight']];
+/** input sources that hold a direction; they never re-trigger a key that is already down */
+const DIRECTION_SOURCES = new Set(['up', 'down', 'left', 'right', 'stick-x', 'stick-y']);
+
+/**
+ * Garbage detection: a new pad is ignored for `settleMs`; it is switched off if `bursts` frames within 2 s each
+ * flip `burstButtons` or more buttons at once, or a single button flips more than `togglesPerSecond` times in 1 s.
+ */
+const GARBAGE = { settleMs: 1000, burstButtons: 3, bursts: 3, togglesPerSecond: 30 };
+
+interface Watch {
+  id: string;
+  /** when the pad was first seen */
+  seen: number;
+  prev: boolean[];
+  /** times of frames where several buttons changed at once */
+  bursts: number[];
+  /** per button: times it changed in the last second */
+  toggles: number[][];
+  bad: boolean;
+}
 
 /** Stick deflection that presses an arrow key, and the lower one that lets go of it again. */
 const STICK = { press: 0.5, pressUp: 0.65, release: 0.3 };
@@ -43,7 +66,12 @@ export class GamepadControls {
   private readonly held = new Map<string, string>();
   private names = '';
   private wasActive = false;
+  private readonly watch = new Map<number, Watch>();
 
+  /** True while a controller is plugged in that has not been switched off for sending garbage. */
+  get connected(): boolean {
+    return this.pads().some((p) => !this.watch.get(p.index)?.bad);
+  }
   constructor(private readonly host: GamepadHost) {
     this.status.className = 'gamepad-status';
     this.status.setAttribute('role', 'status');
@@ -55,8 +83,9 @@ export class GamepadControls {
   }
 
   /** Reads the controllers and sends key events for what changed. Call once per frame. */
-  tick(): void {
-    const pads = this.pads();
+  tick(now = performance.now()): void {
+    const pads = this.pads().filter((pad) => this.trusted(pad, now));
+    for (const index of this.watch.keys()) if (!this.pads().some((p) => p.index === index)) this.watch.delete(index);
     if (this.wasActive !== (navigator.userActivation?.hasBeenActive ?? true)) this.showStatus();
     if (!pads.length || document.hidden || this.host.mode() === 'editor') return this.releaseAll();
 
@@ -87,6 +116,41 @@ export class GamepadControls {
     this.apply(next);
   }
 
+  /**
+   * Some browser/controller combinations deliver garbage: Firefox on macOS reads the Switch Pro Controller's
+   * USB reports without the Nintendo handshake, so its timer byte shows up as buttons that count in binary.
+   * A new pad is only used after it has settled, and a pad that flips several buttons in the same frame
+   * repeatedly, or one button faster than anyone can press, is ignored until it is reconnected.
+   */
+  private trusted(pad: Gamepad, now: number): boolean {
+    const pressed = pad.buttons.map((b) => b.pressed);
+    let w = this.watch.get(pad.index);
+    if (!w || w.id !== pad.id) {
+      this.watch.set(pad.index, { id: pad.id, seen: now, prev: pressed, bursts: [], toggles: [], bad: false });
+      return false;
+    }
+    if (w.bad) return false;
+    let changed = 0;
+    pressed.forEach((p, i) => {
+      if (p === w.prev[i]) return;
+      changed++;
+      const t = (w.toggles[i] ??= []);
+      t.push(now);
+      while (now - t[0] > 1000) t.shift();
+      if (t.length > GARBAGE.togglesPerSecond) w.bad = true;
+    });
+    w.prev = pressed;
+    if (changed >= GARBAGE.burstButtons) w.bursts.push(now);
+    while (w.bursts.length && now - w.bursts[0] > 2000) w.bursts.shift();
+    if (w.bursts.length >= GARBAGE.bursts) w.bad = true;
+    if (w.bad) {
+      console.warn(`Ignoring controller «${pad.id}»: it reports buttons changing by themselves`);
+      this.showStatus();
+      return false;
+    }
+    return now - w.seen >= GARBAGE.settleMs;
+  }
+
   private menuKey(button: Button): string | undefined {
     if (button === 'minus') return 'KeyM';
     if (!MENU_BUTTONS.includes(button)) return undefined;
@@ -104,19 +168,14 @@ export class GamepadControls {
   }
 
   private apply(next: Map<string, string>): void {
-    const down = (map: Map<string, string>, code: string): boolean => [...map.values()].includes(code);
-    const before = new Map(this.held);
-    for (const [source, code] of before) {
-      if (next.get(source) === code) continue;
-      this.held.delete(source);
-      if (!down(this.held, code) && !down(next, code)) this.send('keyup', code);
-    }
-    for (const [source, code] of next) {
-      if (this.held.get(source) === code) continue;
-      const already = down(this.held, code);
-      this.held.set(source, code);
-      if (!already) this.send('keydown', code);
-    }
+    const before = new Set(this.held.values());
+    const after = new Set(next.values());
+    // a button newly pressed onto a key that stays down re-triggers it
+    const again = new Set([...next].filter(([source, code]) => !DIRECTION_SOURCES.has(source) && this.held.get(source) !== code && before.has(code)).map(([, code]) => code));
+    this.held.clear();
+    for (const [source, code] of next) this.held.set(source, code);
+    for (const code of before) if (!after.has(code) || again.has(code)) this.send('keyup', code);
+    for (const code of after) if (!before.has(code) || again.has(code)) this.send('keydown', code);
   }
 
   private releaseAll(): void {
@@ -139,6 +198,13 @@ export class GamepadControls {
     this.wasActive = navigator.userActivation?.hasBeenActive ?? true;
     this.names = pads.map((p) => p.id).join(', ');
     if (!pads.length) { this.status.textContent = ''; return; }
+    this.status.title = this.names;
+    if (pads.every((p) => this.watch.get(p.index)?.bad)) {
+      this.status.textContent = /Firefox\//.test(navigator.userAgent)
+        ? 'Kontrolleren sender ugyldige data og er slått av. Firefox leser ikke Switch Pro Controller riktig over USB – bruk Chrome, Edge eller Safari.'
+        : 'Kontrolleren sender ugyldige data og er slått av. Prøv en annen nettleser, eller koble den til på nytt.';
+      return;
+    }
     // browsers do not count controller buttons as a user gesture, and sound can only start after one
     this.status.textContent = this.wasActive ? 'Kontroller tilkoblet' : 'Kontroller tilkoblet – klikk på bildet eller trykk en tast én gang for å slå på lyden';
     this.status.title = this.names;

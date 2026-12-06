@@ -206,7 +206,7 @@ let fittedEditor = false;
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  gamepad.tick();
+  gamepad.tick(now);
   game.tickWin(now, dt);
   highscores.tick(now);
   if (game.mode === 'play') game.update(audio.time(), dt);

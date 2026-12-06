@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oslostil – kontrollertest</title>
+</head>
+<body>
+<h1>Kontrollertest</h1>
+<p>Koble til kontrolleren og trykk en knapp (nettleseren viser den først etter et trykk). Ikke rør den en stund for å se om noe «flimrer» av seg selv, så trykk hver knapp én gang.</p>
+<div class="bar">
+  <label>Spillmodus for tastoversettelse
+    <select id="mode"><option>play</option><option>title</option><option>pause</option><option>highscore</option></select>
+  </label>
+  <button id="reset" type="button">Nullstill tellere</button>
+  <button id="copy" type="button">Kopier rapport</button>
+  <span id="copied" role="status"></span>
+</div>
+<p id="env"></p>
+<div id="pads"></div>
+<h2>Taster spillet ville fått <span id="rate"></span></h2>
+<ol id="keys" reversed></ol>
+<h2>Hendelser</h2>
+<ol id="events" reversed></ol>
+<script type="module" src="/src/gamepad-test.ts"></script>
+</body>
+</html>
