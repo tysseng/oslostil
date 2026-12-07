@@ -1,9 +1,3 @@
-Test med to nintendo-controllers
-
-Fikse navigasjon med gamepad
-
-Fikse for firefox
-
 Fikse touch for automat
 
 
@@ -13,3 +7,9 @@ Bankterminal-pip
 More plingy sounds
 
 A list of what gives what points, a graphic screen
+
+a b d d@
+
+https://tysseng.github.io/oslostil
+
+Hei! Trykket tekst-til-tale på skjermen allerede? Da duger tålmodighet. Ydmykt sagt: Spam eller nervøse gjentatte berøringer gir ikke tale hurtigere – utløser bare belastning i operativsystemet. Da oppstår stopp, lyden opphører, systemet tygger irriterende lenge.

@@ -23,6 +23,14 @@ export const AUDIO_TEST_NOTES: readonly (readonly [number, number])[] = [
 ];
 export const AUDIO_TEST_LENGTH = 16 * AUDIO_TEST_BEAT;
 
+/** Master volume from ?volume=0–100 (percent of the default level), as a gain from 0 to 1; 1 when absent or invalid. */
+export function volumeFromUrl(search = globalThis.location?.search ?? ''): number {
+  const value = new URLSearchParams(search).get('volume');
+  if (value === null || value.trim() === '') return 1;
+  const percent = Number(value.trim().replace(/%$/, ''));
+  return Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) / 100 : 1;
+}
+
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   /** everything goes through this */
@@ -45,6 +53,8 @@ export class AudioEngine {
   musicMuted = __DEV_MODE_DEFAULT__;
   /** user-adjustable audio/visual offset, seconds */
   syncOffset = 0;
+  /** master gain, set once from ?volume */
+  readonly volume = volumeFromUrl();
 
   constructor() {
     try { this.syncOffset = Number(localStorage.getItem(SYNC_KEY)) || 0; } catch { /* storage blocked */ }
@@ -54,6 +64,7 @@ export class AudioEngine {
     if (!this.ctx) {
       this.ctx = new AudioContext();
       this.gain = this.ctx.createGain();
+      this.gain.gain.value = this.volume;
       this.gain.connect(this.ctx.destination);
       this.music = this.ctx.createGain();
       this.music.gain.value = this.musicMuted ? 0 : 1;
