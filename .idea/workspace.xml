@@ -7,12 +7,11 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Better fullscreen">
-      <change afterPath="$PROJECT_DIR$/tests/volume-param.test.mjs" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Active volume control">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,23 +28,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000712562098" />
-      <entry key="MS500" value="1.1848274407159365" />
-      <entry key="S2" value="7.273197422483691" />
-      <entry key="S5" value="21.03447234228627" />
-      <entry key="S10" value="34.98532880576536" />
-      <entry key="S30" value="52.17522485055365" />
-      <entry key="S60" value="58.136439134146435" />
-      <entry key="M2" value="61.44616412399175" />
-      <entry key="M5" value="63.54789150254445" />
-      <entry key="M10" value="64.2687390702506" />
-      <entry key="M15" value="64.51132729485263" />
-      <entry key="M30" value="64.75507888545962" />
-      <entry key="H1" value="64.8819259390074" />
-      <entry key="H2" value="67.01549761410001" />
-      <entry key="H4" value="125.40299464271189" />
-      <entry key="D1" value="2250.316920492888" />
-      <entry key="W1" value="5874.552533451216" />
+      <entry key="MS100" value="1.3395680063020527" />
+      <entry key="MS500" value="3.951486145494103" />
+      <entry key="S2" value="12.417689356626564" />
+      <entry key="S5" value="20.640598912163902" />
+      <entry key="S10" value="26.231922949843355" />
+      <entry key="S30" value="32.02915403337528" />
+      <entry key="S60" value="33.922557437853975" />
+      <entry key="M2" value="36.09863553042881" />
+      <entry key="M5" value="48.62985769783534" />
+      <entry key="M10" value="64.92487706312964" />
+      <entry key="M15" value="73.93157992179432" />
+      <entry key="M30" value="85.67682296192645" />
+      <entry key="H1" value="92.83345097467217" />
+      <entry key="H2" value="98.72325564593568" />
+      <entry key="H4" value="157.32926016166192" />
+      <entry key="D1" value="2273.99195542382" />
+      <entry key="W1" value="5905.945655766032" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -59,31 +58,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="1.2010163687135223E-169" />
-      <entry key="H1" value="3.4655683065171487E-85" />
-      <entry key="H2" value="5.8869077676794864E-43" />
-      <entry key="H4" value="7.672618697471909E-22" />
-      <entry key="D1" value="3.0256865587907265E-4" />
-      <entry key="W1" value="0.31423934602467835" />
+      <entry key="M30" value="9.227316425821336E-170" />
+      <entry key="H1" value="3.037649819485788E-85" />
+      <entry key="H2" value="5.511487838583352E-43" />
+      <entry key="H4" value="7.423939546213606E-22" />
+      <entry key="D1" value="3.009116978417721E-4" />
+      <entry key="W1" value="0.31399292846821686" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9659363971074489" />
-      <entry key="MS500" value="1.17654265552791" />
-      <entry key="S2" value="7.259757881604969" />
-      <entry key="S5" value="21.018130060000136" />
-      <entry key="S10" value="34.971180836078666" />
-      <entry key="S30" value="52.167936320806696" />
-      <entry key="S60" value="58.132338042236405" />
-      <entry key="M2" value="61.44398578578783" />
-      <entry key="M5" value="63.54698757340077" />
-      <entry key="M10" value="64.26828150467395" />
-      <entry key="M15" value="64.51102099365932" />
-      <entry key="M30" value="64.7549251028925" />
-      <entry key="H1" value="64.88184888520192" />
-      <entry key="H2" value="67.01545808531925" />
-      <entry key="H4" value="125.40294984219804" />
-      <entry key="D1" value="2250.316717159163" />
-      <entry key="W1" value="5874.866278345884" />
+      <entry key="MS100" value="1.309704850835324" />
+      <entry key="MS500" value="3.9313555860969487" />
+      <entry key="S2" value="12.40073600503807" />
+      <entry key="S5" value="20.62543608869784" />
+      <entry key="S10" value="26.21889470919625" />
+      <entry key="S30" value="32.02219734216367" />
+      <entry key="S60" value="33.91859144114319" />
+      <entry key="M2" value="36.096473694888275" />
+      <entry key="M5" value="48.628788383882046" />
+      <entry key="M10" value="64.92422175076902" />
+      <entry key="M15" value="73.93109921224983" />
+      <entry key="M30" value="85.67655416830856" />
+      <entry key="H1" value="92.83330794029975" />
+      <entry key="H2" value="98.7231808471359" />
+      <entry key="H4" value="157.32919790690946" />
+      <entry key="D1" value="2273.9917500510583" />
+      <entry key="W1" value="5906.259154180474" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -169,7 +168,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Buggo fixos" />
     <MESSAGE value="pixel old &#10;subway" />
     <MESSAGE value="Fixed staircase" />
     <MESSAGE value="firecracker, lighthouse, trafikanten, tavla" />
@@ -194,6 +192,7 @@
     <MESSAGE value="Added dual controllers, added two key mappings" />
     <MESSAGE value="Better way of entering highscore" />
     <MESSAGE value="Better fullscreen" />
-    <option name="LAST_COMMIT_MESSAGE" value="Better fullscreen" />
+    <MESSAGE value="Active volume control" />
+    <option name="LAST_COMMIT_MESSAGE" value="Active volume control" />
   </component>
 </project>

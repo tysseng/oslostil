@@ -57,11 +57,3 @@
 .touch-action[hidden] { display: none; }
 .touch-menu .touch-buttons, .touch-menu .touch-stick { display: none; }
 .touch-menu .touch-action { top: auto; bottom: max(18px, env(safe-area-inset-bottom, 0px)); font-size: 12px; padding: 12px 18px; }
-
-.rotate-hint { display: none; }
-@media (orientation: portrait) {
-  .touch-mode .rotate-hint {
-    display: block; position: fixed; top: calc(max(6px, env(safe-area-inset-top, 0px)) + 48px); left: 0; right: 0; z-index: 9; text-align: center;
-    font-size: 9px; line-height: 1.8; color: var(--cyan); pointer-events: none;
-  }
-}
