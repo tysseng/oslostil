@@ -41,6 +41,8 @@ This typechecks and writes two self-contained single files, with the JS, CSS and
 | `dist/dev/index.html` | on |
 | `dist/release/index.html` | off |
 
+Next to each `index.html` the build copies `public/`: the web app manifest and home-screen icons (regenerate the icons with `python3 tools/logo/app_icons.py`). The game runs without them; they only matter when it is added to a home screen.
+
 You can also build just one with `pnpm build:dev` or `pnpm build:release`. `pnpm preview` serves the release build.
 
 ## Play online (GitHub Pages)
@@ -49,7 +51,7 @@ The game is published at **https://tysseng.github.io/oslostil/** (the dev build,
 
 - `.github/workflows/pages.yml` builds both single-file builds and deploys them on every push to `main` (or by hand: Actions → «Deploy to GitHub Pages» → Run workflow).
 - One-time setup: in the repo on GitHub, **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pages needs a public repo on a free plan.
-- Everything (code, sprites, the song) is inlined in one `index.html`, so no base path or asset setup is needed. Only the Press Start 2P font is loaded from Google Fonts.
+- Everything (code, sprites, the song) is inlined in one `index.html`, so no base path or asset setup is needed. The manifest and icons from `public/` sit next to it and are linked with relative paths. Only the Press Start 2P font is loaded from Google Fonts.
 
 ## Highscore server
 
@@ -93,11 +95,15 @@ Dev games start with 100 tickets and 100 firecrackers, including after a positio
 | 3 / 4 | nudge the audio/visual sync -/+50 ms, saved in the browser (dev builds only) |
 | 5 | toggle clean pause without dimming or pause text; keeps subtitles visible (dev builds only) |
 
-Add `?volume=0`–`100` to the URL to set the overall volume (soundtrack, sound effects and the audio test) as a percentage of the normal level, e.g. `?volume=40`. Without it, or with an invalid value, the volume is 100. Values outside 0–100 are clamped.
+Add `?volume=0`–`100` to the URL to set the overall volume (soundtrack, sound effects and the audio test) as a percentage of the normal level, e.g. `?volume=40`. Without it, or with an invalid value, the volume is 100. Values outside 0–100 are clamped. When the URL sets it, the intro screen shows the level (e.g. “VOLUM 40%”) on the right, also in touch mode.
 
 ### Touch mode (phones and tablets)
 
-Mobile mode starts automatically on touch-first devices; the **Modus** button cycles through **tastatur** (keyboard), **mobil** and **touch**, and the choice is saved in the browser (`?input=keyboard|mobile|touch` forces one). In mobile and touch mode the picture fills the screen, the first tap enters fullscreen (and locks landscape where supported). The two on-screen layouts:
+Mobile mode starts automatically on touch-first devices; the **Modus** button cycles through **tastatur** (keyboard), **mobil** and **touch**, and the choice is saved in the browser (`?input=keyboard|mobile|touch` forces one). In mobile and touch mode the picture fills the part of the screen the browser leaves visible, and the first tap enters fullscreen (and locks landscape where supported).
+
+Browsers on iPhone cannot go fullscreen, so their tabs and address bar stay on screen. There, the first page opens a dialog with two choices: **Legg til på Hjem-skjerm for fullskjerm** (add to home screen) shows the steps, and **Spill i nettleseren** (play in the browser) closes it for the rest of the browser session. Started from the home-screen icon, the game opens without browser bars and the dialog does not appear (`src/ui/home-screen-hint.ts`). On Android, "Add to home screen" / "Install app" opens it in fullscreen landscape.
+
+The two on-screen layouts:
 
 - **mobil**: the left thumb has a row of three buttons: **SLÅ** (X), **KAST** (C) and **FYR** (V). The right thumb has a floating joystick: put the thumb anywhere in the lower right and the stick centres there, then left/right runs, up jumps and down slides. Pulling back a little from the furthest point lets go of that direction and re-centres it, so a short flick reverses or double-jumps without returning to the middle.
 - **touch**: the left thumb has the three buttons in a triangle, **FYR** on top, **SLÅ** bottom left and **KAST** bottom right. The right thumb has four arrow keys laid out like a keyboard, ▲ on top and ◀ ▼ ▶ below; the thumb can slide from key to key without lifting.
@@ -202,9 +208,12 @@ server/                    score server (Cloud Run + Firestore), its own package
 src/ui/touch-controls.ts   mobile/touch modes: buttons, joystick, arrow keys, start/pause and input-mode toggle
 src/ui/gamepad-controls.ts game controller (Switch Pro Controller over USB) polled per frame into key events
 src/ui/gamepad-mapping.ts  controller mapping page (button -> action), saved in localStorage
+src/ui/home-screen-hint.ts first-page dialog on iPhone: add to home screen for fullscreen, or play in the browser
+public/                    web app manifest and home-screen icons, copied next to index.html by the build
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)
 tools/sprites/girls.py     generator for the girls' sprite sheets
+tools/logo/app_icons.py    generator for the home-screen icons in public/
 tools/timing/              Whisper-based measurement of when each lyric line is sung
 ```
 

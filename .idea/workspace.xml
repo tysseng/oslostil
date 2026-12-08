@@ -7,8 +7,13 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Updated landing page">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Slight text tweak">
+      <change beforePath="$PROJECT_DIR$/.github/workflows/pages.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/pages.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,23 +30,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.7731235380638113" />
-      <entry key="MS500" value="4.525681057490508" />
-      <entry key="S2" value="15.012348863589887" />
-      <entry key="S5" value="30.638466851694687" />
-      <entry key="S10" value="41.73346295050289" />
-      <entry key="S30" value="52.35420700944245" />
-      <entry key="S60" value="55.54968377047294" />
-      <entry key="M2" value="57.243259123426654" />
-      <entry key="M5" value="60.92478051055695" />
-      <entry key="M10" value="98.03176926368434" />
-      <entry key="M15" value="165.26871839853592" />
-      <entry key="M30" value="371.70886086707554" />
-      <entry key="H1" value="617.1169707489058" />
-      <entry key="H2" value="825.8219192789086" />
-      <entry key="H4" value="1011.8668720485794" />
-      <entry key="D1" value="2436.012687719238" />
-      <entry key="W1" value="6921.637636575609" />
+      <entry key="MS100" value="1.0096461724270769" />
+      <entry key="MS500" value="1.642421796331122" />
+      <entry key="S2" value="3.407926796631477" />
+      <entry key="S5" value="6.103677859071743" />
+      <entry key="S10" value="16.98353136910366" />
+      <entry key="S30" value="62.10076128910989" />
+      <entry key="S60" value="102.10721167494415" />
+      <entry key="M2" value="145.94459756650375" />
+      <entry key="M5" value="197.67807939597222" />
+      <entry key="M10" value="240.5688929780246" />
+      <entry key="M15" value="289.0411375483987" />
+      <entry key="M30" value="464.321459109113" />
+      <entry key="H1" value="724.8350931476052" />
+      <entry key="H2" value="975.3059608410409" />
+      <entry key="H4" value="1198.009342994922" />
+      <entry key="D1" value="2658.8907255663544" />
+      <entry key="W1" value="7159.4569858636905" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -55,31 +60,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="3.042796709315012E-188" />
-      <entry key="H1" value="1.7443614044444182E-94" />
-      <entry key="H2" value="1.3207427472615551E-47" />
-      <entry key="H4" value="3.6342024534436444E-24" />
-      <entry key="D1" value="1.2399424243400895E-4" />
-      <entry key="W1" value="0.2766396986171099" />
+      <entry key="M30" value="1.8586049717424835E-188" />
+      <entry key="H1" value="1.3633066315919812E-94" />
+      <entry key="H2" value="1.1676072248798615E-47" />
+      <entry key="H4" value="3.417026814176159E-24" />
+      <entry key="D1" value="1.2272736159232007E-4" />
+      <entry key="W1" value="0.27623413375307104" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.7176551013635222" />
-      <entry key="MS500" value="4.495334842984632" />
-      <entry key="S2" value="14.987916268455992" />
-      <entry key="S5" value="30.618358252187097" />
-      <entry key="S10" value="41.71972220637888" />
-      <entry key="S30" value="52.34845030628558" />
-      <entry key="S60" value="55.54662850472191" />
-      <entry key="M2" value="57.24168458759982" />
-      <entry key="M5" value="60.92410839632538" />
-      <entry key="M10" value="98.03124330090706" />
-      <entry key="M15" value="165.26815058065995" />
-      <entry key="M30" value="371.7082536661281" />
-      <entry key="H1" value="617.116477692465" />
-      <entry key="H2" value="825.8215913934142" />
-      <entry key="H4" value="1011.8666698091854" />
-      <entry key="D1" value="2436.012552063202" />
-      <entry key="W1" value="6921.913832186441" />
+      <entry key="MS100" value="0.9957455735902697" />
+      <entry key="MS500" value="1.6371787354219107" />
+      <entry key="S2" value="3.404445495997984" />
+      <entry key="S5" value="6.100728094294641" />
+      <entry key="S10" value="16.978680869046237" />
+      <entry key="S30" value="62.092436430749665" />
+      <entry key="S60" value="102.09876060078764" />
+      <entry key="M2" value="145.93792699382297" />
+      <entry key="M5" value="197.67425919053724" />
+      <entry key="M10" value="240.56658865289708" />
+      <entry key="M15" value="289.0393912398359" />
+      <entry key="M30" value="464.32027769504606" />
+      <entry key="H1" value="724.8342908164697" />
+      <entry key="H2" value="975.3054594285569" />
+      <entry key="H4" value="1198.0090462897865" />
+      <entry key="D1" value="2658.890573428174" />
+      <entry key="W1" value="7159.732774005407" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -167,8 +172,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Better valka" />
-    <MESSAGE value="Almost finished placing assets" />
     <MESSAGE value="Improved boss scoring" />
     <MESSAGE value="Level and scoring pretty good" />
     <MESSAGE value="Tiny text change" />
@@ -192,6 +195,8 @@
     <MESSAGE value="Added configurable game controller mapping" />
     <MESSAGE value="Added qr landing page for fagdag" />
     <MESSAGE value="Updated landing page" />
-    <option name="LAST_COMMIT_MESSAGE" value="Updated landing page" />
+    <MESSAGE value="Added printable posters" />
+    <MESSAGE value="Slight text tweak" />
+    <option name="LAST_COMMIT_MESSAGE" value="Slight text tweak" />
   </component>
 </project>

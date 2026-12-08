@@ -37,8 +37,8 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p site/dev
-          cp dist/release/index.html site/index.html
-          cp dist/dev/index.html site/dev/index.html
+          cp -r dist/release/. site/
+          cp -r dist/dev/. site/dev/
           cp -r qrlanding site/qrlanding
           touch site/.nojekyll
       - uses: actions/configure-pages@v5

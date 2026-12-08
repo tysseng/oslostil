@@ -17,6 +17,7 @@ import { TwoPlayer, twoPlayerRequested } from './two-player';
 import { GamepadControls } from './ui/gamepad-controls';
 import { gamepadLayout } from './gamepad-layouts';
 import { GamepadMappingPage } from './ui/gamepad-mapping';
+import { HomeScreenHint } from './ui/home-screen-hint';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -91,7 +92,7 @@ function keyTarget(): HTMLElement {
 }
 const gamepad = new GamepadControls({
   mode: () => game.mode, frontPage: () => frontPage.active, keyTarget, players: () => (twoPlayer ? 2 : 1),
-  suspended: () => gamepadMapping.open,
+  suspended: () => gamepadMapping.open || homeScreenHint.open,
 });
 const gamepadNoteKeys = document.querySelector<HTMLElement>('.gamepad-note-keys')!;
 const gamepadMappingButton = document.querySelector<HTMLButtonElement>('.gamepad-mapping-open')!;
@@ -134,6 +135,8 @@ const touch = new TouchControls({
   onModeChange: () => fit(),
 }, canvas);
 fullscreenButton.before(touch.toggle);
+const homeScreenHint = new HomeScreenHint();
+homeScreenHint.dialog.addEventListener('close', () => canvas.focus());
 fullscreenButton.disabled = !document.fullscreenEnabled;
 if (fullscreenButton.disabled) fullscreenButton.title = 'Fullskjerm er ikke tilgjengelig i denne nettleseren.';
 fullscreenButton.addEventListener('click', async () => {
@@ -156,7 +159,7 @@ if (__DEV_MODE_DEFAULT__) {
 }
 
 addEventListener('keydown', (e) => {
-  if (gamepadMapping.open) return;
+  if (gamepadMapping.open || homeScreenHint.open) return;
   if (frontPage.active) {
     frontPage.keyDown(e);
     if (!frontPage.active) {
@@ -214,6 +217,25 @@ function fullscreenScale(): number {
   return Math.max(1, Math.min(width / W, free / (screens * H)));
 }
 
+function typing(): boolean {
+  const el = document.activeElement;
+  return el instanceof HTMLElement && (el.isContentEditable || !!el.closest('input, textarea'));
+}
+let visible = { width: innerWidth, height: innerHeight };
+/**
+ * The page area the browser actually shows. Its bars and tabs can cover part of the window, so use the visual
+ * viewport where there is one. The size is frozen while a text field has focus, so an on-screen keyboard does
+ * not shrink the game.
+ */
+function visibleArea(): { width: number; height: number } {
+  if (!typing()) {
+    const vv = window.visualViewport;
+    visible = { width: vv ? vv.width * vv.scale : innerWidth, height: vv ? vv.height * vv.scale : innerHeight };
+  }
+  document.documentElement.style.setProperty('--visible-height', `${visible.height}px`);
+  return visible;
+}
+
 function fit(): void {
   // fullscreen shows only the game, Intro and Avslutt fullskjerm (touch mode and the editor keep their own layout)
   const fullscreenLayout = !!document.fullscreenElement && !touch.enabled && game.mode !== 'editor';
@@ -227,8 +249,9 @@ function fit(): void {
     return fitted(s);
   }
   if (touch.enabled && game.mode !== 'editor') {
-    // fill the screen; fractional scaling is fine for a phone-sized picture
-    const s = Math.min(innerWidth / W, innerHeight * screenShare / H);
+    // fill the part of the screen the browser's tabs and bars leave visible; fractional scaling is fine here
+    const { width, height } = visibleArea();
+    const s = Math.min(width / W, height * screenShare / H);
     canvas.width = W * RES;
     canvas.getContext('2d')!.imageSmoothingEnabled = false;
     canvas.style.width = W * s + 'px';
@@ -257,6 +280,9 @@ function fitted(s: number): void {
   }
 }
 addEventListener('resize', fit);
+window.visualViewport?.addEventListener('resize', fit);
+// iOS can leave the page scrolled after a rotation or keyboard, which pushes the game under the tab bar
+window.visualViewport?.addEventListener('scroll', () => { if (touch.enabled && scrollY && !typing()) scrollTo(0, 0); });
 document.addEventListener('fullscreenchange', () => {
   const active = !!document.fullscreenElement;
   fullscreenButton.textContent = active ? 'Avslutt fullskjerm' : 'Fullskjerm';
@@ -296,6 +322,7 @@ function frame(now: number): void {
   dev.tick();
   editor.tick();
   touch.tick();
+  homeScreenHint.tick(touch.enabled && !frontPage.active && (game.mode === 'loading' || game.mode === 'title'));
   audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
   gamepadMappingButton.hidden = game.mode !== 'title' || frontPage.active;
   gamepadMapping.tick();

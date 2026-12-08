@@ -82,3 +82,7 @@
 .touch-arrow[data-code="ArrowDown"] { grid-area: down; }
 .touch-arrow[data-code="ArrowRight"] { grid-area: right; }
 .touch-arrow.pressed { background: #2bf0ff66; transform: scale(.94); }
+
+/* only the area the browser leaves visible (its tabs and bars can cover part of the window) */
+body.touch-mode { height: var(--visible-height, 100dvh); }
+.touch-mode .touch-controls { bottom: auto; height: var(--visible-height, 100dvh); }
