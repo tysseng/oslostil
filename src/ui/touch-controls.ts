@@ -3,6 +3,7 @@
 import './touch-controls.css';
 
 const STORAGE_KEY = 'oslostil-input-mode';
+const SWAP_KEY = 'oslostil-touch-swapped';
 const KEY_NAMES: Record<string, string> = {
   ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight',
   KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyP: 'p', KeyE: 'e', Enter: 'Enter',
@@ -105,6 +106,9 @@ export class TouchControls {
   /** arrow key under each pointer on the arrow pad; a thumb can slide from key to key */
   private readonly arrowPointers = new Map<number, string>();
   private arrowHeld = new Set<string>();
+  /** buttons on the right and stick / arrow keys on the left */
+  private swapped = false;
+  private readonly swap = document.createElement('button');
 
   constructor(private readonly host: TouchHost, private readonly canvas: HTMLCanvasElement) {
     let stored: string | null = null;
@@ -164,7 +168,14 @@ export class TouchControls {
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
       this.arrows.addEventListener(type, (e) => this.arrowEnd(e.pointerId));
     }
-    this.el.append(buttons, this.stick, this.arrows, this.action);
+    this.swap.type = 'button';
+    this.swap.className = 'touch-swap';
+    this.swap.textContent = 'Bytt side';
+    this.swap.addEventListener('pointerdown', (e) => e.preventDefault());
+    this.swap.addEventListener('click', () => this.setSwapped(!this.swapped));
+    try { this.swapped = localStorage.getItem(SWAP_KEY) === '1'; } catch { /* storage blocked */ }
+    this.el.append(buttons, this.stick, this.arrows, this.action, this.swap);
+    this.setSwapped(this.swapped, false);
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
     // no double-tap or pinch zoom while playing (iOS ignores user-scalable=no)
     document.addEventListener('dblclick', (e) => { if (this.enabled) e.preventDefault(); }, { passive: false });
@@ -200,6 +211,16 @@ export class TouchControls {
     try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* not persisted */ }
     this.apply();
     if (this.enabled) this.host.enterFullscreen();
+  }
+
+  /** Puts the action buttons on the right and the stick / arrow keys on the left, or back. */
+  setSwapped(swapped: boolean, persist = true): void {
+    this.releaseAll();
+    this.swapped = swapped;
+    this.el.classList.toggle('touch-swapped', swapped);
+    this.swap.setAttribute('aria-pressed', String(swapped));
+    this.stick.setAttribute('aria-label', `Styrespak: løp, hopp og skli. Sett tommelen hvor som helst på ${swapped ? 'venstre' : 'høyre'} side.`);
+    if (persist) try { localStorage.setItem(SWAP_KEY, swapped ? '1' : '0'); } catch { /* not persisted */ }
   }
 
   private mode(): InputMode { return this.enabled ? this.layout : 'keyboard'; }

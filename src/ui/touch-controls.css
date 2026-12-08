@@ -1,6 +1,8 @@
 /* Touch mode: the canvas fills the screen and the controls float over it. */
 :root { touch-action: manipulation; }
 .touch-mode { padding: 0; gap: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+/* the editor buttons below the game overflow a screen-filling canvas; plain centring would push the HUD off the top */
+body.touch-mode { justify-content: safe center; }
 .touch-mode #game { border: 0; box-shadow: none; outline: none; }
 .touch-mode .note { display: none; }
 .touch-mode .corner-buttons, .touch-mode .input-mode-toggle { top: max(6px, env(safe-area-inset-top, 0px)); bottom: auto; }
@@ -67,6 +69,28 @@
 .touch-controls[data-layout="touch"] .touch-button[data-code="KeyX"] { grid-area: slaa; justify-self: start; }
 .touch-controls[data-layout="touch"] .touch-button[data-code="KeyC"] { grid-area: kast; justify-self: end; }
 .touch-controls[data-layout="touch"] .touch-button[data-code="KeyV"] { grid-area: fyr; justify-self: center; }
+
+/* mobile layout: KAST and SLÅ side by side at the bottom, FYR above KAST */
+.touch-controls:not(.touch-menu)[data-layout="mobile"] .touch-buttons {
+  display: grid; grid-template-columns: repeat(2, var(--size)); grid-template-areas: "fyr ." "kast slaa"; gap: calc(var(--size) * .2);
+}
+.touch-controls[data-layout="mobile"] .touch-button[data-code="KeyX"] { grid-area: slaa; }
+.touch-controls[data-layout="mobile"] .touch-button[data-code="KeyC"] { grid-area: kast; }
+.touch-controls[data-layout="mobile"] .touch-button[data-code="KeyV"] { grid-area: fyr; }
+
+/* swapped sides: buttons on the right (mirrored, so SLÅ stays nearest the middle), stick / arrow keys on the left */
+.touch-swapped .touch-buttons { left: auto; right: max(14px, env(safe-area-inset-right, 0px)); }
+.touch-controls.touch-swapped:not(.touch-menu)[data-layout="mobile"] .touch-buttons { grid-template-areas: ". fyr" "slaa kast"; }
+.touch-swapped .touch-stick { right: auto; left: 0; }
+.touch-swapped .touch-base { right: auto; left: max(18px, env(safe-area-inset-left, 0px)); }
+.touch-swapped .touch-arrows { right: auto; left: max(14px, env(safe-area-inset-left, 0px)); }
+
+.touch-swap {
+  position: absolute; left: max(6px, env(safe-area-inset-left, 0px)); top: calc(max(6px, env(safe-area-inset-top, 0px)) + 32px);
+  padding: 6px; border-radius: 4px; font: inherit; font-size: 7px; line-height: 1.5;
+  color: var(--fg); background: var(--frame); border: 1px solid var(--muted); opacity: .7;
+}
+.touch-swap:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
 
 .touch-arrows {
   position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
