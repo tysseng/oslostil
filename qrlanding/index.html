@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   html, body { min-height: 100%; margin: 0; }
   body {
-    min-height: 100svh; display: flex; align-items: center; justify-content: center;
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(20px, 5vw, 32px);
     padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     background: radial-gradient(ellipse at 50% 30%, #2a0f4a 0%, transparent 60%), var(--bg);
     color: var(--fg); font-family: "Press Start 2P", ui-monospace, monospace; text-align: center;
@@ -37,6 +37,9 @@
   .logo .light { left: calc(-16 / 212 * 100%); top: calc(-16 / 70 * 100%); width: calc(244 / 212 * 100%); height: calc(102 / 70 * 100%); }
   .place { margin: 0; font-size: clamp(10px, 3.2vw, 14px); line-height: 2; }
   .place b { color: var(--glow); font-weight: normal; }
+  .shots { width: min(100%, 560px); display: flex; flex-direction: column; gap: clamp(16px, 4vw, 24px); }
+  /* Screenshots already have the game's pink frame. */
+  .shots img { display: block; width: 100%; height: auto; box-shadow: 0 0 24px #ff2bd644; }
   @media (prefers-reduced-motion: no-preference) {
     h1 { animation: blink 1.6s steps(1) infinite; }
     @keyframes blink { 50% { opacity: .55; } }
@@ -51,7 +54,12 @@
     <img class="base" src="logo.png" alt="Oslostil" width="212" height="70">
     <img class="light" src="logo-light.png" alt="" width="244" height="102">
   </div>
-  <p class="place"><b>Sted:</b> I «Tannhjulet», rommet til venstre før du kommer til hovedsalen</p>
+  <p class="place"><b>Kom og spill</b> i «Tannhjulet», rommet til venstre før du kommer til hovedsalen</p>
 </main>
+<section class="shots" aria-label="Skjermbilder fra spillet">
+  <img src="oslostil1.png" alt="Skjermbilde: to jenter løper forbi billettautomater på en togstasjon om natten" width="1948" height="1108" loading="lazy">
+  <img src="oslostil2.png" alt="Skjermbilde: en flygende billettautomat over et neonopplyst Oslo" width="1948" height="1106" loading="lazy">
+  <img src="oslostil3.png" alt="Skjermbilde: jentene hopper over en trikk i Oslo sentrum" width="1946" height="1106" loading="lazy">
+</section>
 </body>
 </html>
