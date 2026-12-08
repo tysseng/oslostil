@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Oslostil – plakat: Kontroller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=block">
+<link rel="stylesheet" href="poster.css">
+<style>
+  .pad { width: calc(100% + 24mm); margin: 14mm -12mm 0; height: auto; display: block; overflow: visible; }
+  .pad text { font-family: "Press Start 2P", ui-monospace, monospace; dominant-baseline: central; }
+  .pad .shell { fill: url(#shell); stroke: var(--cyan); stroke-width: 5; stroke-linejoin: round; }
+  .pad .grip { fill: url(#dots); }
+  .pad .trig { fill: #241243; stroke: var(--cyan); stroke-width: 5; stroke-linejoin: round; }
+  .pad .trig.on { stroke: var(--glow); }
+  .pad .btn { fill: #241243; stroke: var(--glow); stroke-width: 5; }
+  .pad .off { fill: #160b2c; stroke: #5a4f80; stroke-width: 4; filter: none; }
+  .pad .ring { fill: #0d061c; stroke: var(--glow); stroke-width: 5; }
+  .pad .ring.off { stroke: #5a4f80; }
+  .pad .glyph { fill: var(--glow); text-anchor: middle; font-size: 30px; }
+  .pad .glyph.off { fill: #6d6296; }
+  .pad .sym { stroke: var(--glow); stroke-width: 6; stroke-linecap: square; fill: none; }
+  .pad .mark { fill: #6d6296; }
+  .pad .lead { stroke: var(--cyan); stroke-width: 3; fill: none; }
+  .pad .lead.off { stroke: #5a4f80; stroke-dasharray: 8 8; }
+  .pad .dot { fill: var(--cyan); }
+  .pad .dot.off { fill: #5a4f80; }
+  .pad .key { fill: var(--bg); stroke: var(--cyan); stroke-width: 4; }
+  .pad .key.off { stroke: #5a4f80; }
+  .pad .keytxt { fill: var(--cyan); text-anchor: middle; font-size: 34px; }
+  .pad .keytxt.off { fill: var(--muted); }
+  .pad .act { fill: var(--fg); font-size: 34px; }
+  .pad .act.off { fill: var(--muted); }
+  .pad .big { font-size: 40px; }
+  .pad .arrow { fill: var(--glow); }
+  .legend { width: 100%; margin-top: 12mm; font-size: 24pt; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .legend p { margin: 0 0 3mm; }
+  .legend b { font-family: "Press Start 2P", monospace; font-weight: normal; font-size: 14pt; color: var(--cyan); }
+</style>
+</head>
+<body>
+<main class="poster">
+  <div class="logo">
+    <img class="base" src="logo.png" alt="Oslostil" width="212" height="70">
+    <img class="light" src="logo-light.png" alt="" width="244" height="102">
+  </div>
+  <h1>Kontroller</h1>
+
+  <!-- Traced from inspiration/controller.png (1600×800); the controller sits at y + 300.
+       Labels follow DEFAULT_MAPPING in src/gamepad-layouts.ts. -->
+  <svg class="pad" viewBox="0 0 1600 1330" role="img" aria-label="Nintendo Switch Pro Controller med knappene i Oslostil: stikke og pilkors løper, hopper og sklir, A hopper, B sklir, Y og ZL slår, ZR kaster, R fyrer av kinaputt, pluss er pause og minus slår musikken av og på. X og L er ikke i bruk.">
+    <defs>
+      <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2c1856"/>
+        <stop offset="1" stop-color="#140a2a"/>
+      </linearGradient>
+      <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#120826"/>
+        <circle cx="4" cy="4" r="1.8" fill="#ff2bd6" opacity=".35"/>
+        <circle cx="12" cy="12" r="1.8" fill="#2bf0ff" opacity=".25"/>
+      </pattern>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="7" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <path id="body" d="M800 58 C950 58 1080 52 1150 70 C1215 88 1240 130 1250 200 C1270 330 1330 520 1345 640 C1360 740 1300 785 1240 780 C1180 775 1150 730 1120 660 C1090 590 1060 545 1000 545 L600 545 C540 545 510 590 480 660 C450 730 420 775 360 780 C300 785 240 740 255 640 C270 520 330 330 350 200 C360 130 385 88 450 70 C520 52 650 58 800 58 Z"/>
+      <clipPath id="bodyClip"><use href="#body"/></clipPath>
+      <path id="zl" d="M445 70 C480 30 560 14 640 12 L652 14 L656 44 C570 46 500 58 455 86 Z"/>
+      <path id="bumperL" d="M392 122 C420 72 500 44 640 40 L662 42 L664 66 C545 70 458 90 408 134 Z"/>
+    </defs>
+
+    <g transform="translate(0 300)">
+      <!-- shoulder buttons: ZL/ZR behind, L/R on the shell -->
+      <use href="#zl" class="trig on" filter="url(#glow)"/>
+      <use href="#zl" class="trig on" transform="matrix(-1 0 0 1 1600 0)" filter="url(#glow)"/>
+
+      <use href="#body" class="shell" filter="url(#glow)"/>
+      <g clip-path="url(#bodyClip)">
+        <path class="grip" d="M330 180 C360 330 470 470 590 545 L560 820 L200 820 L200 180 Z"/>
+        <path class="grip" d="M1270 180 C1240 330 1130 470 1010 545 L1040 820 L1400 820 L1400 180 Z"/>
+        <path d="M330 180 C360 330 470 470 590 545 M1270 180 C1240 330 1130 470 1010 545" stroke="#ff2bd6" stroke-width="3" opacity=".45" fill="none"/>
+      </g>
+
+      <use href="#bumperL" class="trig off"/>
+      <use href="#bumperL" class="trig on" transform="matrix(-1 0 0 1 1600 0)" filter="url(#glow)"/>
+
+      <!-- left stick -->
+      <g filter="url(#glow)">
+        <circle class="ring" cx="510" cy="260" r="88"/>
+        <circle class="btn" cx="510" cy="260" r="62"/>
+      </g>
+      <circle cx="510" cy="260" r="40" fill="none" stroke="#ff2bd6" stroke-width="2" opacity=".4"/>
+
+      <!-- D-pad -->
+      <path class="btn" filter="url(#glow)" d="M605 315 h54 v53 h53 v54 h-53 v53 h-54 v-53 h-53 v-54 h53 Z"/>
+      <path class="arrow" d="M632 330 l-10 14 h20 Z M632 460 l-10 -14 h20 Z M567 395 l14 -10 v20 Z M697 395 l-14 -10 v20 Z"/>
+
+      <!-- − and + -->
+      <g filter="url(#glow)">
+        <circle class="btn" cx="660" cy="180" r="26"/>
+        <circle class="btn" cx="912" cy="180" r="26"/>
+      </g>
+      <path class="sym" d="M648 180 h24 M900 180 h24 M912 168 v24"/>
+
+      <!-- capture and home: not used -->
+      <rect class="off" x="700" y="238" width="40" height="40" rx="6"/>
+      <circle cx="720" cy="258" r="11" class="mark"/>
+      <circle class="off" cx="862" cy="258" r="28"/>
+      <path class="mark" d="M862 244 l-14 12 h5 v12 h18 v-12 h5 Z"/>
+
+      <!-- right stick: not used -->
+      <circle class="ring off" cx="925" cy="390" r="88"/>
+      <circle class="off" cx="925" cy="390" r="62"/>
+
+      <!-- face buttons -->
+      <circle class="off" cx="1062" cy="185" r="37"/>
+      <text class="glyph off" x="1062" y="187">X</text>
+      <g filter="url(#glow)">
+        <circle class="btn" cx="982" cy="258" r="37"/>
+        <circle class="btn" cx="1142" cy="258" r="37"/>
+        <circle class="btn" cx="1062" cy="325" r="37"/>
+      </g>
+      <text class="glyph" x="982" y="260">Y</text>
+      <text class="glyph" x="1142" y="260">A</text>
+      <text class="glyph" x="1062" y="327">B</text>
+    </g>
+
+    <!-- leader lines (absolute coordinates) -->
+    <polyline class="lead" points="660,98 660,452"/>
+    <polyline class="lead" points="911,98 912,452"/>
+    <polyline class="lead" points="272,170 560,170 560,326"/>
+    <polyline class="lead" points="1298,170 1040,170 1040,326"/>
+    <polyline class="lead" points="1180,280 1180,392"/>
+    <polyline class="lead" points="982,519 982,410 1366,410"/>
+    <polyline class="lead" points="1181,558 1366,558"/>
+    <polyline class="lead" points="1098,630 1366,631"/>
+    <polyline class="lead" points="510,650 510,1150 800,1150 800,1182"/>
+    <polyline class="lead" points="632,777 632,1150"/>
+    <g class="dot">
+      <circle cx="660" cy="452" r="7"/><circle cx="912" cy="452" r="7"/>
+      <circle cx="560" cy="326" r="7"/><circle cx="1040" cy="326" r="7"/><circle cx="1180" cy="392" r="7"/>
+      <circle cx="982" cy="519" r="7"/><circle cx="1181" cy="558" r="7"/><circle cx="1098" cy="630" r="7"/>
+      <circle cx="510" cy="650" r="7"/><circle cx="632" cy="777" r="7"/>
+    </g>
+
+    <!-- labels: chip with the button, then what it does while playing -->
+    <g transform="translate(250 70)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><path d="M18 0 h26" stroke="#2bf0ff" stroke-width="7"/>
+      <text class="act" x="80" y="2">MUSIKK AV/PÅ</text>
+    </g>
+    <g transform="translate(880 70)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><text class="keytxt" x="31" y="2">+</text>
+      <text class="act" x="80" y="2">PAUSE</text>
+    </g>
+    <g transform="translate(40 170)">
+      <rect class="key" x="0" y="-30" width="96" height="60" rx="8"/><text class="keytxt" x="48" y="2">ZL</text>
+      <text class="act" x="114" y="2">SLÅ</text>
+    </g>
+    <g transform="translate(1316 170)">
+      <rect class="key" x="0" y="-30" width="96" height="60" rx="8"/><text class="keytxt" x="48" y="2">ZR</text>
+      <text class="act" x="114" y="2">KAST</text>
+    </g>
+    <g transform="translate(1078 250)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><text class="keytxt" x="31" y="2">R</text>
+      <text class="act" x="80" y="2">FYR KINAPUTT</text>
+    </g>
+    <g transform="translate(1376 410)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><text class="keytxt" x="31" y="2">Y</text>
+      <text class="act" x="80" y="2">SLÅ</text>
+    </g>
+    <g transform="translate(1376 558)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><text class="keytxt" x="31" y="2">A</text>
+      <text class="act" x="80" y="2">HOPP</text>
+    </g>
+    <g transform="translate(1376 631)">
+      <rect class="key" x="0" y="-30" width="62" height="60" rx="8"/><text class="keytxt" x="31" y="2">B</text>
+      <text class="act" x="80" y="2">SKLI</text>
+    </g>
+    <g transform="translate(800 1218)">
+      <rect class="key" x="-300" y="-36" width="600" height="72" rx="8"/>
+      <text class="keytxt big" x="0" y="2">STIKKE/PILKORS</text>
+      <g transform="translate(0 96)">
+        <path class="arrow" d="M-464 0 l22 -16 v32 Z M-384 0 l-22 -16 v32 Z M-174 12 l16 -22 l16 22 Z M100 -10 l16 22 l16 -22 Z"/>
+        <text class="act big" x="-364" y="2">LØP</text>
+        <text class="act big" x="-130" y="2">HOPP</text>
+        <text class="act big" x="144" y="2">SKLI/NED</text>
+      </g>
+    </g>
+  </svg>
+
+  <div class="legend">
+    <p><b>A</b> starter spillet. <b>A</b> eller <b>B</b> velger i menyene.</p>
+    <p>Hopp to ganger for dobbelthopp. <b>B</b> i lufta gir raskt fall.</p>
+  </div>
+</main>
+</body>
+</html>

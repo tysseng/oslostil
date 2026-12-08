@@ -7,13 +7,8 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added qr landing page for fagdag">
-      <change afterPath="$PROJECT_DIR$/qrlanding/img.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/qrlanding/oslostil1.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/qrlanding/oslostil2.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/qrlanding/oslostil3.png" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Updated landing page">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qrlanding/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/qrlanding/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,23 +25,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.9216138667446763" />
-      <entry key="MS500" value="6.50718453468693" />
-      <entry key="S2" value="17.463539221048766" />
-      <entry key="S5" value="31.139808146918348" />
-      <entry key="S10" value="48.786490363455144" />
-      <entry key="S30" value="94.99378848980876" />
-      <entry key="S60" value="134.04228946707718" />
-      <entry key="M2" value="185.69650226037504" />
-      <entry key="M5" value="266.6717316173616" />
-      <entry key="M10" value="336.0261205397132" />
-      <entry key="M15" value="375.8151720238263" />
-      <entry key="M30" value="431.7971236856363" />
-      <entry key="H1" value="469.97551312801914" />
-      <entry key="H2" value="510.0973086464439" />
-      <entry key="H4" value="591.5858725743603" />
-      <entry key="D1" value="1930.5474829241077" />
-      <entry key="W1" value="6379.672733201662" />
+      <entry key="MS100" value="1.7731235380638113" />
+      <entry key="MS500" value="4.525681057490508" />
+      <entry key="S2" value="15.012348863589887" />
+      <entry key="S5" value="30.638466851694687" />
+      <entry key="S10" value="41.73346295050289" />
+      <entry key="S30" value="52.35420700944245" />
+      <entry key="S60" value="55.54968377047294" />
+      <entry key="M2" value="57.243259123426654" />
+      <entry key="M5" value="60.92478051055695" />
+      <entry key="M10" value="98.03176926368434" />
+      <entry key="M15" value="165.26871839853592" />
+      <entry key="M30" value="371.70886086707554" />
+      <entry key="H1" value="617.1169707489058" />
+      <entry key="H2" value="825.8219192789086" />
+      <entry key="H4" value="1011.8668720485794" />
+      <entry key="D1" value="2436.012687719238" />
+      <entry key="W1" value="6921.637636575609" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -60,31 +55,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="1.1749377311614435E-187" />
-      <entry key="H1" value="3.427736470561222E-94" />
-      <entry key="H2" value="1.851414721384822E-47" />
-      <entry key="H4" value="4.302806899437691E-24" />
-      <entry key="D1" value="1.27533802719581E-4" />
-      <entry key="W1" value="0.2777542791329363" />
+      <entry key="M30" value="3.042796709315012E-188" />
+      <entry key="H1" value="1.7443614044444182E-94" />
+      <entry key="H2" value="1.3207427472615551E-47" />
+      <entry key="H4" value="3.6342024534436444E-24" />
+      <entry key="D1" value="1.2399424243400895E-4" />
+      <entry key="W1" value="0.2766396986171099" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.8584515715348617" />
-      <entry key="MS500" value="6.467767288489463" />
-      <entry key="S2" value="17.438464285089243" />
-      <entry key="S5" value="31.122365950201747" />
-      <entry key="S10" value="48.772995994274446" />
-      <entry key="S30" value="94.98516559216633" />
-      <entry key="S60" value="134.0362799477577" />
-      <entry key="M2" value="185.6924172280934" />
-      <entry key="M5" value="266.6694204404749" />
-      <entry key="M10" value="336.0246552562792" />
-      <entry key="M15" value="375.8140720001001" />
-      <entry key="M30" value="431.7964852495346" />
-      <entry key="H1" value="469.9751631401736" />
-      <entry key="H2" value="510.09711613160283" />
-      <entry key="H4" value="591.5857575871363" />
-      <entry key="D1" value="1930.5473629825008" />
-      <entry key="W1" value="6379.950044374869" />
+      <entry key="MS100" value="1.7176551013635222" />
+      <entry key="MS500" value="4.495334842984632" />
+      <entry key="S2" value="14.987916268455992" />
+      <entry key="S5" value="30.618358252187097" />
+      <entry key="S10" value="41.71972220637888" />
+      <entry key="S30" value="52.34845030628558" />
+      <entry key="S60" value="55.54662850472191" />
+      <entry key="M2" value="57.24168458759982" />
+      <entry key="M5" value="60.92410839632538" />
+      <entry key="M10" value="98.03124330090706" />
+      <entry key="M15" value="165.26815058065995" />
+      <entry key="M30" value="371.7082536661281" />
+      <entry key="H1" value="617.116477692465" />
+      <entry key="H2" value="825.8215913934142" />
+      <entry key="H4" value="1011.8666698091854" />
+      <entry key="D1" value="2436.012552063202" />
+      <entry key="W1" value="6921.913832186441" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -140,6 +135,7 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/inspiration" />
       <recent name="$PROJECT_DIR$/qrlanding" />
       <recent name="$PROJECT_DIR$/src" />
     </key>
@@ -171,7 +167,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fixed firecracker explosions" />
     <MESSAGE value="Better valka" />
     <MESSAGE value="Almost finished placing assets" />
     <MESSAGE value="Improved boss scoring" />
@@ -196,6 +191,7 @@
     <MESSAGE value="Added touch controllers" />
     <MESSAGE value="Added configurable game controller mapping" />
     <MESSAGE value="Added qr landing page for fagdag" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added qr landing page for fagdag" />
+    <MESSAGE value="Updated landing page" />
+    <option name="LAST_COMMIT_MESSAGE" value="Updated landing page" />
   </component>
 </project>
