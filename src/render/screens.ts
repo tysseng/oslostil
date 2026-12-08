@@ -277,8 +277,6 @@ export interface TitleGamepad {
   layout: GamepadLayout;
   /** controllers in use */
   count: number;
-  /** name the layout in the status line (dev builds, where it can be changed) */
-  showLayout: boolean;
 }
 
 /** Title help lines; `gamepad` is the layout when a controller is connected, `pads` how many are in use. */
@@ -295,8 +293,9 @@ function drawTitleControls(musicMuted: boolean, gamepad: GamepadLayout | null, p
     return;
   }
   if (gamepad) {
-    text(gamepad.title[0], W / 2, GROUND + 8, '#ccc', 5, 'center');
-    text(`${gamepad.title[1]} (${musicMuted ? 'AV' : 'PÅ'})`, W / 2, GROUND + 18, '#ccc', 5, 'center');
+    const [first, second] = gamepad.title(musicMuted);
+    text(first, W / 2, GROUND + 8, '#ccc', 5, 'center');
+    text(second, W / 2, GROUND + 18, '#ccc', 5, 'center');
     return;
   }
   drawWithArrows('SPACE/↑ HOPP   ↓ SKLI/NED   ', ' LØP   ESC PAUSE/INTRO', GROUND + 8);
@@ -307,7 +306,7 @@ function drawTitleControls(musicMuted: boolean, gamepad: GamepadLayout | null, p
 function drawGamepadStatus(gamepad: TitleGamepad): void {
   const [line, color] = gamepad.state === 'none' ? ['KONTROLLER: KOBLE TIL OG TRYKK EN KNAPP', '#9a8fc0']
     : gamepad.state === 'off' ? ['KONTROLLER SLÅTT AV: UGYLDIGE DATA, BYTT NETTLESER', '#ff9900']
-    : [`${gamepad.count > 1 ? `${gamepad.count} KONTROLLERE` : 'KONTROLLER'} TILKOBLET${gamepad.showLayout ? ` - ${gamepad.layout.name.toUpperCase()}` : ''}`, '#2bf0ff'];
+    : [`${gamepad.count > 1 ? `${gamepad.count} KONTROLLERE` : 'KONTROLLER'} TILKOBLET`, '#2bf0ff'];
   text(line, W / 2, 2, color, 5, 'center');
 }
 

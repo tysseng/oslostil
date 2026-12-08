@@ -7,15 +7,17 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="A little less conversation, a little more action please.">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Added configurable game controller mapping">
+      <change afterPath="$PROJECT_DIR$/src/ui/gamepad-mapping.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/ui/gamepad-mapping.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gamepad-layouts.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/gamepad-layouts.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/render/screens.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/screens.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,23 +34,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.5595375309497495" />
-      <entry key="MS500" value="5.137772136080055" />
-      <entry key="S2" value="12.837043571130353" />
-      <entry key="S5" value="17.31643022865532" />
-      <entry key="S10" value="19.42991080667143" />
-      <entry key="S30" value="21.08522018448621" />
-      <entry key="S60" value="21.534828427367103" />
-      <entry key="M2" value="21.765427107070586" />
-      <entry key="M5" value="21.905688485627525" />
-      <entry key="M10" value="21.952763390751812" />
-      <entry key="M15" value="21.968490928867492" />
-      <entry key="M30" value="21.985233868169782" />
-      <entry key="H1" value="22.56646842415753" />
-      <entry key="H2" value="36.03557187213679" />
-      <entry key="H4" value="97.49287701459109" />
-      <entry key="D1" value="1536.880819286819" />
-      <entry key="W1" value="5821.419839606367" />
+      <entry key="MS100" value="1.0274792687147276" />
+      <entry key="MS500" value="1.8863264081643416" />
+      <entry key="S2" value="4.429736831911406" />
+      <entry key="S5" value="7.036967975088981" />
+      <entry key="S10" value="8.664495296584613" />
+      <entry key="S30" value="10.12384342865252" />
+      <entry key="S60" value="10.548283144743666" />
+      <entry key="M2" value="10.771508767423926" />
+      <entry key="M5" value="12.453276026194311" />
+      <entry key="M10" value="29.949547667951176" />
+      <entry key="M15" value="55.19787396987282" />
+      <entry key="M30" value="114.74997536432497" />
+      <entry key="H1" value="170.83509486039142" />
+      <entry key="H2" value="219.41615193183506" />
+      <entry key="H4" value="296.6619578777124" />
+      <entry key="D1" value="1730.0557756517146" />
+      <entry key="W1" value="6035.104941526922" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -62,31 +64,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="5.181381888717457E-183" />
-      <entry key="H1" value="7.198181637551158E-92" />
-      <entry key="H2" value="2.6829427197668095E-46" />
-      <entry key="H4" value="1.6379690838861567E-23" />
-      <entry key="D1" value="1.5936182088036326E-4" />
-      <entry key="W1" value="0.28673682302701237" />
+      <entry key="M30" value="1.5602556927268657E-183" />
+      <entry key="H1" value="3.950007205976963E-92" />
+      <entry key="H2" value="1.987462504294396E-46" />
+      <entry key="H4" value="1.40977391956811E-23" />
+      <entry key="D1" value="1.5542644439175626E-4" />
+      <entry key="W1" value="0.28571440060378067" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.5058413016388101" />
-      <entry key="MS500" value="5.099488665197544" />
-      <entry key="S2" value="12.810984018253993" />
-      <entry key="S5" value="17.301834872549403" />
-      <entry key="S10" value="19.421598934850415" />
-      <entry key="S30" value="21.082181203807405" />
-      <entry key="S60" value="21.533272249080348" />
-      <entry key="M2" value="21.7646395905556" />
-      <entry key="M5" value="21.905371182881463" />
-      <entry key="M10" value="21.95260435385362" />
-      <entry key="M15" value="21.968384818385044" />
-      <entry key="M30" value="21.985180768261657" />
-      <entry key="H1" value="22.56644138257482" />
-      <entry key="H2" value="36.035552684892984" />
-      <entry key="H4" value="97.492853914695" />
-      <entry key="D1" value="1536.8806986337886" />
-      <entry key="W1" value="5821.7061226730375" />
+      <entry key="MS100" value="0.9993798983051724" />
+      <entry key="MS500" value="1.8755976795127363" />
+      <entry key="S2" value="4.423051249282378" />
+      <entry key="S5" value="7.032525746958431" />
+      <entry key="S10" value="8.66170972961575" />
+      <entry key="S30" value="10.122744681309745" />
+      <entry key="S60" value="10.547708914497553" />
+      <entry key="M2" value="10.771215111537906" />
+      <entry key="M5" value="12.45314106378453" />
+      <entry key="M10" value="29.949386761606362" />
+      <entry key="M15" value="55.19767379022205" />
+      <entry key="M30" value="114.74976202776361" />
+      <entry key="H1" value="170.83493338421502" />
+      <entry key="H2" value="219.41604781171264" />
+      <entry key="H4" value="296.66188815320106" />
+      <entry key="D1" value="1730.0556489191913" />
+      <entry key="W1" value="6035.390202475552" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -172,8 +174,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fixed staircase" />
-    <MESSAGE value="firecracker, lighthouse, trafikanten, tavla" />
     <MESSAGE value="Lots of fixes" />
     <MESSAGE value="Fixed firecracker explosions" />
     <MESSAGE value="Better valka" />
@@ -197,6 +197,8 @@
     <MESSAGE value="Better fullscreen" />
     <MESSAGE value="Active volume control" />
     <MESSAGE value="A little less conversation, a little more action please." />
-    <option name="LAST_COMMIT_MESSAGE" value="A little less conversation, a little more action please." />
+    <MESSAGE value="Added touch controllers" />
+    <MESSAGE value="Added configurable game controller mapping" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added configurable game controller mapping" />
   </component>
 </project>

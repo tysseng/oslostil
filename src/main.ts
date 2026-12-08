@@ -15,7 +15,8 @@ import { Highscores } from './ui/highscores';
 import { TouchControls } from './ui/touch-controls';
 import { TwoPlayer, twoPlayerRequested } from './two-player';
 import { GamepadControls } from './ui/gamepad-controls';
-import { GAMEPAD_LAYOUTS, gamepadLayout, type GamepadLayout } from './gamepad-layouts';
+import { gamepadLayout } from './gamepad-layouts';
+import { GamepadMappingPage } from './ui/gamepad-mapping';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -90,35 +91,24 @@ function keyTarget(): HTMLElement {
 }
 const gamepad = new GamepadControls({
   mode: () => game.mode, frontPage: () => frontPage.active, keyTarget, players: () => (twoPlayer ? 2 : 1),
+  suspended: () => gamepadMapping.open,
 });
-const GAMEPAD_LAYOUT_KEY = 'oslostil-gamepad-layout';
-const gamepadLayoutButton = document.querySelector<HTMLButtonElement>('.gamepad-layout-toggle')!;
 const gamepadNoteKeys = document.querySelector<HTMLElement>('.gamepad-note-keys')!;
-function setGamepadLayout(layout: GamepadLayout): void {
-  gamepad.layout = layout;
-  gamepadNoteKeys.innerHTML = layout.note;
-  gamepadLayoutButton.textContent = `Kontroller: ${layout.name}`;
-  gamepadLayoutButton.setAttribute('aria-label', `Kontrolleroppsett: ${layout.name}. Bytt oppsett`);
-}
-// only dev builds can change the layout; release always uses the first one
-if (__DEV_MODE_DEFAULT__) {
-  let stored: string | null = null;
-  try { stored = localStorage.getItem(GAMEPAD_LAYOUT_KEY); } catch { /* storage blocked */ }
-  setGamepadLayout(gamepadLayout(stored));
-  gamepadLayoutButton.addEventListener('click', () => {
-    const next = GAMEPAD_LAYOUTS[(GAMEPAD_LAYOUTS.indexOf(gamepad.layout) + 1) % GAMEPAD_LAYOUTS.length];
-    setGamepadLayout(next);
-    try { localStorage.setItem(GAMEPAD_LAYOUT_KEY, next.id); } catch { /* not persisted */ }
-    canvas.focus();
-  });
-} else setGamepadLayout(gamepad.layout);
+const gamepadMappingButton = document.querySelector<HTMLButtonElement>('.gamepad-mapping-open')!;
+const gamepadMapping = new GamepadMappingPage(gamepad, (mapping) => {
+  gamepad.layout = gamepadLayout(mapping);
+  gamepadNoteKeys.innerHTML = gamepad.layout.note;
+});
+gamepadMappingButton.addEventListener('click', () => {
+  if (game.mode === 'title' && !frontPage.active) gamepadMapping.show();
+});
+gamepadMapping.dialog.addEventListener('close', () => canvas.focus());
 function titleGamepad(): TitleGamepad {
   return {
     state: gamepad.state,
     ready: navigator.userActivation?.hasBeenActive ?? true,
     layout: gamepad.layout,
     count: gamepad.count,
-    showLayout: __DEV_MODE_DEFAULT__,
   };
 }
 const keyboardNote = document.querySelector<HTMLElement>('.note:not(.gamepad-note)')!;
@@ -166,6 +156,7 @@ if (__DEV_MODE_DEFAULT__) {
 }
 
 addEventListener('keydown', (e) => {
+  if (gamepadMapping.open) return;
   if (frontPage.active) {
     frontPage.keyDown(e);
     if (!frontPage.active) {
@@ -306,7 +297,8 @@ function frame(now: number): void {
   editor.tick();
   touch.tick();
   audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
-  gamepadLayoutButton.hidden = !__DEV_MODE_DEFAULT__ || game.mode !== 'title' || frontPage.active;
+  gamepadMappingButton.hidden = game.mode !== 'title' || frontPage.active;
+  gamepadMapping.tick();
   scoreModeButton.hidden = !scoreboard.globalAvailable || game.mode !== 'title' || frontPage.active;
   requestAnimationFrame(frame);
 }

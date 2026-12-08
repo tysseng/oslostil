@@ -19,7 +19,7 @@ Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => pad
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 after(() => server.close());
 const { GamepadControls } = await server.ssrLoadModule('/src/ui/gamepad-controls.ts');
-const { GAMEPAD_LAYOUTS, gamepadLayout } = await server.ssrLoadModule('/src/gamepad-layouts.ts');
+const { DEFAULT_MAPPING, gamepadLayout, parseMapping } = await server.ssrLoadModule('/src/gamepad-layouts.ts');
 
 const host = { m: 'play', front: false, mode: () => host.m, frontPage: () => host.front, keyTarget: () => target };
 const pad = (mapping, pressed = [], axes = [0, 0, 0, 0]) => ({
@@ -40,7 +40,7 @@ test('a newly connected pad is ignored until it has settled', () => {
   now += 500;
   assert.deepEqual(frame(pad('standard', [0])), []);
   now += 600;
-  assert.deepEqual(frame(pad('standard', [0])), ['+Space']);
+  assert.deepEqual(frame(pad('standard', [1])), ['+Space']);
 });
 
 test('a pad whose buttons count in binary (Firefox + Pro Controller over USB) is switched off', () => {
@@ -66,14 +66,43 @@ test('fast human button mashing is not mistaken for garbage', () => {
     frame(pad('standard', [0, 2])); now += 40;
     frame(pad('standard', [])); now += 40;
   }
-  assert.deepEqual(frame(pad('standard', [0])), ['+Space']);
+  assert.deepEqual(frame(pad('standard', [1])), ['+Space']);
 });
 
-test('Pro Controller (standard mapping): B jumps, Y hits, A throws, X fires', () => {
-  assert.deepEqual(frame(pad('standard', [0])), ['+Space']);
-  assert.deepEqual(frame(pad('standard', [0])), []);
+test('default mapping: A jumps, B slides/goes down, Y and ZL hit, ZR throws, R fires, X and L do nothing', () => {
+  assert.deepEqual(frame(pad('standard', [1])), ['+Space']);
+  assert.deepEqual(frame(pad('standard', [1])), []);
   assert.deepEqual(frame(pad('standard', [])), ['-Space']);
-  assert.deepEqual(frame(pad('standard', [2, 1, 3])), ['+KeyC', '+KeyX', '+KeyV']);
+  assert.deepEqual(frame(pad('standard', [0, 2, 7, 5, 3, 4])), ['+ArrowDown', '+KeyX', '+KeyV', '+KeyC']);
+  assert.deepEqual(frame(pad('standard', [0], [0, 0.8])), ['-KeyX', '-KeyV', '-KeyC'], 'stick down joins the held B');
+  assert.deepEqual(frame(pad('standard', [], [0, 0.8])), []);
+  assert.deepEqual(frame(pad('standard', [0], [0, 0.8])), ['-ArrowDown', '+ArrowDown'], 'B re-triggers onto stick down');
+  frame(pad('standard'));
+  assert.deepEqual(frame(pad('standard', [6])), ['+KeyX'], 'ZL hits');
+  assert.deepEqual(frame(pad('standard', [6, 2])), ['-KeyX', '+KeyX'], 'Y re-triggers onto ZL');
+});
+
+test('a custom mapping changes what the buttons send; unmapped buttons do nothing', () => {
+  controls.layout = gamepadLayout({ x: 'jump', a: 'fire' });
+  assert.deepEqual(frame(pad('standard', [3])), ['+Space']);
+  assert.deepEqual(frame(pad('standard', [1, 0, 2])), ['-Space', '+KeyV']);
+});
+
+test('stored mappings: missing or broken gives the default, unknown entries are dropped', () => {
+  assert.deepEqual(parseMapping(null), DEFAULT_MAPPING);
+  assert.deepEqual(parseMapping('{oops'), DEFAULT_MAPPING);
+  assert.deepEqual(parseMapping('[]'), DEFAULT_MAPPING);
+  assert.deepEqual(parseMapping('{"a":"fire","up":"jump","b":"dance","zl":"hit"}'), { a: 'fire', zl: 'hit' });
+  assert.deepEqual(parseMapping('{}'), {});
+});
+
+test('help text follows the mapping and fits on the title screen', () => {
+  const layout = gamepadLayout(DEFAULT_MAPPING);
+  assert.deepEqual(layout.title(false), ['STIKKE/PILKORS LØP   ↓ SKLI/NED   A HOPP', 'B SKLI  Y/ZL SLÅ  ZR KAST  R FYR  + PAUSE  - MUSIKK (PÅ)']);
+  assert.equal(layout.short, 'A HOPP  B SKLI  Y/ZL SLÅ  ZR KAST  R FYR');
+  assert.match(layout.note, /<b>Y\/ZL<\/b> slå/);
+  const busy = gamepadLayout({ a: 'jump', b: 'slide', x: 'hit', y: 'hit', l: 'throw', zl: 'throw', r: 'fire', zr: 'fire', plus: 'pause', minus: 'music' });
+  for (const line of busy.title(true)) assert.ok(line.length <= 62, line);
 });
 
 test('D-pad and left stick send arrow keys, with stick hysteresis', () => {
@@ -86,18 +115,18 @@ test('D-pad and left stick send arrow keys, with stick hysteresis', () => {
 });
 
 test('a button pressed onto a key that is already down re-triggers it; release waits for both', () => {
-  assert.deepEqual(frame(pad('standard', [3])), ['+KeyV']);
-  assert.deepEqual(frame(pad('standard', [3, 7])), ['-KeyV', '+KeyV']);
-  assert.deepEqual(frame(pad('standard', [7])), []);
-  assert.deepEqual(frame(pad('standard', [])), ['-KeyV']);
+  assert.deepEqual(frame(pad('standard', [2])), ['+KeyX']);
+  assert.deepEqual(frame(pad('standard', [2, 6])), ['-KeyX', '+KeyX']);
+  assert.deepEqual(frame(pad('standard', [6])), []);
+  assert.deepEqual(frame(pad('standard', [])), ['-KeyX']);
 });
 
-test('R slides (↓), also while the stick holds down; D-pad + stick down do not re-trigger; L and ZL do nothing', () => {
+test('B slides (↓), also while the stick holds down; D-pad + stick down do not re-trigger', () => {
   assert.deepEqual(frame(pad('standard', [], [0, 0.8])), ['+ArrowDown']);
   assert.deepEqual(frame(pad('standard', [13], [0, 0.8])), []);
-  assert.deepEqual(frame(pad('standard', [5], [0, 0.8])), ['-ArrowDown', '+ArrowDown']);
-  assert.deepEqual(frame(pad('standard', [4, 5, 6], [0, 0.8])), []);
-  assert.deepEqual(frame(pad('standard', [5])), []);
+  assert.deepEqual(frame(pad('standard', [0], [0, 0.8])), ['-ArrowDown', '+ArrowDown']);
+  assert.deepEqual(frame(pad('standard', [0, 4], [0, 0.8])), []);
+  assert.deepEqual(frame(pad('standard', [0])), []);
   assert.deepEqual(frame(pad('standard', [])), ['-ArrowDown']);
 });
 
@@ -108,17 +137,6 @@ test('connected is false once the pad is unplugged; the status note follows with
   assert.equal(controls.state, 'none');
   assert.equal(controls.connected, false);
   assert.equal(controls.status.textContent, '');
-});
-
-test('second layout: A jumps, B slides/goes down, Y hits, ZR throws, R fires, X does nothing', () => {
-  controls.layout = gamepadLayout('a-jump');
-  assert.equal(controls.layout, GAMEPAD_LAYOUTS[1]);
-  assert.deepEqual(frame(pad('standard', [1])), ['+Space']);
-  assert.deepEqual(frame(pad('standard', [0, 2, 7, 5, 3])), ['-Space', '+ArrowDown', '+KeyX', '+KeyV', '+KeyC']);
-  assert.deepEqual(frame(pad('standard', [0], [0, 0.8])), ['-KeyX', '-KeyV', '-KeyC'], 'stick down joins the held B');
-  assert.deepEqual(frame(pad('standard', [], [0, 0.8])), []);
-  assert.deepEqual(frame(pad('standard', [0], [0, 0.8])), ['-ArrowDown', '+ArrowDown'], 'B re-triggers onto stick down');
-  assert.equal(gamepadLayout('nope'), GAMEPAD_LAYOUTS[0]);
 });
 
 test('menus: A / B / + act as Enter, + resumes from pause, front page uses E', () => {
@@ -137,14 +155,14 @@ test('menus: A / B / + act as Enter, + resumes from pause, front page uses E', (
 
 test('unmapped Switch-style USB pads: Y B A X order and hat-switch D-pad', () => {
   const hat = (v) => [0, 0, 0, 0, 0, 0, 0, 0, 0, v];
-  assert.deepEqual(frame(pad('', [1], hat(3.2857))), ['+Space']);
+  assert.deepEqual(frame(pad('', [2], hat(3.2857))), ['+Space']);
   assert.deepEqual(frame(pad('', [], hat(-1))), ['-Space', '+ArrowUp']);
   assert.deepEqual(frame(pad('', [], hat(-1 + 3 * 2 / 7))), ['-ArrowUp', '+ArrowDown', '+ArrowRight']);
   assert.deepEqual(frame(pad('', [], hat(0))), ['-ArrowDown', '-ArrowRight'], 'a resting non-hat axis is ignored');
 });
 
 test('disconnecting releases every held key', () => {
-  frame(pad('standard', [0, 14]));
+  frame(pad('standard', [1, 14]));
   assert.deepEqual(frame().sort(), ['-ArrowLeft', '-Space']);
 });
 
@@ -155,10 +173,10 @@ test('two players: the second pad sends player 2 keys while playing and menu key
   now += 1000;
   frame(pad('standard'), second());
   assert.equal(controls.count, 2);
-  assert.deepEqual(frame(pad('standard', [0]), second([0])), ['+Space', '+KeyW']);
-  assert.deepEqual(frame(pad('standard', []), second([2, 1, 3, 15])), ['-Space', '-KeyW', '+KeyD', '+KeyG', '+KeyF', '+KeyH']);
-  assert.deepEqual(frame(pad('standard'), second([], [-0.6, 0.8])), ['-KeyD', '-KeyG', '-KeyF', '-KeyH', '+KeyA', '+KeyS']);
-  assert.deepEqual(frame(pad('standard'), second([5], [-0.6, 0.8])), ['-KeyS', '+KeyS'], 'R re-triggers onto the stick for player 2 too');
+  assert.deepEqual(frame(pad('standard', [1]), second([1])), ['+Space', '+KeyW']);
+  assert.deepEqual(frame(pad('standard', []), second([2, 7, 5, 15])), ['-Space', '-KeyW', '+KeyD', '+KeyF', '+KeyH', '+KeyG']);
+  assert.deepEqual(frame(pad('standard'), second([], [-0.6, 0.8])), ['-KeyD', '-KeyF', '-KeyH', '-KeyG', '+KeyA', '+KeyS']);
+  assert.deepEqual(frame(pad('standard'), second([0], [-0.6, 0.8])), ['-KeyS', '+KeyS'], 'B re-triggers onto the stick for player 2 too');
   assert.deepEqual(frame(pad('standard'), second([9])), ['-KeyA', '-KeyS', '+KeyP'], '+ pauses from either pad');
   host.m = 'title';
   frame(pad('standard'), second());
@@ -169,5 +187,5 @@ test('without two players, every pad steers the same player', () => {
   const second = (pressed = []) => ({ ...pad('standard', pressed), index: 1 });
   frame(pad('standard'), second());
   now += 1000;
-  assert.deepEqual(frame(pad('standard'), second([0])), ['+Space']);
+  assert.deepEqual(frame(pad('standard'), second([1])), ['+Space']);
 });

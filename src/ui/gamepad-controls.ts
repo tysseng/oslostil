@@ -1,7 +1,7 @@
 // Game controller support (Nintendo Switch Pro Controller and other Switch-style pads over USB).
 // The Gamepad API is polled once per frame and turned into the same keyboard events as a real keyboard,
 // so the game, menus and highscore entry need no controller-specific code.
-import { GAMEPAD_LAYOUTS, type Button, type GamepadLayout } from '../gamepad-layouts';
+import { gamepadLayout, type Button, type GamepadLayout } from '../gamepad-layouts';
 import './gamepad-controls.css';
 
 const KEY_NAMES: Record<string, string> = {
@@ -62,6 +62,19 @@ export interface GamepadHost {
   keyTarget(): HTMLElement;
   /** players that can each have a pad (two-player mode); defaults to 1, where every pad steers the same player */
   players?(): number;
+  /** true while no keys should be sent, e.g. while the button mapping page is open */
+  suspended?(): boolean;
+}
+
+/** A controller as listed on the mapping page. */
+export interface ControllerInfo {
+  index: number;
+  id: string;
+  /** browser's standard mapping (Pro Controller) or the Switch HID order (other Switch-style pads) */
+  standard: boolean;
+  state: 'settling' | 'ready' | 'off';
+  /** 1 or 2; 0 while it is not in use */
+  player: number;
 }
 
 export class GamepadControls {
@@ -69,7 +82,11 @@ export class GamepadControls {
   /** input source (button name) -> key code sent on press, so the matching keyup goes out even if the mode changed */
   private readonly held = new Map<string, string>();
   /** which key each button sends while playing */
-  layout: GamepadLayout = GAMEPAD_LAYOUTS[0];
+  layout: GamepadLayout = gamepadLayout();
+  /** buttons held on the controllers in use, also while suspended */
+  pressed = new Set<Button>();
+  /** every connected controller, updated each tick */
+  controllers: ControllerInfo[] = [];
   private shownStatus = '';
   private readonly watch = new Map<number, Watch>();
 
@@ -104,10 +121,19 @@ export class GamepadControls {
     for (const index of this.watch.keys()) if (!this.pads().some((p) => p.index === index)) this.watch.delete(index);
     this.used = pads.length;
     this.showStatus();
-    if (!pads.length || document.hidden || this.host.mode() === 'editor') return this.releaseAll();
-
     // first pad (lowest index) is player 1, the next one player 2; any extra pads join the last player
     const players = Math.max(1, Math.min(this.host.players?.() ?? 1, pads.length));
+    this.controllers = this.pads().sort((a, b) => a.index - b.index).map((pad) => {
+      const rank = pads.indexOf(pad);
+      return {
+        index: pad.index, id: pad.id, standard: pad.mapping === 'standard',
+        state: this.watch.get(pad.index)?.bad ? 'off' : rank < 0 ? 'settling' : 'ready',
+        player: rank < 0 ? 0 : Math.min(rank, players - 1) + 1,
+      };
+    });
+    this.pressed = new Set(pads.flatMap((pad) => [...buttons(pad)]));
+    if (!pads.length || document.hidden || this.host.mode() === 'editor' || this.host.suspended?.()) return this.releaseAll();
+
     const next = new Map<string, string>();
     for (let player = 0; player < players; player++) {
       this.read(next, pads.filter((_, rank) => Math.min(rank, players - 1) === player), player);
@@ -121,11 +147,7 @@ export class GamepadControls {
     const pressed = new Set<Button>();
     let sx = 0, sy = 0;
     for (const pad of pads) {
-      const map = pad.mapping === 'standard' ? STANDARD : GENERIC;
-      for (const [name, index] of Object.entries(map) as [Button, number][]) {
-        if (pad.buttons[index]?.pressed) pressed.add(name);
-      }
-      if (pad.mapping !== 'standard') for (const d of hat(pad.axes[HAT_AXIS])) pressed.add(d);
+      for (const button of buttons(pad)) pressed.add(button);
       const [x = 0, y = 0] = pad.axes;
       if (Math.abs(x) > Math.abs(sx)) sx = x;
       if (Math.abs(y) > Math.abs(sy)) sy = y;
@@ -243,6 +265,17 @@ export class GamepadControls {
   private send(type: 'keydown' | 'keyup', code: string): void {
     this.host.keyTarget().dispatchEvent(new KeyboardEvent(type, { code, key: KEY_NAMES[code] ?? code, bubbles: true, cancelable: true }));
   }
+}
+
+/** Buttons held on a pad, by Nintendo label. */
+function buttons(pad: Gamepad): Set<Button> {
+  const pressed = new Set<Button>();
+  const map = pad.mapping === 'standard' ? STANDARD : GENERIC;
+  for (const [name, index] of Object.entries(map) as [Button, number][]) {
+    if (pad.buttons[index]?.pressed) pressed.add(name);
+  }
+  if (pad.mapping !== 'standard') for (const d of hat(pad.axes[HAT_AXIS])) pressed.add(d);
+  return pressed;
 }
 
 /** Directions from a DirectInput hat switch: -1 is up, then clockwise in steps of 2/7; anything above 1 is centred. */

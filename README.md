@@ -106,18 +106,21 @@ In both layouts double-tap and pinch zoom are blocked. To start, tap anywhere on
 
 ### Game controller (Nintendo Switch over USB)
 
-Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port and use Chrome, Edge or Safari. **Firefox on macOS does not work with the Pro Controller over USB:** it skips the Nintendo handshake, so the controller's timer shows up as buttons that switch on and off by themselves. The game ignores a newly connected pad for one second and switches off any pad whose buttons change by themselves (several at once in repeated frames, or one faster than anyone can press), with a note telling you to change browser. A “Kontroller tilkoblet” note shows in the lower left, and while a controller is connected the intro screen and the help line under the picture show the controller buttons instead of the keys (in two-player mode the controller line replaces player 1's keys, and player 2 stays on the keyboard until a second controller is plugged in). In two-player mode (`?twoplayer`) the controller with the lowest browser index is player 1 and the next one is player 2. While playing, the second controller sends player 2's keys (WASD + F/G/H). In menus both controllers act the same. If player 1's controller is unplugged, the other one becomes player 1. With more than two controllers, the extra ones also steer player 2. Outside two-player mode every connected controller steers the same player. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound; until then the intro keeps asking for Enter, afterwards it asks for A. Pressing a button whose key is already held (R while holding down, ZR while holding X) triggers it again.
+Plug a Nintendo Switch Pro Controller (or a wired Switch-style pad such as HORI or PowerA) into a USB port and use Chrome, Edge or Safari. **Firefox on macOS does not work with the Pro Controller over USB:** it skips the Nintendo handshake, so the controller's timer shows up as buttons that switch on and off by themselves. The game ignores a newly connected pad for one second and switches off any pad whose buttons change by themselves (several at once in repeated frames, or one faster than anyone can press), with a note telling you to change browser. A “Kontroller tilkoblet” note shows in the lower left, and while a controller is connected the intro screen and the help line under the picture show the controller buttons instead of the keys (in two-player mode the controller line replaces player 1's keys, and player 2 stays on the keyboard until a second controller is plugged in). In two-player mode (`?twoplayer`) the controller with the lowest browser index is player 1 and the next one is player 2. While playing, the second controller sends player 2's keys (WASD + F/G/H). In menus both controllers act the same. If player 1's controller is unplugged, the other one becomes player 1. With more than two controllers, the extra ones also steer player 2. Outside two-player mode every connected controller steers the same player. Browsers do not count controller buttons as a user gesture, so click the picture or press a key once before starting, otherwise there is no sound; until then the intro keeps asking for Enter, afterwards it asks for A. Pressing a button whose key is already held (B while holding down, ZL while holding Y) triggers it again.
 
-| Button | Playing | Menus, pause, highscore |
+| Button | Playing (default) | Menus, pause, highscore |
 |---|---|---|
 | D-pad / left stick | run, ↑ jump, ↓ slide (fast fall in the air) | ← → ↑ ↓ (initials: cycle letters and slots) |
-| B | jump | Enter |
-| Y | hit (X) | – |
-| A | throw (C) | Enter |
-| R | slide (↓; also works while the stick holds down) | – |
-| X / ZR | fire firecracker (V) | – |
+| A | jump (Space) | Enter |
+| B | slide (↓; also works while the stick holds down) | Enter |
+| Y / ZL | hit (X) | – |
+| ZR | throw (C) | – |
+| R | fire firecracker (V) | – |
+| X / L | – | – |
 | + | pause (P) | Enter (P in pause) |
 | − | music on/off (M) | music on/off |
+
+The **Kontroller** button on the intro screen opens the controller mapping page. It lists the connected controllers (and which player each one is) and has a drop-down per button to pick what it does while playing: jump, slide, hit, throw, fire, pause, music or nothing. The mapping applies to every controller, is saved in the browser (`oslostil-gamepad-mapping` in localStorage), and **Tilbakestill til standard** restores the table above. Pressing a button on the controller highlights its row. The D-pad and stick, and the menu buttons, cannot be remapped. The help text on the intro screen and under the picture follows the mapping (`src/gamepad-layouts.ts`, `src/ui/gamepad-mapping.ts`).
 
 On the audio-test page A, B and + act as E. The stick needs a firmer push up than sideways, so running does not jump by accident. Like the touch controls, the controller sends the same key events as the keyboard (`src/ui/gamepad-controls.ts`). Pads the browser does not map to the standard layout are read in the Switch HID order (Y, B, A, X …) with the D-pad as a hat switch.
 
@@ -198,6 +201,7 @@ src/scoreboard.ts          local/global table choice, browser-local scores, scor
 server/                    score server (Cloud Run + Firestore), its own package; see server/README.md
 src/ui/touch-controls.ts   mobile/touch modes: buttons, joystick, arrow keys, start/pause and input-mode toggle
 src/ui/gamepad-controls.ts game controller (Switch Pro Controller over USB) polled per frame into key events
+src/ui/gamepad-mapping.ts  controller mapping page (button -> action), saved in localStorage
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)
 tools/sprites/girls.py     generator for the girls' sprite sheets
