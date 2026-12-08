@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0614">
+<title>Oslostil – Trenger du en pause?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+  /* Same palette and font as the game (src/style.css). */
+  :root { --bg: #0a0614; --frame: #1b0f33; --glow: #ff2bd6; --cyan: #2bf0ff; --fg: #e9e4ff; --muted: #9a8fc0; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    min-height: 100svh; display: flex; align-items: center; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse at 50% 30%, #2a0f4a 0%, transparent 60%), var(--bg);
+    color: var(--fg); font-family: "Press Start 2P", ui-monospace, monospace; text-align: center;
+  }
+  /* Faint CRT scanlines */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .12;
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255, 255, 255, .16) 3px 4px);
+  }
+  main {
+    width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 5vw, 32px);
+    padding: clamp(24px, 7vw, 40px) clamp(16px, 5vw, 32px);
+    background: var(--frame); border: 4px solid var(--frame); box-shadow: 0 0 0 2px var(--glow), 0 0 32px #ff2bd655;
+  }
+  h1 { margin: 0; font-size: clamp(16px, 5.2vw, 24px); line-height: 1.5; color: var(--cyan); text-shadow: 0 0 12px #2bf0ff88; }
+  .presents { margin: 0; font-size: clamp(10px, 3vw, 13px); line-height: 1.8; color: var(--muted); letter-spacing: .04em; }
+  .logo { position: relative; width: 100%; max-width: 424px; aspect-ratio: 212 / 70; }
+  .logo img { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .logo .base { inset: 0; width: 100%; height: 100%; }
+  /* Lamp light: 244×102 with 16 px padding around the 212×70 logo, as on the title screen. */
+  .logo .light { left: calc(-16 / 212 * 100%); top: calc(-16 / 70 * 100%); width: calc(244 / 212 * 100%); height: calc(102 / 70 * 100%); }
+  .place { margin: 0; font-size: clamp(10px, 3.2vw, 14px); line-height: 2; }
+  .place b { color: var(--glow); font-weight: normal; }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 { animation: blink 1.6s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: .55; } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trenger du en pause?</h1>
+  <p class="presents">Team Automat presenterer</p>
+  <div class="logo">
+    <img class="base" src="logo.png" alt="Oslostil" width="212" height="70">
+    <img class="light" src="logo-light.png" alt="" width="244" height="102">
+  </div>
+  <p class="place"><b>Sted:</b> I «Tannhjulet», rommet til venstre før du kommer til hovedsalen</p>
+</main>
+</body>
+</html>

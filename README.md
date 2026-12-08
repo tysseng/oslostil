@@ -45,7 +45,7 @@ You can also build just one with `pnpm build:dev` or `pnpm build:release`. `pnpm
 
 ## Play online (GitHub Pages)
 
-The game is published at **https://tysseng.github.io/oslostil/** (the dev build, with the dev panel on, is at `/dev/`).
+The game is published at **https://tysseng.github.io/oslostil/** (the dev build, with the dev panel on, is at `/dev/`). The static QR-code landing page in `qrlanding/` is copied as-is to `/qrlanding/`.
 
 - `.github/workflows/pages.yml` builds both single-file builds and deploys them on every push to `main` (or by hand: Actions → «Deploy to GitHub Pages» → Run workflow).
 - One-time setup: in the repo on GitHub, **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pages needs a public repo on a free plan.

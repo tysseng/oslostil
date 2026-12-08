@@ -1,6 +1,7 @@
 # Builds the game and publishes it on GitHub Pages on every push to main.
 #   https://<owner>.github.io/<repo>/       release build (dev mode off)
 #   https://<owner>.github.io/<repo>/dev/   dev build (dev panel on)
+#   https://<owner>.github.io/<repo>/qrlanding/   static landing page for the QR code (qrlanding/)
 # One-time setup: Settings → Pages → Build and deployment → Source: «GitHub Actions».
 name: Deploy to GitHub Pages
 
@@ -38,6 +39,7 @@ jobs:
           mkdir -p site/dev
           cp dist/release/index.html site/index.html
           cp dist/dev/index.html site/dev/index.html
+          cp -r qrlanding site/qrlanding
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
