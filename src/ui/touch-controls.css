@@ -19,7 +19,7 @@
 
 .touch-controls { --size: clamp(52px, 15vmin, 84px); position: fixed; inset: 0; z-index: 8; pointer-events: none; font-family: "Press Start 2P", ui-monospace, monospace; }
 .touch-controls[hidden] { display: none; }
-.touch-controls button, .touch-stick { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.touch-controls button, .touch-stick, .touch-arrows { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
 .touch-buttons {
   position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
@@ -55,5 +55,30 @@
   color: var(--fg); background: #1b0f33aa; border: 1px solid var(--muted); opacity: .8;
 }
 .touch-action[hidden] { display: none; }
-.touch-menu .touch-buttons, .touch-menu .touch-stick { display: none; }
+.touch-menu .touch-buttons, .touch-menu .touch-stick, .touch-menu .touch-arrows { display: none; }
 .touch-menu .touch-action { top: auto; bottom: max(18px, env(safe-area-inset-bottom, 0px)); font-size: 12px; padding: 12px 18px; }
+
+/* touch layout: buttons in a triangle (FYR on top, SLÅ left, KAST right) and keyboard-style arrow keys */
+.touch-controls[data-layout="touch"] .touch-stick, .touch-controls:not([data-layout="touch"]) .touch-arrows { display: none; }
+.touch-controls:not(.touch-menu)[data-layout="touch"] .touch-buttons {
+  display: grid; grid-template-columns: repeat(4, calc(var(--size) * .6)); grid-template-areas: ". fyr fyr ." "slaa slaa kast kast";
+  gap: calc(var(--size) * .1) 0;
+}
+.touch-controls[data-layout="touch"] .touch-button[data-code="KeyX"] { grid-area: slaa; justify-self: start; }
+.touch-controls[data-layout="touch"] .touch-button[data-code="KeyC"] { grid-area: kast; justify-self: end; }
+.touch-controls[data-layout="touch"] .touch-button[data-code="KeyV"] { grid-area: fyr; justify-self: center; }
+
+.touch-arrows {
+  position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: repeat(3, var(--size)); grid-template-rows: repeat(2, var(--size));
+  grid-template-areas: ". up ." "left down right"; gap: calc(var(--size) * .1);
+}
+.touch-arrow {
+  border-radius: 8px; border: 2px solid var(--cyan); padding: 0; background: #1b0f3399; color: var(--fg);
+  font: calc(var(--size) * .3)/1 system-ui, sans-serif; box-shadow: 0 0 12px #2bf0ff55;
+}
+.touch-arrow[data-code="ArrowUp"] { grid-area: up; }
+.touch-arrow[data-code="ArrowLeft"] { grid-area: left; }
+.touch-arrow[data-code="ArrowDown"] { grid-area: down; }
+.touch-arrow[data-code="ArrowRight"] { grid-area: right; }
+.touch-arrow.pressed { background: #2bf0ff66; transform: scale(.94); }

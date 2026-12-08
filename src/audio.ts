@@ -55,6 +55,8 @@ export class AudioEngine {
   syncOffset = 0;
   /** master gain, set once from ?volume */
   readonly volume = volumeFromUrl();
+  /** the page was opened with ?volume, so the title screen shows the level */
+  readonly volumeSet = new URLSearchParams(globalThis.location?.search ?? '').has('volume');
 
   constructor() {
     try { this.syncOffset = Number(localStorage.getItem(SYNC_KEY)) || 0; } catch { /* storage blocked */ }

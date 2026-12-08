@@ -12,6 +12,18 @@ const ACTIONS = [
   { code: 'KeyC', label: 'KAST', aria: 'Kast' },
   { code: 'KeyV', label: 'FYR', aria: 'Fyr av kinaputt' },
 ] as const;
+const ARROWS = [
+  { code: 'ArrowUp', label: '▲', aria: 'Hopp' },
+  { code: 'ArrowLeft', label: '◀', aria: 'Venstre' },
+  { code: 'ArrowDown', label: '▼', aria: 'Skli' },
+  { code: 'ArrowRight', label: '▶', aria: 'Høyre' },
+] as const;
+/** mobile: row of buttons and a floating joystick; touch: button triangle and four arrow keys */
+export type TouchLayout = 'mobile' | 'touch';
+type InputMode = 'keyboard' | TouchLayout;
+const MODES: readonly InputMode[] = ['keyboard', 'mobile', 'touch'];
+const MODE_LABELS: Record<InputMode, string> = { keyboard: 'tastatur', mobile: 'mobil', touch: 'touch' };
+const isMode = (v: string | null): v is InputMode => MODES.includes(v as InputMode);
 
 /**
  * Floating joystick: the centre is where the thumb lands and is dragged along once the thumb goes past the rim.
@@ -77,6 +89,7 @@ export interface TouchHost {
 
 export class TouchControls {
   enabled: boolean;
+  layout: TouchLayout = 'mobile';
   readonly toggle = document.createElement('button');
   private readonly el = document.createElement('div');
   private readonly stick = document.createElement('div');
@@ -88,15 +101,21 @@ export class TouchControls {
   private readonly tracker = new Stick();
   private stickHeld = new Set<string>();
   private actionLabel = '';
+  private readonly arrows = document.createElement('div');
+  /** arrow key under each pointer on the arrow pad; a thumb can slide from key to key */
+  private readonly arrowPointers = new Map<number, string>();
+  private arrowHeld = new Set<string>();
 
   constructor(private readonly host: TouchHost, private readonly canvas: HTMLCanvasElement) {
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked: fall back to detection */ }
     // ?input=touch|keyboard forces the mode, for embedders whose touchscreen reports a fine pointer.
     const forced = new URLSearchParams(location.search).get('input');
-    this.enabled = forced
-      ? forced === 'touch'
-      : stored ? stored === 'touch' : matchMedia('(pointer: coarse)').matches;
+    const mode: InputMode = isMode(forced) ? forced
+      : isMode(stored) ? stored
+      : matchMedia('(pointer: coarse)').matches ? 'mobile' : 'keyboard';
+    this.enabled = mode !== 'keyboard';
+    if (mode !== 'keyboard') this.layout = mode;
 
     this.el.className = 'touch-controls';
     this.el.setAttribute('aria-label', 'Touchkontroller');
@@ -106,6 +125,7 @@ export class TouchControls {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'touch-button';
+      b.dataset.code = code;
       b.textContent = label;
       b.setAttribute('aria-label', aria);
       this.holdable(b, code);
@@ -127,7 +147,24 @@ export class TouchControls {
     this.action.className = 'touch-action';
     this.action.addEventListener('pointerdown', (e) => e.preventDefault());
     this.action.addEventListener('click', () => this.tapAction());
-    this.el.append(buttons, this.stick, this.action);
+    this.arrows.className = 'touch-arrows';
+    this.arrows.setAttribute('role', 'group');
+    this.arrows.setAttribute('aria-label', 'Piltaster: løp, hopp og skli');
+    for (const { code, label, aria } of ARROWS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'touch-arrow';
+      b.dataset.code = code;
+      b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      this.arrows.append(b);
+    }
+    this.arrows.addEventListener('pointerdown', (e) => this.arrowStart(e));
+    this.arrows.addEventListener('pointermove', (e) => this.arrowMove(e));
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      this.arrows.addEventListener(type, (e) => this.arrowEnd(e.pointerId));
+    }
+    this.el.append(buttons, this.stick, this.arrows, this.action);
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
     // no double-tap or pinch zoom while playing (iOS ignores user-scalable=no)
     document.addEventListener('dblclick', (e) => { if (this.enabled) e.preventDefault(); }, { passive: false });
@@ -138,7 +175,10 @@ export class TouchControls {
 
     this.toggle.type = 'button';
     this.toggle.className = 'input-mode-toggle';
-    this.toggle.addEventListener('click', () => this.setEnabled(!this.enabled));
+    this.toggle.addEventListener('click', () => {
+      const next = MODES[(MODES.indexOf(this.mode()) + 1) % MODES.length];
+      this.setMode(next);
+    });
 
     // a tap on the picture starts / continues, like Enter (E on the release front page)
     canvas.addEventListener('pointerup', (e) => {
@@ -154,12 +194,15 @@ export class TouchControls {
     this.apply(false);
   }
 
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
-    try { localStorage.setItem(STORAGE_KEY, enabled ? 'touch' : 'keyboard'); } catch { /* not persisted */ }
+  setMode(mode: InputMode): void {
+    this.enabled = mode !== 'keyboard';
+    if (mode !== 'keyboard') this.layout = mode;
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* not persisted */ }
     this.apply();
-    if (enabled) this.host.enterFullscreen();
+    if (this.enabled) this.host.enterFullscreen();
   }
+
+  private mode(): InputMode { return this.enabled ? this.layout : 'keyboard'; }
 
   /** Keeps the start/pause button label and visibility in step with the game mode. Call once per frame. */
   tick(): void {
@@ -180,8 +223,11 @@ export class TouchControls {
     this.releaseAll();
     document.body.classList.toggle('touch-mode', this.enabled);
     this.el.hidden = !this.enabled;
-    this.toggle.textContent = this.enabled ? 'Modus: touch' : 'Modus: tastatur';
-    this.toggle.setAttribute('aria-label', this.enabled ? 'Bytt til tastaturmodus' : 'Bytt til touchmodus');
+    this.el.dataset.layout = this.layout;
+    const mode = this.mode();
+    const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    this.toggle.textContent = `Modus: ${MODE_LABELS[mode]}`;
+    this.toggle.setAttribute('aria-label', `Bytt til ${MODE_LABELS[next]}modus`);
     this.actionLabel = '';
     this.tick();
     if (notify) this.host.onModeChange();
@@ -259,10 +305,50 @@ export class TouchControls {
     this.stickHeld = next;
   }
 
+  private arrowStart(e: PointerEvent): void {
+    e.preventDefault();
+    this.arrows.setPointerCapture(e.pointerId);
+    this.arrowPointers.set(e.pointerId, '');
+    this.arrowMove(e);
+  }
+
+  private arrowMove(e: PointerEvent): void {
+    if (!this.arrowPointers.has(e.pointerId)) return;
+    this.arrowPointers.set(e.pointerId, this.arrowAt(e.clientX, e.clientY));
+    this.setArrows();
+  }
+
+  private arrowEnd(pointerId: number): void {
+    if (!this.arrowPointers.delete(pointerId)) return;
+    this.setArrows();
+  }
+
+  /** The arrow key under (x, y), or the nearest one while the thumb is in the gaps or just outside the pad. */
+  private arrowAt(x: number, y: number): string {
+    let best = '', bestDist = Infinity;
+    for (const b of this.arrows.children as HTMLCollectionOf<HTMLElement>) {
+      const r = b.getBoundingClientRect();
+      const dist = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (dist < bestDist) { best = b.dataset.code!; bestDist = dist; }
+    }
+    const pad = this.arrows.getBoundingClientRect();
+    return bestDist <= pad.width * 0.25 ? best : '';
+  }
+
+  private setArrows(): void {
+    const next = new Set([...this.arrowPointers.values()].filter(Boolean));
+    for (const code of this.arrowHeld) if (!next.has(code)) this.send('keyup', code);
+    for (const code of next) if (!this.arrowHeld.has(code)) { navigator.vibrate?.(5); this.send('keydown', code); }
+    this.arrowHeld = next;
+    for (const b of this.arrows.children as HTMLCollectionOf<HTMLElement>) b.classList.toggle('pressed', next.has(b.dataset.code!));
+  }
+
   private releaseAll(): void {
     for (const [code, button] of this.held) { button.classList.remove('pressed'); this.send('keyup', code); }
     this.held.clear();
     if (this.stickPointer !== null || this.stickHeld.size) this.stickEnd();
+    this.arrowPointers.clear();
+    this.setArrows();
   }
 
   private tap(code: string): void {

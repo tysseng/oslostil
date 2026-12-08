@@ -172,7 +172,7 @@ addEventListener('keydown', (e) => {
       document.body.classList.remove('front-page');
       if (canvasLabel !== null) canvas.setAttribute('aria-label', canvasLabel);
       resetTransform();
-      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad());
+      drawTitle(performance.now() / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad(), audio.volumeSet ? audio.volume : null);
       canvas.focus();
     }
     return;
@@ -290,7 +290,7 @@ function frame(now: number): void {
   }
   resetTransform();
   if (frontPage.active) { subtitles.set(null); frontPage.draw(); }
-  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad()); }
+  else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad(), audio.volumeSet ? audio.volume : null); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
   else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score), twoPlayer?.won(game) ?? true); }
   else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }

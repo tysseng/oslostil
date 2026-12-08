@@ -1,5 +1,11 @@
 Fikse touch for automat
 
+Change mapping:
+Based on mode A
+a - jump
+Switch B and Y, y slide
+Slå med ZR også.
+
 
 
 Bankterminal-pip

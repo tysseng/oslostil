@@ -335,7 +335,9 @@ function drawWithArrows(prefix: string, suffix: string, y: number): void {
   text(suffix, left + prefixWidth + 2 * arrowWidth + slashWidth + 2 * padding, y, color, size);
 }
 
-export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touch = false, gamepad: TitleGamepad | null = null): void {
+const VOLUME_X = W - 8, VOLUME_Y = GROUND - 12;
+/** `volume` is the ?volume gain (0–1), shown on the title screen; null when the URL does not set it. */
+export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touch = false, gamepad: TitleGamepad | null = null, volume: number | null = null): void {
   drawStartupBackdrop(t, true);
   text('ET AUTOMAT VICTORIA SPILL', W / 2, 82, '#2bf0ff', 6, 'center');
   drawGirl('friend', 130, GROUND, t, { ninja: false, idle: true });
@@ -353,6 +355,7 @@ export function drawTitle(t: number, loading: boolean, musicMuted: boolean, touc
   const connected = gamepad?.state === 'connected';
   drawTitleControls(musicMuted, connected ? gamepad.layout : null, connected ? gamepad.count : 0);
   if (gamepad && !touch) drawGamepadStatus(gamepad);
+  if (volume !== null) text(`VOLUM ${Math.round(volume * 100)}%`, VOLUME_X, VOLUME_Y, '#2bf0ff', 5, 'right');
 }
 
 export function drawCelebration(g: Game): void {

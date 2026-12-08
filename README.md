@@ -97,7 +97,12 @@ Add `?volume=0`–`100` to the URL to set the overall volume (soundtrack, sound 
 
 ### Touch mode (phones and tablets)
 
-Touch mode starts automatically on touch-first devices; **Modus: touch / Modus: tastatur** switches between touch and keyboard mode, and the choice is saved in the browser. In touch mode the picture fills the screen, the first tap enters fullscreen (and locks landscape where supported). The left thumb has a row of three buttons: **SLÅ** (X), **KAST** (C) and **FYR** (V). The right thumb has a floating joystick: put the thumb anywhere in the lower right and the stick centres there, then left/right runs, up jumps and down slides. Pulling back a little from the furthest point lets go of that direction and re-centres it, so a short flick reverses or double-jumps without returning to the middle. Double-tap and pinch zoom are blocked in touch mode. To start, tap anywhere on the picture or the **START** button at the top; the joystick and buttons are hidden until the game runs. The top button pauses during play (**II**) and otherwise acts as Enter (**FORTSETT**, **OK**, or **TILBAKE** on the audio-test page); tapping the picture also continues. On the initials screen the joystick cycles letters and slots. The controls send the same key events as the keyboard, so the game logic has no touch-specific code (`src/ui/touch-controls.ts`).
+Mobile mode starts automatically on touch-first devices; the **Modus** button cycles through **tastatur** (keyboard), **mobil** and **touch**, and the choice is saved in the browser (`?input=keyboard|mobile|touch` forces one). In mobile and touch mode the picture fills the screen, the first tap enters fullscreen (and locks landscape where supported). The two on-screen layouts:
+
+- **mobil**: the left thumb has a row of three buttons: **SLÅ** (X), **KAST** (C) and **FYR** (V). The right thumb has a floating joystick: put the thumb anywhere in the lower right and the stick centres there, then left/right runs, up jumps and down slides. Pulling back a little from the furthest point lets go of that direction and re-centres it, so a short flick reverses or double-jumps without returning to the middle.
+- **touch**: the left thumb has the three buttons in a triangle, **FYR** on top, **SLÅ** bottom left and **KAST** bottom right. The right thumb has four arrow keys laid out like a keyboard, ▲ on top and ◀ ▼ ▶ below; the thumb can slide from key to key without lifting.
+
+In both layouts double-tap and pinch zoom are blocked. To start, tap anywhere on the picture or the **START** button at the top; the on-screen controls are hidden until the game runs. The top button pauses during play (**II**) and otherwise acts as Enter (**FORTSETT**, **OK**, or **TILBAKE** on the audio-test page); tapping the picture also continues. On the initials screen the joystick or arrow keys cycle letters and slots. The controls send the same key events as the keyboard, so the game logic has no touch-specific code (`src/ui/touch-controls.ts`).
 
 ### Game controller (Nintendo Switch over USB)
 
@@ -191,7 +196,7 @@ src/ui/asset-dashboard.ts  runtime asset tables and browser-local stats saving
 src/ui/highscores.ts       three-letter initials entry and the top-ten table screen
 src/scoreboard.ts          local/global table choice, browser-local scores, score-server client
 server/                    score server (Cloud Run + Firestore), its own package; see server/README.md
-src/ui/touch-controls.ts   touch mode: buttons, joystick, start/pause and input-mode toggle
+src/ui/touch-controls.ts   mobile/touch modes: buttons, joystick, arrow keys, start/pause and input-mode toggle
 src/ui/gamepad-controls.ts game controller (Switch Pro Controller over USB) polled per frame into key events
 assets/oslostil.mp3        the song (final mix v8, first 150 s, 128 kbps)
 assets/sprites/            pixel-art sprite sheets (girls, automat, enemies.png + enemies.json)
