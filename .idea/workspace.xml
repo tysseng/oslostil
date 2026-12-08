@@ -7,10 +7,10 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Better iphone support?">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Link to mobile version">
+      <change afterPath="$PROJECT_DIR$/posters/spill-pa-mobil.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qrlanding/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/qrlanding/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,23 +27,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000073027153462" />
-      <entry key="MS500" value="1.3853869532635004" />
-      <entry key="S2" value="8.39806403558373" />
-      <entry key="S5" value="24.100758468948783" />
-      <entry key="S10" value="46.49768257349737" />
-      <entry key="S30" value="93.29395536046208" />
-      <entry key="S60" value="122.07815447026942" />
-      <entry key="M2" value="157.97800764803853" />
-      <entry key="M5" value="228.8052741427526" />
-      <entry key="M10" value="279.9670620969704" />
-      <entry key="M15" value="304.58924609498297" />
-      <entry key="M30" value="366.96748652032744" />
-      <entry key="H1" value="550.5280594188829" />
-      <entry key="H2" value="872.4851439841615" />
-      <entry key="H4" value="1231.4157183890436" />
-      <entry key="D1" value="2883.358108698448" />
-      <entry key="W1" value="7466.928313587622" />
+      <entry key="MS100" value="1.0000000095255628" />
+      <entry key="MS500" value="1.055454648950451" />
+      <entry key="S2" value="2.712224096585609" />
+      <entry key="S5" value="4.603997760497489" />
+      <entry key="S10" value="5.643634230662161" />
+      <entry key="S30" value="6.507013560197317" />
+      <entry key="S60" value="6.7479954956963" />
+      <entry key="M2" value="6.872677554804231" />
+      <entry key="M5" value="7.207272349968746" />
+      <entry key="M10" value="12.97816058138132" />
+      <entry key="M15" value="26.279254992061354" />
+      <entry key="M30" value="80.9235647898445" />
+      <entry key="H1" value="217.5637568160508" />
+      <entry key="H2" value="526.1312552358734" />
+      <entry key="H4" value="984.2388070856834" />
+      <entry key="D1" value="2898.6169966700613" />
+      <entry key="W1" value="7614.434907375202" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -57,31 +57,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="1.500253239235212E-189" />
-      <entry key="H1" value="3.8733102628570445E-95" />
-      <entry key="H2" value="6.223592421468565E-48" />
-      <entry key="H4" value="2.4947128935949125E-24" />
-      <entry key="D1" value="1.1645820589606267E-4" />
-      <entry key="W1" value="0.2741727570757599" />
+      <entry key="M30" value="4.2715510144788715E-191" />
+      <entry key="H1" value="6.535710377976772E-96" />
+      <entry key="H2" value="2.5565035454650015E-48" />
+      <entry key="H4" value="1.5989069846195161E-24" />
+      <entry key="D1" value="1.0813605788934558E-4" />
+      <entry key="W1" value="0.2712841133998465" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9592712324952245" />
-      <entry key="MS500" value="1.3751440327857845" />
-      <entry key="S2" value="8.385338989316162" />
-      <entry key="S5" value="24.086023238343955" />
-      <entry key="S10" value="46.483338736282015" />
-      <entry key="S30" value="93.28438161263198" />
-      <entry key="S60" value="122.07195779163118" />
-      <entry key="M2" value="157.97403917084984" />
-      <entry key="M5" value="228.80299049116962" />
-      <entry key="M10" value="279.9656667990185" />
-      <entry key="M15" value="304.5882299382163" />
-      <entry key="M30" value="366.96684463163155" />
-      <entry key="H1" value="550.5275457633056" />
-      <entry key="H2" value="872.484730562266" />
-      <entry key="H4" value="1231.4154278379265" />
-      <entry key="D1" value="2883.357951889157" />
-      <entry key="W1" value="7467.202041900358" />
+      <entry key="MS100" value="0.9726549566771041" />
+      <entry key="MS500" value="1.0496054774213774" />
+      <entry key="S2" value="2.708302459153756" />
+      <entry key="S5" value="4.6012910027630465" />
+      <entry key="S10" value="5.641966386431489" />
+      <entry key="S30" value="6.506370331155832" />
+      <entry key="S60" value="6.7476616841295805" />
+      <entry key="M2" value="6.872507492057549" />
+      <entry key="M5" value="7.207192547826997" />
+      <entry key="M10" value="12.977652480113289" />
+      <entry key="M15" value="26.2777596248014" />
+      <entry key="M30" value="80.9200734502986" />
+      <entry key="H1" value="217.5599022969773" />
+      <entry key="H2" value="526.1283082108356" />
+      <entry key="H4" value="984.2369346567588" />
+      <entry key="D1" value="2898.6165206468286" />
+      <entry key="W1" value="7614.705703195497" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -169,8 +169,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Level and scoring pretty good" />
-    <MESSAGE value="Tiny text change" />
     <MESSAGE value="Fixes" />
     <MESSAGE value="Added fullscreen" />
     <MESSAGE value="Delorean finished" />
@@ -194,6 +192,8 @@
     <MESSAGE value="Added printable posters" />
     <MESSAGE value="Slight text tweak" />
     <MESSAGE value="Better iphone support?" />
-    <option name="LAST_COMMIT_MESSAGE" value="Better iphone support?" />
+    <MESSAGE value="Better phone touch" />
+    <MESSAGE value="Link to mobile version" />
+    <option name="LAST_COMMIT_MESSAGE" value="Link to mobile version" />
   </component>
 </project>
