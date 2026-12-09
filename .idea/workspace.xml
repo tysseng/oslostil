@@ -7,33 +7,9 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved 2 player including scoreboard">
-      <change afterPath="$PROJECT_DIR$/src/two-player-params.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/two-player-params.test.mjs" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved 2 player including scoreboard. Fixed subway map in the background">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/draw.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/draw.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/scoreboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/scoreboard.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/style.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/two-player.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/two-player.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/two-player.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/two-player.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/highscores.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/highscores.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/highscores.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/highscores.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ui/subtitles.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/subtitles.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/scoreboard.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/scoreboard.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/station-train-lighting.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/station-train-lighting.test.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/sky-subway-map.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sky-subway-map.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,23 +26,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.0396489386834933" />
-      <entry key="MS500" value="5.971561035348532" />
-      <entry key="S2" value="17.331374876982107" />
-      <entry key="S5" value="30.43276875866337" />
-      <entry key="S10" value="39.80593818364837" />
-      <entry key="S30" value="61.40575337637608" />
-      <entry key="S60" value="87.4021402243848" />
-      <entry key="M2" value="113.55248681829062" />
-      <entry key="M5" value="136.99675340715564" />
-      <entry key="M10" value="151.11361996929944" />
-      <entry key="M15" value="169.2331581292749" />
-      <entry key="M30" value="242.88857418592823" />
-      <entry key="H1" value="372.5426622412051" />
-      <entry key="H2" value="599.5052305971519" />
-      <entry key="H4" value="987.7146055434349" />
-      <entry key="D1" value="3371.395156460455" />
-      <entry key="W1" value="8902.108613436976" />
+      <entry key="MS100" value="1.9148821459927037" />
+      <entry key="MS500" value="5.737835951370552" />
+      <entry key="S2" value="14.488524257307839" />
+      <entry key="S5" value="26.935354574188967" />
+      <entry key="S10" value="45.19910632241959" />
+      <entry key="S30" value="89.86511913159285" />
+      <entry key="S60" value="118.40971769183284" />
+      <entry key="M2" value="141.06042253574415" />
+      <entry key="M5" value="185.08389815602" />
+      <entry key="M10" value="251.34880665214231" />
+      <entry key="M15" value="300.83088481958464" />
+      <entry key="M30" value="413.0636850123168" />
+      <entry key="H1" value="571.4224060137819" />
+      <entry key="H2" value="818.1148183191563" />
+      <entry key="H4" value="1220.2803523273603" />
+      <entry key="D1" value="3629.181805558764" />
+      <entry key="W1" value="9178.863957138876" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -80,31 +56,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="9.2530825142472E-202" />
-      <entry key="H1" value="3.041887985157987E-101" />
-      <entry key="H2" value="5.515331345583044E-51" />
-      <entry key="H4" value="7.426527684983877E-26" />
-      <entry key="D1" value="6.483322631457619E-5" />
-      <entry key="W1" value="0.2521653304284" />
+      <entry key="M30" value="6.078485178533581E-202" />
+      <entry key="H1" value="2.4654584114388286E-101" />
+      <entry key="H2" value="4.965338267870658E-51" />
+      <entry key="H4" value="7.046515640989404E-26" />
+      <entry key="D1" value="6.426814083471812E-5" />
+      <entry key="W1" value="0.2518501698590623" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.9749000504933896" />
-      <entry key="MS500" value="5.928955219006169" />
-      <entry key="S2" value="17.299775228848585" />
-      <entry key="S5" value="30.41066572790148" />
-      <entry key="S10" value="39.791543534313334" />
-      <entry key="S30" value="61.39833864534224" />
-      <entry key="S60" value="87.39682357776081" />
-      <entry key="M2" value="113.5490131677927" />
-      <entry key="M5" value="136.9950706242321" />
-      <entry key="M10" value="151.1126935703587" />
-      <entry key="M15" value="169.23247149618837" />
-      <entry key="M30" value="242.8880484245004" />
-      <entry key="H1" value="372.54189990518114" />
-      <entry key="H2" value="599.5040860942274" />
-      <entry key="H4" value="987.7134171704852" />
-      <entry key="D1" value="3371.394539694435" />
-      <entry key="W1" value="8902.360272340908" />
+      <entry key="MS100" value="1.8614338097506837" />
+      <entry key="MS500" value="5.705439757166427" />
+      <entry key="S2" value="14.468867743939505" />
+      <entry key="S5" value="26.921067596039578" />
+      <entry key="S10" value="45.18707424035668" />
+      <entry key="S30" value="89.85681115486904" />
+      <entry key="S60" value="118.40407556739018" />
+      <entry key="M2" value="141.05697929158794" />
+      <entry key="M5" value="185.08195122427017" />
+      <entry key="M10" value="251.34738093349264" />
+      <entry key="M15" value="300.8297135422661" />
+      <entry key="M30" value="413.06283468078476" />
+      <entry key="H1" value="571.421514467907" />
+      <entry key="H2" value="818.1136451615529" />
+      <entry key="H4" value="1220.2791517932376" />
+      <entry key="D1" value="3629.181181779834" />
+      <entry key="W1" value="9179.115299739702" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -192,7 +168,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Added fullscreen" />
     <MESSAGE value="Delorean finished" />
     <MESSAGE value="Added audio test" />
     <MESSAGE value="replaced bank terminal" />
@@ -217,6 +192,7 @@
     <MESSAGE value="Better phone touch" />
     <MESSAGE value="Link to mobile version" />
     <MESSAGE value="Improved 2 player including scoreboard" />
-    <option name="LAST_COMMIT_MESSAGE" value="Improved 2 player including scoreboard" />
+    <MESSAGE value="Improved 2 player including scoreboard. Fixed subway map in the background" />
+    <option name="LAST_COMMIT_MESSAGE" value="Improved 2 player including scoreboard. Fixed subway map in the background" />
   </component>
 </project>
