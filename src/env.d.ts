@@ -7,4 +7,10 @@ interface ImportMetaEnv {
   readonly VITE_SCORE_API_URL?: string;
   /** 'true' lets dev builds post to the global table (e.g. against a local score server). */
   readonly VITE_SCORE_API_ALLOW_DEV?: string;
+  /** PostHog project key (phc_…). Without it no analytics are sent. */
+  readonly VITE_POSTHOG_KEY?: string;
+  /** PostHog ingestion host; defaults to EU Cloud (https://eu.i.posthog.com). */
+  readonly VITE_POSTHOG_HOST?: string;
+  /** 'true' lets dev builds send analytics. */
+  readonly VITE_POSTHOG_ALLOW_DEV?: string;
 }

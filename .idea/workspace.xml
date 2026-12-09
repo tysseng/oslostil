@@ -7,9 +7,16 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved 2 player including scoreboard. Fixed subway map in the background">
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Tweaked subway map">
+      <change afterPath="$PROJECT_DIR$/ANALYTICS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/analytics.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/analytics.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/workflows/pages.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/pages.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/render/sky-subway-map.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/sky-subway-map.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/env.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/env.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/touch-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/touch-controls.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,23 +33,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.9148821459927037" />
-      <entry key="MS500" value="5.737835951370552" />
-      <entry key="S2" value="14.488524257307839" />
-      <entry key="S5" value="26.935354574188967" />
-      <entry key="S10" value="45.19910632241959" />
-      <entry key="S30" value="89.86511913159285" />
-      <entry key="S60" value="118.40971769183284" />
-      <entry key="M2" value="141.06042253574415" />
-      <entry key="M5" value="185.08389815602" />
-      <entry key="M10" value="251.34880665214231" />
-      <entry key="M15" value="300.83088481958464" />
-      <entry key="M30" value="413.0636850123168" />
-      <entry key="H1" value="571.4224060137819" />
-      <entry key="H2" value="818.1148183191563" />
-      <entry key="H4" value="1220.2803523273603" />
-      <entry key="D1" value="3629.181805558764" />
-      <entry key="W1" value="9178.863957138876" />
+      <entry key="MS100" value="1.9936756303725267" />
+      <entry key="MS500" value="6.4238944828528135" />
+      <entry key="S2" value="18.660434159639827" />
+      <entry key="S5" value="29.59733543135321" />
+      <entry key="S10" value="35.740073835736865" />
+      <entry key="S30" value="40.9638800450027" />
+      <entry key="S60" value="42.44335103081149" />
+      <entry key="M2" value="43.346391581691016" />
+      <entry key="M5" value="50.97563671889324" />
+      <entry key="M10" value="72.59982857364862" />
+      <entry key="M15" value="90.0342791768174" />
+      <entry key="M30" value="130.4416796684229" />
+      <entry key="H1" value="237.30994447132477" />
+      <entry key="H2" value="505.9906651800504" />
+      <entry key="H4" value="994.4301218825613" />
+      <entry key="D1" value="3688.6668950060216" />
+      <entry key="W1" value="9471.18610114636" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -56,31 +63,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="6.078485178533581E-202" />
-      <entry key="H1" value="2.4654584114388286E-101" />
-      <entry key="H2" value="4.965338267870658E-51" />
-      <entry key="H4" value="7.046515640989404E-26" />
-      <entry key="D1" value="6.426814083471812E-5" />
-      <entry key="W1" value="0.2518501698590623" />
+      <entry key="M30" value="4.894631491686532E-204" />
+      <entry key="H1" value="2.2123814073724355E-102" />
+      <entry key="H2" value="1.487407613054251E-51" />
+      <entry key="H4" value="3.856692382151196E-26" />
+      <entry key="D1" value="5.812582990315279E-5" />
+      <entry key="W1" value="0.2482617891810653" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.8614338097506837" />
-      <entry key="MS500" value="5.705439757166427" />
-      <entry key="S2" value="14.468867743939505" />
-      <entry key="S5" value="26.921067596039578" />
-      <entry key="S10" value="45.18707424035668" />
-      <entry key="S30" value="89.85681115486904" />
-      <entry key="S60" value="118.40407556739018" />
-      <entry key="M2" value="141.05697929158794" />
-      <entry key="M5" value="185.08195122427017" />
-      <entry key="M10" value="251.34738093349264" />
-      <entry key="M15" value="300.8297135422661" />
-      <entry key="M30" value="413.06283468078476" />
-      <entry key="H1" value="571.421514467907" />
-      <entry key="H2" value="818.1136451615529" />
-      <entry key="H4" value="1220.2791517932376" />
-      <entry key="D1" value="3629.181181779834" />
-      <entry key="W1" value="9179.115299739702" />
+      <entry key="MS100" value="1.9356745517923402" />
+      <entry key="MS500" value="6.388862492036318" />
+      <entry key="S2" value="18.63493500911972" />
+      <entry key="S5" value="29.580704085051142" />
+      <entry key="S10" value="35.729908111166075" />
+      <entry key="S30" value="40.95996163086527" />
+      <entry key="S60" value="42.441316422660435" />
+      <entry key="M2" value="43.345350210474955" />
+      <entry key="M5" value="50.97510726726342" />
+      <entry key="M10" value="72.59939387274407" />
+      <entry key="M15" value="90.03389736664123" />
+      <entry key="M30" value="130.44139230667588" />
+      <entry key="H1" value="237.30966571646113" />
+      <entry key="H2" value="505.99018109786977" />
+      <entry key="H4" value="994.4293845431698" />
+      <entry key="D1" value="3688.666314708495" />
+      <entry key="W1" value="9471.433860211462" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -168,7 +175,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Delorean finished" />
     <MESSAGE value="Added audio test" />
     <MESSAGE value="replaced bank terminal" />
     <MESSAGE value="Mobile play" />
@@ -193,6 +199,7 @@
     <MESSAGE value="Link to mobile version" />
     <MESSAGE value="Improved 2 player including scoreboard" />
     <MESSAGE value="Improved 2 player including scoreboard. Fixed subway map in the background" />
-    <option name="LAST_COMMIT_MESSAGE" value="Improved 2 player including scoreboard. Fixed subway map in the background" />
+    <MESSAGE value="Tweaked subway map" />
+    <option name="LAST_COMMIT_MESSAGE" value="Tweaked subway map" />
   </component>
 </project>

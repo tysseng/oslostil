@@ -19,6 +19,9 @@ import { GamepadControls } from './ui/gamepad-controls';
 import { gamepadLayout } from './gamepad-layouts';
 import { GamepadMappingPage } from './ui/gamepad-mapping';
 import { HomeScreenHint } from './ui/home-screen-hint';
+import { Analytics, ChangeTracker, RunTracker, trackingRefused } from './analytics';
+import { SCORE_LIMIT } from './scoreboard';
+import { version } from '../package.json';
 import './style.css';
 
 const audio = new AudioEngine();
@@ -57,6 +60,29 @@ function split(): boolean {
 function screenShare(): number {
   return split() ? 0.5 : 1;
 }
+const analytics = new Analytics({
+  key: import.meta.env.VITE_POSTHOG_KEY,
+  host: import.meta.env.VITE_POSTHOG_HOST,
+  // dev builds only report when explicitly allowed, so playtesting does not skew the numbers
+  allowed: !trackingRefused() && (!__DEV_MODE_DEFAULT__ || import.meta.env.VITE_POSTHOG_ALLOW_DEV === 'true'),
+  context: () => ({
+    // the local file path is nobody's business when the game runs from disk
+    ...(location.protocol.startsWith('http') ? { $current_url: location.href, $host: location.host, $pathname: location.pathname } : {}),
+    $referrer: document.referrer || '$direct',
+    $screen_width: window.screen.width,
+    $screen_height: window.screen.height,
+    $lib: 'oslostil',
+    version,
+    build: __DEV_MODE_DEFAULT__ ? 'dev' : 'release',
+    two_player_setup: !!twoPlayer,
+    maximize: twoPlayer?.maximize ?? false,
+    scoreboard: scoreboard.mode,
+    input_mode: touch.mode(),
+    gamepads: gamepad.count,
+    music: audio.musicMuted ? 'off' : 'on',
+    fullscreen: !!document.fullscreenElement,
+  }),
+});
 const scoreModeButton = document.querySelector<HTMLButtonElement>('.score-mode-toggle')!;
 function showScoreMode(): void {
   const global = scoreboard.mode === 'global';
@@ -143,6 +169,30 @@ const touch = new TouchControls({
 }, canvas);
 fullscreenButton.before(touch.toggle);
 const homeScreenHint = new HomeScreenHint();
+const tracker = new RunTracker(analytics, {
+  top: game,
+  bottom: twoPlayer?.bottom,
+  players: () => twoPlayer?.players ?? 1,
+  place: (score) => scoreboard.place(score),
+  limit: SCORE_LIMIT,
+});
+// choices the player makes: setting_changed { setting, value, from }
+const settings = new ChangeTracker(() => ({
+  players: twoPlayer ? (twoPlayer.choice === 2 ? 'duel' : 'single') : undefined,
+  scoreboard: scoreboard.mode,
+  input_mode: touch.mode(),
+  music: audio.musicMuted ? 'off' : 'on',
+  fullscreen: !!document.fullscreenElement,
+  gamepads: gamepad.count,
+}), (setting, value, from) => analytics.capture('setting_changed', { setting, value, from }));
+// side screens (the home-screen hint opens by itself on iPhone): screen_opened { screen }
+const screens = new ChangeTracker(() => ({
+  audio_test: frontPage.active,
+  gamepad_mapping: gamepadMapping.open,
+  home_screen_hint: homeScreenHint.open,
+}), (screen, open) => { if (open) analytics.capture('screen_opened', { screen }); });
+analytics.capture('$pageview');
+addEventListener('pagehide', () => tracker.leave());
 homeScreenHint.dialog.addEventListener('close', () => canvas.focus());
 fullscreenButton.disabled = !document.fullscreenEnabled;
 if (fullscreenButton.disabled) fullscreenButton.title = 'Fullskjerm er ikke tilgjengelig i denne nettleseren.';
@@ -329,6 +379,9 @@ function frame(now: number): void {
     if (game.mode === 'pause' && !game.cleanPause) drawPause();
   }
   twoPlayer?.frame(now, dt);
+  tracker.tick();
+  settings.tick();
+  screens.tick();
   dev.tick();
   editor.tick();
   touch.tick();

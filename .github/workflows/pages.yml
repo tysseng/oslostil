@@ -34,6 +34,9 @@ jobs:
         env:
           # score server URL (Settings → Secrets and variables → Actions → Variables); empty = local table only
           VITE_SCORE_API_URL: ${{ vars.SCORE_API_URL }}
+          # PostHog analytics (see ANALYTICS.md); empty key = no analytics, empty host = EU Cloud
+          VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
       - name: Assemble the site
         run: |
           mkdir -p site/dev

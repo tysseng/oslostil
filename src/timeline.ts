@@ -166,7 +166,7 @@ const LYRICS_RAW: [number, string][] = [
   [67.4, 'tog og bane, hvor jeg vil – (Oslostil, Oslostil)'],
   [71.27, 'du og jeg, helt uten bil – (Oslostil, Oslostil)'],
   [75.07, 'sett inn kort, det blir et spill – Oslostil, Oslostil!'],
-  [80.8, 'Ett trykk på et flagg – hun kan visst engelsk'],
+  [80.8, 'Ett trykk på et flagg – hun kan visst engelsk og'],
   [84.0, '«Choose travellers» – our enemies! Hvem er det vi skal slå?'],
   [87.85, 'hele Oslo på en skjerm, hun viser våre mål'],
   [91.95, 'Vi scroller gjennom byen: hvor skal kampen vår stå?'],

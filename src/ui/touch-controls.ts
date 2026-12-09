@@ -223,7 +223,8 @@ export class TouchControls {
     if (persist) try { localStorage.setItem(SWAP_KEY, swapped ? '1' : '0'); } catch { /* not persisted */ }
   }
 
-  private mode(): InputMode { return this.enabled ? this.layout : 'keyboard'; }
+  /** keyboard, or the touch layout in use */
+  mode(): InputMode { return this.enabled ? this.layout : 'keyboard'; }
 
   /** Keeps the start/pause button label and visibility in step with the game mode. Call once per frame. */
   tick(): void {

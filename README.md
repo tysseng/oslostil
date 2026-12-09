@@ -53,6 +53,10 @@ The game is published at **https://tysseng.github.io/oslostil/** (the dev build,
 - One-time setup: in the repo on GitHub, **Settings → Pages → Build and deployment → Source: GitHub Actions**. Pages needs a public repo on a free plan.
 - Everything (code, sprites, the song) is inlined in one `index.html`, so no base path or asset setup is needed. The manifest and icons from `public/` sit next to it and are linked with relative paths. Only the Press Start 2P font is loaded from Google Fonts.
 
+## Analytics
+
+Anonymous usage events (intro views, game starts and ends, one score event per player in both single player and duel, setting changes) go to PostHog when `VITE_POSTHOG_KEY` is set (for GitHub Pages: the repository variable `POSTHOG_KEY`). No cookies, no person profiles. See [`ANALYTICS.md`](ANALYTICS.md) for setup and every event with its payload.
+
 ## Highscore server
 
 The top-ten table is either **global** (on the score server in [`server/`](server/README.md), Cloud Run + Firestore) or **local** (this browser only). **Toppliste: global / Toppliste: lokal** on the startup screen switches between them; the choice is saved in the browser and applies from the next game. Global is the default. In local mode the game never calls the server.
