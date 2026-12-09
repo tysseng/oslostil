@@ -12,6 +12,7 @@ function makeContext(canvas, name) {
     save() { stack.push({ filter: this.filter, globalCompositeOperation: this.globalCompositeOperation }); },
     restore() { Object.assign(this, stack.pop()); },
     clearRect() {},
+    moveTo() {}, lineTo() {}, stroke() {}, fill() {}, roundRect() {},
     createLinearGradient: () => ({ addColorStop() {} }),
     createConicGradient(angle, x, y) {
       const gradient = { angle, x, y, stops: [], addColorStop(offset, color) { this.stops.push([offset, color]); } };

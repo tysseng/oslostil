@@ -1,7 +1,9 @@
-import { INITIALS_SECONDS } from '../config';
+import { INITIALS_SECONDS, INTRO_SECONDS, SCORES_SECONDS } from '../config';
 import type { Game } from '../game';
 import { SCORE_LIMIT as LIMIT, type Highscore, type Scoreboard, type SubmitResult } from '../scoreboard';
 import './highscores.css';
+
+export type EntryKey = 'up' | 'down' | 'left' | 'right' | 'enter';
 
 export class Highscores {
   private readonly el = document.createElement('section');
@@ -24,8 +26,24 @@ export class Highscores {
   private saving = false;
   /** bumped whenever the screen is left, so a late server reply is ignored */
   private visit = 0;
+  /** last activity on the intro; the table shows after INTRO_SECONDS without any */
+  private introSince = 0;
+  /** when the intro's table hands back to the intro; null while it is not showing */
+  private showcaseUntil: number | null = null;
+  /**
+   * The other player's entry in a duel. Both enter initials at the same time, and the screen is only left
+   * once both are done. Only player 1's entry leaves it (and owns the intro's table); player 2's asks it to.
+   */
+  partner: Highscores | null = null;
 
-  constructor(private readonly game: Game, screen: HTMLElement, private readonly board: Scoreboard) {
+  /** `player` 2 is the second screen in a duel: it never takes the keyboard focus, its keys come from press(). */
+  constructor(private readonly game: Game, screen: HTMLElement, private readonly board: Scoreboard, private readonly player: 1 | 2 = 1) {
+    if (player === 1) {
+      const activity = () => { this.introSince = performance.now(); };
+      addEventListener('keydown', activity, { capture: true });
+      addEventListener('pointerdown', activity, { capture: true });
+    }
+    const id = player === 1 ? '' : `-${player}`;
     this.el.className = 'highscores';
     this.el.hidden = true;
     this.el.setAttribute('aria-label', 'Highscores');
@@ -33,17 +51,18 @@ export class Highscores {
       <h2>HIGHSCORE</h2>
       <div class="score-placement"></div>
       <div class="initials-entry">
-        <div class="score-entry"><div id="score-initials" class="arcade-initials" tabindex="0" role="textbox"
-          aria-label="Tre initialer" aria-describedby="initials-help"><div class="initials-letters" aria-hidden="true"><span></span><span></span><span></span></div></div>
+        <div class="score-entry"><div id="score-initials${id}" class="arcade-initials" tabindex="${player === 1 ? 0 : -1}" role="textbox"
+          aria-label="Tre initialer" aria-describedby="initials-help${id}"><div class="initials-letters" aria-hidden="true"><span></span><span></span><span></span></div></div>
           <span class="current-score"></span></div>
-        <div id="initials-help">OPP/NED: BOKSTAV &nbsp; VENSTRE/HØYRE: PLASS</div>
+        <div id="initials-help${id}" class="initials-help">OPP/NED: BOKSTAV &nbsp; VENSTRE/HØYRE: PLASS</div>
         <div class="initials-timer" aria-hidden="true"></div>
       </div>
       <table><thead><tr><th scope="col">PLACE</th><th scope="col">PLAYER</th><th scope="col">SCORE</th></tr></thead><tbody></tbody></table>
       <p role="status"></p>`;
     screen.append(this.el);
     this.entry = this.el.querySelector('.initials-entry')!;
-    this.input = this.el.querySelector('#score-initials')!;
+    this.input = this.el.querySelector('.arcade-initials')!;
+    if (player !== 1) this.el.classList.add('without-focus');
     this.letters = Array.from(this.el.querySelectorAll<HTMLElement>('.initials-letters span'));
     this.score = this.el.querySelector('.current-score')!;
     this.rows = this.el.querySelector('tbody')!;
@@ -54,7 +73,7 @@ export class Highscores {
     this.timer = this.el.querySelector('.initials-timer')!;
     this.letters.forEach((letter, index) => {
       letter.addEventListener('click', () => {
-        this.input.focus();
+        if (this.player === 1) this.input.focus();
         this.selectLetter(index);
       });
     });
@@ -66,34 +85,62 @@ export class Highscores {
         this.selectLetter(Math.min(2, this.letterIndex + 1));
         return;
       }
-      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const key = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const)[e.key as 'ArrowUp'];
+      if (!key) return;
       e.preventDefault();
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        this.selectLetter((this.letterIndex + (e.key === 'ArrowRight' ? 1 : 2)) % 3);
-      } else {
-        const letters = this.initials.split('');
-        const current = letters[this.letterIndex].charCodeAt(0) - 65;
-        letters[this.letterIndex] = String.fromCharCode(65 + (current + (e.key === 'ArrowUp' ? 1 : 25)) % 26);
-        this.initials = letters.join('');
-        this.selectLetter(this.letterIndex);
-      }
+      this.press(key);
     });
   }
 
+  /** A key on the initials screen; true when it was used. */
+  press(key: EntryKey): boolean {
+    if (this.game.mode !== 'highscore' || this.saving) return false;
+    if (key === 'enter') {
+      this.tick(performance.now());
+      if (this.returnAt !== null) this.finish();
+      else if (this.letterIndex < 2) this.selectLetter(this.letterIndex + 1);
+      else void this.save();
+    } else if (this.returnAt !== null) {
+      return false;
+    } else if (key === 'left' || key === 'right') {
+      this.selectLetter((this.letterIndex + (key === 'right' ? 1 : 2)) % 3);
+    } else {
+      const letters = this.initials.split('');
+      const current = letters[this.letterIndex].charCodeAt(0) - 65;
+      letters[this.letterIndex] = String.fromCharCode(65 + (current + (key === 'up' ? 1 : 25)) % 26);
+      this.initials = letters.join('');
+      this.selectLetter(this.letterIndex);
+    }
+    return true;
+  }
+
+  private shownLongEnough(now: number): boolean {
+    return this.returnAt !== null && now >= this.returnAt;
+  }
+
+  /** Still entering initials (or saving them). */
+  get entering(): boolean {
+    return this.active && this.returnAt === null;
+  }
+
+  /** In a duel the other player's higher score counts too, until it has been saved to the table. */
   place(score: number): number {
-    return this.board.place(score);
+    const rival = this.partner;
+    const pending = rival && ['celebrate', 'win', 'highscore'].includes(rival.game.mode) && !(rival.active && rival.returnAt !== null)
+      && rival.game.s.score > score;
+    return this.board.place(score) + (pending ? 1 : 0);
   }
 
   keyDown(e: KeyboardEvent): boolean {
+    if (this.game.mode === 'scores') {
+      e.preventDefault();
+      this.leaveShowcase();
+      return true;
+    }
     if (this.game.mode !== 'highscore') return false;
     if (e.code === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      if (!e.repeat && !this.saving) {
-        this.tick(performance.now());
-        if (this.returnAt !== null) this.finish();
-        else if (this.letterIndex < 2) this.selectLetter(this.letterIndex + 1);
-        else void this.save();
-      }
+      if (!e.repeat) this.press('enter');
     }
     return true;
   }
@@ -121,7 +168,7 @@ export class Highscores {
     this.table.hidden = false;
     this.el.classList.remove('entering-score');
     this.heading.textContent = this.board.runMode === 'global' ? 'GLOBAL HIGHSCORES' : 'HIGHSCORES';
-    document.getElementById('game')?.focus();
+    if (this.player === 1) document.getElementById('game')?.focus();
     this.status.textContent = message;
     this.returnAt = now + 7000;
   }
@@ -162,7 +209,13 @@ export class Highscores {
     }
   }
 
+  /** Back to the intro once this entry and the partner's are both done. */
   private finish(): void {
+    if (this.returnAt === null || this.partner?.entering) return;
+    if (this.player !== 1) {
+      this.partner?.finish();
+      return;
+    }
     this.visit++;
     this.game.intro();
     this.active = false;
@@ -171,10 +224,50 @@ export class Highscores {
     document.getElementById('game')?.focus();
   }
 
-  tick(now: number): void {
+  /** The intro's top-ten table: the selected one, refreshed from the server when it is global. */
+  private showcase(now: number): void {
+    const visit = this.visit;
+    this.showcaseUntil = now + SCORES_SECONDS * 1000;
+    this.el.classList.remove('entering-score');
+    this.entry.hidden = true;
+    this.placement.hidden = true;
+    this.table.hidden = false;
+    const global = this.board.mode === 'global';
+    this.heading.textContent = global ? 'GLOBAL HIGHSCORES' : 'HIGHSCORES';
+    const cached = this.board.tableScores();
+    this.render(cached);
+    this.status.textContent = global ? (cached.length ? '' : 'LASTER…') : this.board.loadError;
+    if (!global) return;
+    void this.board.loadTable().then((message) => {
+      if (visit !== this.visit || this.game.mode !== 'scores') return;
+      this.render(this.board.tableScores());
+      this.status.textContent = message;
+    });
+  }
+
+  private leaveShowcase(): void {
+    this.visit++;
+    this.showcaseUntil = null;
+    this.game.intro();
+    this.el.hidden = true;
+    document.body.classList.remove('showing-highscores');
+  }
+
+  /** `titleIdle`: the intro is showing with nothing open over it, so it may cycle to the table. */
+  tick(now: number, titleIdle = false): void {
+    if (this.game.mode !== 'title' || !titleIdle) this.introSince = now;
+    else if (now - this.introSince >= INTRO_SECONDS * 1000) this.game.showScores();
+    if (this.game.mode === 'scores') {
+      if (this.showcaseUntil === null) this.showcase(now);
+      else if (now >= this.showcaseUntil) return this.leaveShowcase();
+    } else if (this.showcaseUntil !== null) {
+      this.visit++;
+      this.showcaseUntil = null;
+    }
     const active = this.game.mode === 'highscore';
-    document.body.classList.toggle('showing-highscores', active);
-    this.el.hidden = !active;
+    const visible = active || this.game.mode === 'scores';
+    if (this.player === 1) document.body.classList.toggle('showing-highscores', visible);
+    this.el.hidden = !visible;
     if (!active) {
       if (this.active) this.visit++;
       this.active = false;
@@ -195,7 +288,7 @@ export class Highscores {
       const loadError = this.board.runMode === 'local' ? this.board.loadError : '';
       this.status.textContent = loadError;
       this.render(this.board.scores());
-      this.input.focus();
+      if (this.player === 1) this.input.focus();
       this.selectLetter(0);
       const place = this.place(this.game.s.score);
       this.placement.textContent = `YOU PLACED #${place}`;
@@ -211,10 +304,7 @@ export class Highscores {
       if (this.timer.textContent !== text) this.timer.textContent = text;
       if (now >= this.entryDeadline) void this.save();
     }
-    if (this.returnAt !== null && now >= this.returnAt) {
-      this.finish();
-      this.el.hidden = true;
-      this.active = false;
-    }
+    // in a duel, both tables get their full time on screen
+    if (this.shownLongEnough(now) && (!this.partner?.active || this.partner.shownLongEnough(now))) this.finish();
   }
 }

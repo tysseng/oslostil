@@ -35,7 +35,7 @@ export function horizontalBounds(): { left: number; right: number } {
 }
 
 /** Draw a hi-res image smoothly at (x, y) with size w × h in game pixels. */
-export function drawHiRes(img: HTMLImageElement, x: number, y: number, w: number, h: number): void {
+export function drawHiRes(img: CanvasImageSource, x: number, y: number, w: number, h: number): void {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, x, y, w, h);

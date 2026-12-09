@@ -75,6 +75,12 @@ export class AudioEngine {
     return this.ctx;
   }
 
+  /** Lets the audio start later, outside the key press (e.g. after a countdown). Call inside a user gesture. */
+  unlock(): void {
+    const ctx = this.ensure();
+    if (ctx.state === 'suspended') void ctx.resume();
+  }
+
   async load(url: string): Promise<void> {
     const ctx = this.ensure();
     const buf = await (await fetch(url)).arrayBuffer();

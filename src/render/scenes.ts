@@ -26,6 +26,7 @@ import sunLightUrl from '../../assets/backgrounds/sun-light.png';
 import sunBossUrl from '../../assets/backgrounds/sun-boss.png';
 import sunBossLightUrl from '../../assets/backgrounds/sun-boss-light.png';
 import sunMeta from '../../assets/backgrounds/sun.json';
+import { drawSkySubwayMap } from './sky-subway-map';
 import propsUrl from '../../assets/sprites/props.png';
 import propsLightUrl from '../../assets/sprites/props-light.png';
 import propsMeta from '../../assets/sprites/props.json';
@@ -477,6 +478,7 @@ export function drawScene(scene: SceneName, t: number, bx: number, beatFlash: nu
   const { left, right } = horizontalBounds();
   const name: SceneName = scene === 'map' && t >= COLOR_T ? 'map2' : scene;
   sky(SKY[name]);
+  if (name === 'map') drawSkySubwayMap(t, SKY[name]);
   // filler skylines sit just in front of the sky gradient, behind every moving background layer
   if (FILLER_SKYLINE_SCENES.has(name)) drawFillerBackgroundItems?.();
   if (name !== 'neon' && name !== 'boss') drawFarBackgroundItems?.();

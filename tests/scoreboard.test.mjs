@@ -122,6 +122,24 @@ test('the end of the song refreshes the global table', async () => {
   assert.deepEqual(board.scores(), [{ initials: 'NEW', score: 9500 }]);
 });
 
+test('the intro table is the selected one, loaded fresh when global and kept if the server is gone', async () => {
+  const storage = memoryStorage({ [LOCAL_KEY]: JSON.stringify([{ initials: 'OLD', score: 100 }]) });
+  let down = false;
+  const { fetch, calls } = fakeFetch(() => (down ? { throws: true } : { body: { scores: [{ initials: 'NEW', score: 9500 }] } }));
+  const board = new Scoreboard({ apiUrl: API, storage, fetch });
+  assert.deepEqual(board.tableScores(), []);
+  assert.equal(await board.loadTable(), '');
+  assert.deepEqual(board.tableScores(), [{ initials: 'NEW', score: 9500 }]);
+  down = true;
+  assert.match(await board.loadTable(), /Ingen kontakt/);
+  assert.deepEqual(board.tableScores(), [{ initials: 'NEW', score: 9500 }]);
+  board.setMode('local');
+  const before = calls.length;
+  assert.equal(await board.loadTable(), '');
+  assert.deepEqual(board.tableScores(), [{ initials: 'OLD', score: 100 }]);
+  assert.equal(calls.length, before);
+});
+
 test('an unreachable server is reported and not mixed into the local table', async () => {
   const { fetch } = fakeFetch(() => ({ throws: true }));
   const storage = memoryStorage();
@@ -144,4 +162,41 @@ test('a late submission is explained', async () => {
   const result = await board.submit({ initials: 'JOA', score: 100 });
   assert.equal(result.rank, null);
   assert.match(result.message, /For sent/);
+});
+
+test('in a duel each player has an own global session', async () => {
+  let sessions = 0;
+  const { fetch, calls } = fakeFetch(({ url }) => {
+    if (url.endsWith('/sessions')) return { status: 201, body: { id: `0b5e8c84-91f0-4bb1-9c1a-3d4c37e3a6f${++sessions}`, scores: [] } };
+    if (url.endsWith('/score')) return { status: 201, body: { rank: 1, scores: [] } };
+    return { status: 204 };
+  });
+  const board = new Scoreboard({ apiUrl: API, storage: memoryStorage(), fetch });
+  const partner = board.partner();
+  board.started();
+  partner.started();
+  await partner.submit({ initials: 'TWO', score: 100 });
+  await board.submit({ initials: 'ONE', score: 50 });
+  assert.deepEqual(calls.filter(({ url }) => url.endsWith('/score')).map(({ url, body }) => `${url.split('/')[4]} ${body.initials}`), [
+    '0b5e8c84-91f0-4bb1-9c1a-3d4c37e3a6f2 TWO',
+    '0b5e8c84-91f0-4bb1-9c1a-3d4c37e3a6f1 ONE',
+  ]);
+});
+
+test('in a duel both players share the local table and the selected mode', async () => {
+  const storage = memoryStorage({ [MODE_KEY]: 'local' });
+  const board = new Scoreboard({ storage });
+  const partner = board.partner();
+  board.started();
+  partner.started();
+  await board.submit({ initials: 'ONE', score: 50 });
+  const result = await partner.submit({ initials: 'TWO', score: 100 });
+  assert.equal(result.rank, 1);
+  assert.deepEqual(board.scores(), [{ initials: 'TWO', score: 100 }, { initials: 'ONE', score: 50 }]);
+  assert.deepEqual(JSON.parse(storage.data.get(LOCAL_KEY)), board.scores());
+  assert.equal(partner.place(75), 2);
+  const global = new Scoreboard({ apiUrl: API, storage: memoryStorage(), fetch: fakeFetch().fetch });
+  const other = global.partner();
+  global.setMode('local');
+  assert.equal(other.mode, 'local');
 });

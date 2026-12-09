@@ -54,7 +54,8 @@ function segmentBox(x: number, y: number, dx: number, dy: number, left: number, 
   return enter;
 }
 
-export type Mode = 'loading' | 'title' | 'play' | 'pause' | 'celebrate' | 'win' | 'editor' | 'highscore';
+/** 'highscore' enters initials after a run; 'scores' is the top-ten table the intro cycles to. */
+export type Mode = 'loading' | 'title' | 'play' | 'pause' | 'celebrate' | 'win' | 'editor' | 'highscore' | 'scores';
 const BEST_KEY = 'oslostil-best';
 
 /** A run's lifecycle, reported to the scoreboard (the global one tells the score server). */
@@ -96,6 +97,12 @@ export class Game {
     this.cleanPause = false;
     this.winReturnAt = 0;
     this.mode = 'title';
+  }
+
+  showScores(): void {
+    if (this.mode !== 'title') return;
+    this.keys.clear();
+    this.mode = 'scores';
   }
 
   private showWin(now: number): void {

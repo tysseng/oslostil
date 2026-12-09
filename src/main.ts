@@ -13,7 +13,8 @@ import { Subtitles } from './ui/subtitles';
 import { LevelEditor } from './ui/editor';
 import { Highscores } from './ui/highscores';
 import { TouchControls } from './ui/touch-controls';
-import { TwoPlayer, twoPlayerRequested } from './two-player';
+import { TwoPlayer } from './two-player';
+import { maximizeRequested, twoPlayerRequested } from './two-player-params';
 import { GamepadControls } from './ui/gamepad-controls';
 import { gamepadLayout } from './gamepad-layouts';
 import { GamepadMappingPage } from './ui/gamepad-mapping';
@@ -35,7 +36,7 @@ function openFrontPage(): void {
   canvas.setAttribute('aria-label', 'Trykk E for å gå tilbake til spillet');
   canvas.focus();
 }
-const subtitles = new Subtitles(screen, canvas, twoPlayerRequested());
+const subtitles = new Subtitles(screen, canvas, () => split());
 const dev = new DevPanel(game, screen, canvas, __DEV_MODE_DEFAULT__);
 const editor = new LevelEditor(game, screen);
 const scoreboard = new Scoreboard({
@@ -46,10 +47,16 @@ const scoreboard = new Scoreboard({
 game.run = scoreboard;
 const highscores = new Highscores(game, screen, scoreboard);
 const twoPlayer = twoPlayerRequested()
-  ? new TwoPlayer(game, screen, { frontPageActive: () => frontPage.active, place: (score) => highscores.place(score) })
+  ? new TwoPlayer(game, screen, { frontPageActive: () => frontPage.active, highscores, scoreboard }, maximizeRequested())
   : null;
-/** Share of the window height each game screen may use: two stacked screens in two-player mode. */
-const screenShare = twoPlayer ? 0.5 : 1;
+/** Two stacked screens (two-player mode; with ?maximize only during a duel). */
+function split(): boolean {
+  return twoPlayer?.split ?? false;
+}
+/** Share of the window height each game screen may use. */
+function screenShare(): number {
+  return split() ? 0.5 : 1;
+}
 const scoreModeButton = document.querySelector<HTMLButtonElement>('.score-mode-toggle')!;
 function showScoreMode(): void {
   const global = scoreboard.mode === 'global';
@@ -211,7 +218,7 @@ function fullscreenScale(): number {
   const frameY = parseFloat(frame.borderTopWidth) + parseFloat(frame.borderBottomWidth);
   const width = document.body.clientWidth - parseFloat(body.paddingLeft) - parseFloat(body.paddingRight) - frameX;
   const height = document.body.clientHeight - parseFloat(body.paddingTop) - parseFloat(body.paddingBottom);
-  const screens = twoPlayer ? 2 : 1;
+  const screens = split() ? 2 : 1;
   const buttons = fullscreenButton.offsetHeight;
   const free = height - screens * (parseFloat(body.rowGap) || 0) - buttons - screens * frameY;
   return Math.max(1, Math.min(width / W, free / (screens * H)));
@@ -251,7 +258,7 @@ function fit(): void {
   if (touch.enabled && game.mode !== 'editor') {
     // fill the part of the screen the browser's tabs and bars leave visible; fractional scaling is fine here
     const { width, height } = visibleArea();
-    const s = Math.min(width / W, height * screenShare / H);
+    const s = Math.min(width / W, height * screenShare() / H);
     canvas.width = W * RES;
     canvas.getContext('2d')!.imageSmoothingEnabled = false;
     canvas.style.width = W * s + 'px';
@@ -259,7 +266,7 @@ function fit(): void {
     return fitted(s);
   }
   const height = game.mode === 'editor' ? 0.5
-    : twoPlayer ? (dev.enabled ? 0.36 : 0.43)
+    : split() ? (dev.enabled ? 0.36 : 0.43)
     : 0.7;
   const s = Math.max(1, Math.floor(Math.min((innerWidth * 0.96) / W, (innerHeight * height) / H)));
   const width = game.mode === 'editor' ? innerWidth : W * s;
@@ -293,16 +300,19 @@ fit();
 
 let last = performance.now();
 let fittedEditor = false;
+let fittedSplit = split();
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   gamepad.tick(now);
+  twoPlayer?.tick(now);
   showGamepadNote();
   game.tickWin(now, dt);
-  highscores.tick(now);
+  highscores.tick(now, !frontPage.active && !gamepadMapping.open && !homeScreenHint.open && !twoPlayer?.counting);
   if (game.mode === 'play') game.update(audio.time(), dt);
-  if (fittedEditor !== (game.mode === 'editor')) {
+  if (fittedEditor !== (game.mode === 'editor') || fittedSplit !== split()) {
     fittedEditor = game.mode === 'editor';
+    fittedSplit = split();
     fit();
   }
   resetTransform();
@@ -310,7 +320,7 @@ function frame(now: number): void {
   else if (game.mode === 'loading' || game.mode === 'title') { subtitles.set(null); drawTitle(now / 1000, game.mode === 'loading', audio.musicMuted, touch.enabled, titleGamepad(), audio.volumeSet ? audio.volume : null); }
   else if (game.mode === 'celebrate') { subtitles.set(null); drawCelebration(game); }
   else if (game.mode === 'win') { subtitles.set(null); drawWin(game, now / 1000, highscores.place(game.s.score), twoPlayer?.won(game) ?? true); }
-  else if (game.mode === 'highscore') { subtitles.set(null); drawHighscore(now / 1000); }
+  else if (game.mode === 'highscore' || game.mode === 'scores') { subtitles.set(null); drawHighscore(now / 1000); }
   else if (game.mode === 'editor') { subtitles.set(null); editor.draw(); }
   else {
     const t = game.s.lastT;
@@ -323,10 +333,11 @@ function frame(now: number): void {
   editor.tick();
   touch.tick();
   homeScreenHint.tick(touch.enabled && !frontPage.active && (game.mode === 'loading' || game.mode === 'title'));
-  audioTestButton.hidden = game.mode !== 'title' || frontPage.active;
-  gamepadMappingButton.hidden = game.mode !== 'title' || frontPage.active;
+  const introButtons = game.mode === 'title' && !frontPage.active && !twoPlayer?.counting;
+  audioTestButton.hidden = !introButtons;
+  gamepadMappingButton.hidden = !introButtons;
   gamepadMapping.tick();
-  scoreModeButton.hidden = !scoreboard.globalAvailable || game.mode !== 'title' || frontPage.active;
+  scoreModeButton.hidden = !scoreboard.globalAvailable || !introButtons;
   requestAnimationFrame(frame);
 }
 

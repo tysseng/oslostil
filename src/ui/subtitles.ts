@@ -7,7 +7,7 @@ export class Subtitles {
   private current: string | null = null;
 
   /** @param compact smaller text, for the split screen */
-  constructor(wrap: HTMLElement, canvas: HTMLCanvasElement, private readonly compact = false) {
+  constructor(wrap: HTMLElement, canvas: HTMLCanvasElement, private readonly compact: () => boolean = () => false) {
     this.el.className = 'subtitle';
     this.el.hidden = true;
     wrap.append(this.el);
@@ -25,7 +25,8 @@ export class Subtitles {
   /** @param scale CSS pixels per game pixel */
   private fit(scale: number): void {
     if (!scale) return;
-    this.el.style.fontSize = Math.max(6, scale * (this.compact ? 4.5 : 6.5)) + 'px';
-    this.el.style.bottom = Math.round(scale * (this.compact ? 4 : 5)) + 'px';
+    const compact = this.compact();
+    this.el.style.fontSize = Math.max(6, scale * (compact ? 4.5 : 6.5)) + 'px';
+    this.el.style.bottom = Math.round(scale * (compact ? 4 : 5)) + 'px';
   }
 }

@@ -15,15 +15,16 @@
 .initials-letters { display: flex; justify-content: center; align-items: center; gap: .2em; }
 .initials-letters > span { position: relative; width: 1em; color: #ffe14a; cursor: pointer; }
 .letter-blank { position: absolute; inset: 0; visibility: hidden; }
-.arcade-initials:focus .active-letter .letter-character { animation: initials-character .8s step-end infinite; }
-.arcade-initials:focus .active-letter .letter-blank { animation: initials-blank .8s step-end infinite; }
-#initials-help { color: #ccc; font-size: calc(5 * var(--unit)); line-height: 1.8; white-space: nowrap; }
+/* player 2's entry in a duel blinks without the focus, which stays with player 1 */
+:is(.arcade-initials:focus, .without-focus .arcade-initials) .active-letter .letter-character { animation: initials-character .8s step-end infinite; }
+:is(.arcade-initials:focus, .without-focus .arcade-initials) .active-letter .letter-blank { animation: initials-blank .8s step-end infinite; }
+.initials-help { color: #ccc; font-size: calc(5 * var(--unit)); line-height: 1.8; white-space: nowrap; }
 .initials-timer { color: #ccc; font-size: calc(5 * var(--unit)); line-height: 1.8; }
 @keyframes initials-character { 0%, 100% { visibility: visible; } 50% { visibility: hidden; } }
 @keyframes initials-blank { 0%, 100% { visibility: hidden; } 50% { visibility: visible; } }
 @media (prefers-reduced-motion: reduce) {
-  .arcade-initials:focus .active-letter .letter-character { animation: none; text-decoration: underline; }
-  .arcade-initials:focus .active-letter .letter-blank { animation: none; }
+  :is(.arcade-initials:focus, .without-focus .arcade-initials) .active-letter .letter-character { animation: none; text-decoration: underline; }
+  :is(.arcade-initials:focus, .without-focus .arcade-initials) .active-letter .letter-blank { animation: none; }
 }
 .highscores table { border-collapse: collapse; width: 80%; margin: 0 auto; }
 .highscores th { color: var(--cyan); font-size: calc(6 * var(--unit)); font-weight: normal; padding-bottom: var(--unit); }

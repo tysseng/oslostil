@@ -11,7 +11,15 @@ const context = {
   fillRect() {},
   drawImage(image, x, y) { calls.push({ image, x, y }); },
 };
-globalThis.document = { getElementById: () => ({ getContext: () => context }) };
+globalThis.document = {
+  getElementById: () => ({ getContext: () => context }),
+  // offscreen layers (the sky subway map) draw nothing the test looks at
+  createElement: () => {
+    const layer = { src: '' };
+    layer.getContext = () => new Proxy({ canvas: layer }, { get: (t, k) => k in t ? t[k] : () => {} });
+    return layer;
+  },
+};
 globalThis.Image = class {
   complete = true;
   get naturalWidth() {

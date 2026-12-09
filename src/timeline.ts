@@ -61,6 +61,22 @@ const LINE_ON: Record<number, number> = {
 };
 export const lineT = (bar: number): number => LINE_ON[bar] ?? barT(bar) - 0.3;
 
+/**
+ * British Oslo: the teal T-bane map grows across the sky (src/render/sky-subway-map.ts), from «hele Oslo på en
+ * skjerm». Every line starts at `start` from the bottom centre of the map and runs both ways along its route at its
+ * own constant speed, reaching its farther end after `lineFraction` × (end − start). Keep the largest fraction at 1
+ * so the map completes exactly at `end`. It then fades out from `fadeStart` (right away) and is gone at `fadeEnd`,
+ * before the «KORT MOT TERMINALEN» banner (lineT(50)).
+ */
+const SKY_SUBWAY_MAP_END = lineT(48);
+export const SKY_SUBWAY_MAP = {
+  start: lineT(46),
+  end: SKY_SUBWAY_MAP_END,
+  fadeStart: SKY_SUBWAY_MAP_END,
+  fadeEnd: lineT(50) - 0.3,
+  lineFraction: { '1': 0.7, '2': 0.55, '3': 0.85, '4': 0.95, '5': 1 } as Record<string, number>,
+};
+
 export const neonBackgroundsVisible = (scene: SceneName, t: number): boolean =>
   scene !== 'glitch' && !(scene === 'map' && t < COLOR_T);
 

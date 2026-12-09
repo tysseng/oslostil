@@ -183,6 +183,19 @@ test('two players: the second pad sends player 2 keys while playing and menu key
   assert.deepEqual(frame(pad('standard'), second([1, 13])), ['+ArrowDown', '+Enter']);
 });
 
+test('two players: on the initials screen the second pad sends player 2 entry keys', () => {
+  host.players = () => 2;
+  host.m = 'highscore';
+  const second = (pressed = [], axes) => ({ ...pad('standard', pressed, axes), index: 1 });
+  frame(pad('standard'), second());
+  now += 1000;
+  frame(pad('standard'), second());
+  assert.deepEqual(frame(pad('standard', [12]), second([13])), ['+ArrowUp', '+KeyS']);
+  assert.deepEqual(frame(pad('standard'), second([1])), ['-ArrowUp', '-KeyS', '+KeyF'], 'A confirms for player 2');
+  assert.deepEqual(frame(pad('standard', [1]), second([], [0.8, 0])), ['-KeyF', '+Enter', '+KeyD']);
+  assert.deepEqual(frame(pad('standard'), second([8])), ['-Enter', '-KeyD', '+KeyM'], '− still toggles the music');
+});
+
 test('without two players, every pad steers the same player', () => {
   const second = (pressed = []) => ({ ...pad('standard', pressed), index: 1 });
   frame(pad('standard'), second());

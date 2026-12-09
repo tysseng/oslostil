@@ -15,6 +15,10 @@ const PLAYER_TWO_KEYS: Record<string, string> = {
   ArrowUp: 'KeyW', Space: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD',
   KeyX: 'KeyF', KeyC: 'KeyG', KeyV: 'KeyH',
 };
+/** On the initials screen both players enter theirs at once, so the second pad sends player 2's entry keys. */
+const PLAYER_TWO_ENTRY_KEYS: Record<string, string> = {
+  ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD', Enter: 'KeyF',
+};
 
 /** Button indices in the browser's "standard" layout, used for the Pro Controller. Labels are Nintendo's: B is the bottom face button. */
 const STANDARD: Partial<Record<Button, number>> = {
@@ -154,7 +158,8 @@ export class GamepadControls {
     }
 
     const menu = this.host.frontPage() || this.host.mode() !== 'play';
-    const own = (code: string) => (player && !menu ? PLAYER_TWO_KEYS[code] ?? code : code);
+    const entry = !this.host.frontPage() && this.host.mode() === 'highscore';
+    const own = (code: string) => (!player || (menu && !entry) ? code : (entry ? PLAYER_TWO_ENTRY_KEYS : PLAYER_TWO_KEYS)[code] ?? code);
     const mine = new Map<string, string>();
     for (const [button, code] of DIRECTIONS) if (pressed.has(button)) mine.set(prefix + button, own(code));
     this.stick(mine, prefix + 'stick-x', sx, own('ArrowLeft'), own('ArrowRight'), STICK.press, STICK.press);
@@ -164,7 +169,8 @@ export class GamepadControls {
       const source = prefix + button;
       if (mine.has(source)) continue;
       const play = this.layout.play[button];
-      const code = this.held.get(source) ?? (menu ? this.menuKey(button) : play && own(play));
+      const menuKey = menu && this.menuKey(button);
+      const code = this.held.get(source) ?? (menu ? menuKey && own(menuKey) : play && own(play));
       if (code) mine.set(source, code);
     }
     for (const [source, code] of mine) next.set(source, code);

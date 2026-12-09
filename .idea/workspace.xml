@@ -7,10 +7,33 @@
     <option name="selectedModelId" value="claude-opus-5.5" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Link to mobile version">
-      <change afterPath="$PROJECT_DIR$/posters/spill-pa-mobil.html" afterDir="false" />
+    <list default="true" id="47e0cca0-1116-4cd2-90b4-3d723f6f60aa" name="Changes" comment="Improved 2 player including scoreboard">
+      <change afterPath="$PROJECT_DIR$/src/two-player-params.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/two-player-params.test.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qrlanding/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/qrlanding/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ASSETS.md" beforeDir="false" afterPath="$PROJECT_DIR$/ASSETS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NEXT_CHANGES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/NEXT_CHANGES.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/audio.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/audio.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/draw.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/draw.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/render/scenes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/render/scenes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/scoreboard.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/scoreboard.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/timeline.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/timeline.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/two-player.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/two-player.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/two-player.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/two-player.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/editor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/editor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/gamepad-controls.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/highscores.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/highscores.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/highscores.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/highscores.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ui/subtitles.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/ui/subtitles.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/gamepad-controls.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/scoreboard.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/scoreboard.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/station-train-lighting.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/station-train-lighting.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/tokyoslo-parallax.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,23 +50,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000095255628" />
-      <entry key="MS500" value="1.055454648950451" />
-      <entry key="S2" value="2.712224096585609" />
-      <entry key="S5" value="4.603997760497489" />
-      <entry key="S10" value="5.643634230662161" />
-      <entry key="S30" value="6.507013560197317" />
-      <entry key="S60" value="6.7479954956963" />
-      <entry key="M2" value="6.872677554804231" />
-      <entry key="M5" value="7.207272349968746" />
-      <entry key="M10" value="12.97816058138132" />
-      <entry key="M15" value="26.279254992061354" />
-      <entry key="M30" value="80.9235647898445" />
-      <entry key="H1" value="217.5637568160508" />
-      <entry key="H2" value="526.1312552358734" />
-      <entry key="H4" value="984.2388070856834" />
-      <entry key="D1" value="2898.6169966700613" />
-      <entry key="W1" value="7614.434907375202" />
+      <entry key="MS100" value="2.0396489386834933" />
+      <entry key="MS500" value="5.971561035348532" />
+      <entry key="S2" value="17.331374876982107" />
+      <entry key="S5" value="30.43276875866337" />
+      <entry key="S10" value="39.80593818364837" />
+      <entry key="S30" value="61.40575337637608" />
+      <entry key="S60" value="87.4021402243848" />
+      <entry key="M2" value="113.55248681829062" />
+      <entry key="M5" value="136.99675340715564" />
+      <entry key="M10" value="151.11361996929944" />
+      <entry key="M15" value="169.2331581292749" />
+      <entry key="M30" value="242.88857418592823" />
+      <entry key="H1" value="372.5426622412051" />
+      <entry key="H2" value="599.5052305971519" />
+      <entry key="H4" value="987.7146055434349" />
+      <entry key="D1" value="3371.395156460455" />
+      <entry key="W1" value="8902.108613436976" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -57,31 +80,31 @@
       <entry key="M5" value="0.0" />
       <entry key="M10" value="0.0" />
       <entry key="M15" value="0.0" />
-      <entry key="M30" value="4.2715510144788715E-191" />
-      <entry key="H1" value="6.535710377976772E-96" />
-      <entry key="H2" value="2.5565035454650015E-48" />
-      <entry key="H4" value="1.5989069846195161E-24" />
-      <entry key="D1" value="1.0813605788934558E-4" />
-      <entry key="W1" value="0.2712841133998465" />
+      <entry key="M30" value="9.2530825142472E-202" />
+      <entry key="H1" value="3.041887985157987E-101" />
+      <entry key="H2" value="5.515331345583044E-51" />
+      <entry key="H4" value="7.426527684983877E-26" />
+      <entry key="D1" value="6.483322631457619E-5" />
+      <entry key="W1" value="0.2521653304284" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9726549566771041" />
-      <entry key="MS500" value="1.0496054774213774" />
-      <entry key="S2" value="2.708302459153756" />
-      <entry key="S5" value="4.6012910027630465" />
-      <entry key="S10" value="5.641966386431489" />
-      <entry key="S30" value="6.506370331155832" />
-      <entry key="S60" value="6.7476616841295805" />
-      <entry key="M2" value="6.872507492057549" />
-      <entry key="M5" value="7.207192547826997" />
-      <entry key="M10" value="12.977652480113289" />
-      <entry key="M15" value="26.2777596248014" />
-      <entry key="M30" value="80.9200734502986" />
-      <entry key="H1" value="217.5599022969773" />
-      <entry key="H2" value="526.1283082108356" />
-      <entry key="H4" value="984.2369346567588" />
-      <entry key="D1" value="2898.6165206468286" />
-      <entry key="W1" value="7614.705703195497" />
+      <entry key="MS100" value="1.9749000504933896" />
+      <entry key="MS500" value="5.928955219006169" />
+      <entry key="S2" value="17.299775228848585" />
+      <entry key="S5" value="30.41066572790148" />
+      <entry key="S10" value="39.791543534313334" />
+      <entry key="S30" value="61.39833864534224" />
+      <entry key="S60" value="87.39682357776081" />
+      <entry key="M2" value="113.5490131677927" />
+      <entry key="M5" value="136.9950706242321" />
+      <entry key="M10" value="151.1126935703587" />
+      <entry key="M15" value="169.23247149618837" />
+      <entry key="M30" value="242.8880484245004" />
+      <entry key="H1" value="372.54189990518114" />
+      <entry key="H2" value="599.5040860942274" />
+      <entry key="H4" value="987.7134171704852" />
+      <entry key="D1" value="3371.394539694435" />
+      <entry key="W1" value="8902.360272340908" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -113,28 +136,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;JavaScript Debug.Oslostil debug.executor&quot;: &quot;Debug&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
-    &quot;copilot.sensitive.folder.allow.file_read./private/tmp/pwtest&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/joakim/git/tysseng/oslostil&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JavaScript Debug.Oslostil debug.executor": "Debug",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "copilot.sensitive.folder.allow.file_read./private/tmp/pwtest": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/joakim/git/tysseng/oslostil",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "/Users/joakim/.local/share/mise/installs/pnpm/12.23.0/pnpm",
+    "ts.external.directory.path": "/Users/joakim/Library/Caches/JetBrains/IntelliJIdea2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261121.1/node_modules/@typescript/typescript-darwin-arm64/lib"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/inspiration" />
@@ -150,8 +173,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.353" />
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.353" />
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-IU-263.8311.190" />
       </set>
     </attachedChunks>
   </component>
@@ -169,7 +192,6 @@
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fixes" />
     <MESSAGE value="Added fullscreen" />
     <MESSAGE value="Delorean finished" />
     <MESSAGE value="Added audio test" />
@@ -194,6 +216,7 @@
     <MESSAGE value="Better iphone support?" />
     <MESSAGE value="Better phone touch" />
     <MESSAGE value="Link to mobile version" />
-    <option name="LAST_COMMIT_MESSAGE" value="Link to mobile version" />
+    <MESSAGE value="Improved 2 player including scoreboard" />
+    <option name="LAST_COMMIT_MESSAGE" value="Improved 2 player including scoreboard" />
   </component>
 </project>

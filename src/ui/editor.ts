@@ -826,7 +826,7 @@ export class LevelEditor {
     const mode = this.game.mode, editing = mode === 'editor';
     this.panel.hidden = !editing;
     this.entry.hidden = !__DEV_MODE_DEFAULT__ || !(mode === 'title' || mode === 'play' || mode === 'pause');
-    this.intro.hidden = mode === 'loading' || mode === 'title' || editing;
+    this.intro.hidden = mode === 'loading' || mode === 'title' || mode === 'scores' || editing;
     document.body.classList.toggle('editing', editing);
     canvas.style.touchAction = editing ? 'none' : '';
     canvas.style.cursor = editing ? (this.drag ? 'grabbing' : this.hovered ? 'grab' : this.selected ? 'crosshair' : 'default') : '';

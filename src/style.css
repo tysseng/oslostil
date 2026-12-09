@@ -36,7 +36,7 @@ body { background: var(--bg); color: var(--fg); margin: 0; display: flex; flex-d
 /* Fullscreen (keyboard mode, outside the editor): only the game, with Intro and Avslutt fullskjerm right under it.
    Two auto columns as wide as the screens put Intro at their left edge and the fullscreen button at their right. */
 body.fullscreen-layout { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; padding-block: 8px; }
-body.fullscreen-layout :is(.screen, .player-two) { grid-column: 1 / -1; justify-self: center; }
+body.fullscreen-layout :is(.screen, .player-two-screen) { grid-column: 1 / -1; justify-self: center; }
 :root body.fullscreen-layout :is(.devpanel, .gamepad-status, .editor-entry:not(.editor-intro), .corner-buttons > :not(.fullscreen-toggle)) { display: none !important; }
 body.fullscreen-layout .editor-intro {
   grid-column: 1; justify-self: start; font: 9px/1.5 "Press Start 2P", ui-monospace, monospace; border-color: var(--muted); white-space: nowrap;

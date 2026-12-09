@@ -144,16 +144,25 @@ function errorMessage(error: unknown): string {
   return 'Ingen kontakt med poengserveren. Poengsummen ble ikke lagret.';
 }
 
+/** What both players' boards share in a duel: the selected table and the scores loaded for it. */
+interface Tables { mode: ScoreMode; loadError: string; local: Highscore[]; globalTop: Highscore[] }
+
 export class Scoreboard implements RunEvents {
   readonly globalAvailable: boolean;
-  mode: ScoreMode;
-  loadError = '';
-  private local: Highscore[] = [];
+  private readonly tables: Tables;
   private run: GlobalRun | null = null;
   private readonly api: ScoreApi | null;
   private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | null;
 
-  constructor(options: ScoreboardOptions = {}) {
+  /** `partnerOf`: make a board for the other player in a duel (see partner()). */
+  constructor(options: ScoreboardOptions = {}, partnerOf?: Scoreboard) {
+    if (partnerOf) {
+      this.api = partnerOf.api;
+      this.globalAvailable = partnerOf.globalAvailable;
+      this.storage = partnerOf.storage;
+      this.tables = partnerOf.tables;
+      return;
+    }
     const { apiUrl = '', allowGlobal = true } = options;
     this.api = apiUrl && allowGlobal ? new ScoreApi(apiUrl, options.fetch) : null;
     this.globalAvailable = this.api !== null;
@@ -162,26 +171,49 @@ export class Scoreboard implements RunEvents {
     this.storage = storage;
     let stored: string | null = null;
     try { stored = storage?.getItem(MODE_KEY) ?? null; } catch { /* storage blocked */ }
-    this.mode = this.globalAvailable && stored !== 'local' ? 'global' : 'local';
+    this.tables = { mode: this.globalAvailable && stored !== 'local' ? 'global' : 'local', loadError: '', local: [], globalTop: [] };
     try {
       const saved = storage?.getItem(LOCAL_KEY) ?? null;
-      if (saved !== null) this.local = highscores(JSON.parse(saved)).sort((a, b) => b.score - a.score).slice(0, SCORE_LIMIT);
+      if (saved !== null) this.tables.local = highscores(JSON.parse(saved)).sort((a, b) => b.score - a.score).slice(0, SCORE_LIMIT);
     } catch (error) {
       console.error('Could not load highscores', error);
-      this.loadError = 'Kunne ikke laste lagrede poengsummer.';
+      this.tables.loadError = 'Kunne ikke laste lagrede poengsummer.';
     }
   }
 
+  /** A board for the second player in a duel: an own score server session, but the same tables and mode. */
+  partner(): Scoreboard {
+    return new Scoreboard({}, this);
+  }
+
+  get mode(): ScoreMode { return this.tables.mode; }
+  get loadError(): string { return this.tables.loadError; }
+
   setMode(mode: ScoreMode): void {
     if (mode === 'global' && !this.globalAvailable) return;
-    this.mode = mode;
+    this.tables.mode = mode;
     try { this.storage?.setItem(MODE_KEY, mode); } catch { /* not persisted */ }
   }
 
   /** The table the current (or last) run is scored against. */
   get runMode(): ScoreMode { return this.run ? 'global' : 'local'; }
 
-  scores(): Highscore[] { return this.run ? this.run.scores : this.local; }
+  scores(): Highscore[] { return this.run ? this.run.scores : this.tables.local; }
+
+  /** The selected table (the one the next run is scored against), as last loaded. */
+  tableScores(): Highscore[] { return this.tables.mode === 'global' ? this.tables.globalTop : this.tables.local; }
+
+  /** Fetches the global table if it is selected; resolves to a message for the player (empty when fine). */
+  async loadTable(): Promise<string> {
+    if (this.tables.mode !== 'global' || !this.api) return this.tables.loadError;
+    try {
+      this.tables.globalTop = await this.api.top();
+      return '';
+    } catch (error) {
+      console.error('Could not load highscores', error);
+      return 'Ingen kontakt med poengserveren.';
+    }
+  }
 
   /** Place a score would get; Infinity when the global table could not be reached. */
   place(score: number): number {
@@ -195,7 +227,7 @@ export class Scoreboard implements RunEvents {
   }
 
   started(): void {
-    this.run = this.mode === 'global' && this.api ? new GlobalRun(this.api) : null;
+    this.run = this.tables.mode === 'global' && this.api ? new GlobalRun(this.api) : null;
   }
   paused(): void { this.run?.signal('pause'); }
   resumed(): void { this.run?.signal('resume'); }
@@ -213,14 +245,14 @@ export class Scoreboard implements RunEvents {
         return { scores: run.scores, rank: null, message: errorMessage(error) };
       }
     }
-    const scores = [...this.local, entry].sort((a, b) => b.score - a.score).slice(0, SCORE_LIMIT);
-    this.local = scores;
+    const scores = [...this.tables.local, entry].sort((a, b) => b.score - a.score).slice(0, SCORE_LIMIT);
+    this.tables.local = scores;
     const index = scores.indexOf(entry);
     let message = '';
     try {
       if (!this.storage) throw new Error('No storage');
       this.storage.setItem(LOCAL_KEY, JSON.stringify(scores));
-      this.loadError = '';
+      this.tables.loadError = '';
     } catch (error) {
       console.error('Could not save highscores', error);
       message = 'Kunne ikke lagre. Poengsummene er midlertidige.';

@@ -29,6 +29,10 @@ export const CELEBRATE_SECONDS = 7;
 export const WIN_SECONDS = 7;
 /** Seconds to enter initials before the score is submitted as it stands. */
 export const INITIALS_SECONDS = 60;
+/** Idle seconds on the intro before it shows the highscore table. */
+export const INTRO_SECONDS = 20;
+/** Seconds the highscore table shows before the intro comes back (any key returns at once). */
+export const SCORES_SECONDS = 10;
 
 export const FONT = '"Press Start 2P", ui-monospace, monospace';
 
